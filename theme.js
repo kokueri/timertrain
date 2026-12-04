@@ -80,7 +80,9 @@
   function pricingUrl() { return (lang === 'en' ? '/en-pricing' : lang === 'es' ? '/es-pricing' : '/pricing') + '#buy'; }
 
   // 保存している選択（id は一覧にあるものだけ）
-  var saved = { bg: 'none', bgm: 'none', vol: 30 };
+  // 12/04: ドーナツ版で背景をまだ選んでいない人は、期間中（1月末まで）ミルクベージュ。期間後は「なし」に戻る（bg: null = 選んでいない）
+  var DEF_BG = DT && Date.now() < FEB.getTime() ? 'c-beige' : 'none';
+  var saved = { bg: null, bgm: 'none', vol: 30 };
   try {
     var j = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (j && typeof j === 'object') {
@@ -92,8 +94,10 @@
   function store() { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} }
   // プレミアムでない間は、保存している有料のものの代わりに無料のものを使う（保存はそのまま。また契約したら戻る）
   function allowed(kind) {
-    var it = findIn(kind === 'bg' ? BGS : BGMS, saved[kind]);
-    if (!it || isFree(it) || prem()) return saved[kind];
+    var id = kind === 'bg' ? (saved.bg || DEF_BG) : saved[kind];
+    var it = findIn(kind === 'bg' ? BGS : BGMS, id);
+    if (!it || isFree(it) || prem()) return id;
+    if (kind === 'bg' && it.until) return 'none'; // 期間限定の色は、期間後は元（なし）に戻す
     return kind === 'bg' ? 'cream' : 'cafe';
   }
   var cur = { bg: allowed('bg'), bgm: allowed('bgm') }; // いま使っているもの（お試し中は保存と違う）

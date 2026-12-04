@@ -187,8 +187,9 @@ global.DT = Object.freeze({
   },
   limitedIds: LIMITED.map(function (x) { return x.id; }),
   limitedCoat: function (colorId) { var i = limitedOf(colorId); return i >= 0 ? LIMITED[i].coat : null; },
-  // トップの最初のタイマー（期間中はオレンジとローズマリー）
+  // トップの最初のタイマー（期間中はオレンジとローズマリー）と休憩
   first: inPeriod(LIMITED[0]) ? LIMITED[0].id : 'red',
+  brk: inPeriod(LIMITED[2]) ? LIMITED[2].id : 'blue', // 休憩（期間中はベリーとリボン）
   choices: CHOICE_COLOR.slice(),
   next: function (colorId) { return CHOICE_COLOR[(flavorOf(colorId) + 1) % CHOICE_COLOR.length]; },
   brand: 'DonutTimer'

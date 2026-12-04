@@ -105,7 +105,7 @@ const BASE_TITLE = document.title;
 let state = {
 timers: [
 { id: uid(), name: STR.work, secs: 1500, color: (DT && DT.first) || 'red' },
-{ id: uid(), name: STR.brk, secs: 300, color: 'blue' },
+{ id: uid(), name: STR.brk, secs: 300, color: (DT && DT.brk) || 'blue' },
 ],
 repeat: 4, // Infinityで無限
 };
