@@ -17,12 +17,39 @@ var NAMES = {
   en: ['Strawberry milk', 'Chocolate', 'Mint chocolate', 'Vanilla', 'Blueberry', 'Milk tea'],
   es: ['Fresa con leche', 'Chocolate', 'Menta con chocolate', 'Vainilla', 'Arándano', 'Té con leche']
 };
+// 12/04: 期間限定ドーナツ（絵のドーナツ。/donut/skin-*.webp）。番号は 6〜9。
+// 期間中はだれでも無料、期間が終わったらプレミアムだけ（無料の人は fb の味で表示）。until の日の 0時で終わり。
+var LIMITED = [
+  { id: 'orangegrove', file: 'orange', coat: '#8FA98A', fb: 0, until: new Date(2027, 1, 1),
+    n: { ja: 'オレンジとローズマリー', en: 'Orange & rosemary', es: 'Naranja y romero' } },
+  { id: 'xmas', file: 'xmas', coat: '#1E5A35', fb: 2, until: new Date(2027, 0, 1),
+    n: { ja: 'クリスマスリース', en: 'Christmas wreath', es: 'Corona navideña' } },
+  { id: 'cranberry', file: 'cranberry', coat: '#9C4255', fb: 0, until: new Date(2027, 1, 1),
+    n: { ja: 'ベリーとリボン', en: 'Berries & ribbon', es: 'Bayas y lazo' } },
+  { id: 'snow', file: 'snow', coat: '#E9DCC6', fb: 3, until: new Date(2027, 0, 1),
+    n: { ja: '粉雪と白いリース', en: 'Snowy white wreath', es: 'Corona de nieve' } }
+];
+var UNTIL_TXT = {
+  ja: function (d) { return (d.getMonth() === 0 ? 12 : d.getMonth()) + '月まで無料'; },
+  en: function (d) { return 'Free until ' + ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'][d.getMonth()]; },
+  es: function (d) { return 'Gratis hasta ' + ['dic.', 'ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sep.', 'oct.', 'nov.'][d.getMonth()]; }
+};
+function inPeriod(x) { return Date.now() < x.until.getTime(); }
+function premium() {
+  try { return !!localStorage.getItem('sb-arsfocfjfwtlykfdkiea-auth-token') && localStorage.getItem('tt-plan') === 'premium'; } catch (e) { return false; }
+}
+function usable(x) { return inPeriod(x) || premium(); }
+function limitedOf(colorId) { for (var i = 0; i < LIMITED.length; i++) if (LIMITED[i].id === colorId) return i; return -1; }
 // TimerTrain の色ID → フレーバー。共有URL・マイタイマーの色IDはそのまま使う。
 var BY_COLOR = { red: 0, pink: 0, gray: 1, green: 2, teal: 2, yellow: 3, blue: 4, purple: 4, orange: 5 };
 // フレーバーを選んだときに保存する色ID
 var CHOICE_COLOR = ['red', 'gray', 'green', 'yellow', 'purple', 'orange'];
 
-function flavorOf(colorId) { var f = BY_COLOR[colorId]; return f === undefined ? 2 : f; }
+function flavorOf(colorId) {
+  var li = limitedOf(colorId);
+  if (li >= 0) return usable(LIMITED[li]) ? 6 + li : LIMITED[li].fb;
+  var f = BY_COLOR[colorId]; return f === undefined ? 2 : f;
+}
 function r2(n) { return Math.round(n * 100) / 100; }
 
 function smooth(points) {
@@ -88,10 +115,19 @@ function drawDonut(mini, cls) {
     if (mini && i % 4) return;
     var p = el('path', { d: ART.sprinkle, transform: t }); art.appendChild(p); bits.push({ p: p, c: i });
   });
+  var img = null; // 期間限定（絵のドーナツ）
   g.appendChild(art); svg.appendChild(g);
   var cur = -1;
   function setFlavor(f) {
     if (f === cur) return; cur = f;
+    if (f >= 6) {
+      if (!img) { img = el('image', { x: 0, y: 0, width: 1050, height: 1050, preserveAspectRatio: 'xMidYMid meet' }); g.appendChild(img); }
+      img.setAttribute('href', '/donut/skin-' + LIMITED[f - 6].file + (mini ? '-mini' : '') + '.webp');
+      img.style.display = ''; art.style.display = 'none';
+      return;
+    }
+    if (img) img.style.display = 'none';
+    art.style.display = '';
     var pal = ART.pal[f];
     dough.setAttribute('fill', pal[0]); icing.setAttribute('fill', pal[1]); hl.setAttribute('fill', pal[2]);
     bits.forEach(function (b) { b.p.setAttribute('fill', pal[3][b.c]); });
@@ -139,8 +175,21 @@ var lang = ['en', 'es'].indexOf(document.documentElement.lang) >= 0 ? document.d
 global.DT = Object.freeze({
   mount: mount, set: set, done: done, fit: fit, mini: mini,
   flavorOf: flavorOf,
-  coat: function (colorId) { return ART.pal[flavorOf(colorId)][1]; },
-  name: function (colorId) { return NAMES[lang][flavorOf(colorId)]; },
+  coat: function (colorId) { var f = flavorOf(colorId); return f >= 6 ? LIMITED[f - 6].coat : ART.pal[f][1]; },
+  name: function (colorId) { var f = flavorOf(colorId); return f >= 6 ? LIMITED[f - 6].n[lang] : NAMES[lang][f]; },
+  // 期間限定の一覧: { id, name, state: 'free'（期間中・無料）| 'prem'（プレミアムで使える）| 'lock'（期間後・無料の人）, note }
+  limited: function () {
+    var p = premium();
+    return LIMITED.map(function (x) {
+      var st = inPeriod(x) ? 'free' : p ? 'prem' : 'lock';
+      return { id: x.id, file: x.file, name: x.n[lang], state: st, note: st === 'free' ? UNTIL_TXT[lang](x.until) : '' };
+    });
+  },
+  limitedIds: LIMITED.map(function (x) { return x.id; }),
+  limitedCoat: function (colorId) { var i = limitedOf(colorId); return i >= 0 ? LIMITED[i].coat : null; },
+  // トップの最初のタイマー（期間中はオレンジとローズマリー）と休憩
+  first: inPeriod(LIMITED[0]) ? LIMITED[0].id : 'red',
+  brk: inPeriod(LIMITED[2]) ? LIMITED[2].id : 'blue', // 休憩（期間中はベリーとリボン）
   choices: CHOICE_COLOR.slice(),
   next: function (colorId) { return CHOICE_COLOR[(flavorOf(colorId) + 1) % CHOICE_COLOR.length]; },
   brand: 'DonutTimer'

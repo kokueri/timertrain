@@ -157,3 +157,12 @@ body.dt .tt-oldrec-go:hover { background: #A82E59; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.dt .tt-oldrec { background: #3D2630; border-color: #7A3A55; color: #F7DCE5; } :root:not([data-theme="light"]) body.dt .tt-oldrec-b { color: #EBC6D3; } }
 :root[data-theme="dark"] body.dt .tt-oldrec { background: #3D2630; border-color: #7A3A55; color: #F7DCE5; }
 :root[data-theme="dark"] body.dt .tt-oldrec-b { color: #EBC6D3; }
+
+/* 12/04: 期間限定ドーナツ（味を選ぶ吹き出しの下） */
+body.dt .color-pop-h { flex: 1 1 100%; margin: 6px 0 0; font-size: 12px; font-weight: 800; color: var(--text2); }
+body.dt .color-pop button.color-pop-lim { flex: 1 1 100%; width: auto; height: auto; min-height: 44px; padding: 4px 8px 4px 4px; gap: 10px; align-items: center; border-radius: 14px; text-align: left; color: var(--text); font: inherit; }
+body.dt .color-pop button.color-pop-lim:hover { transform: none; background: var(--line); }
+body.dt .color-pop button.color-pop-lim .donut-mini { flex: 0 0 36px; width: 36px; height: 36px; }
+body.dt .color-pop-lim-t { display: flex; flex-direction: column; line-height: 1.3; }
+body.dt .color-pop-lim-n { font-size: 13px; font-weight: 700; }
+body.dt .color-pop-lim-s { font-size: 11px; color: var(--text2); }
