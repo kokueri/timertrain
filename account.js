@@ -227,77 +227,85 @@
   var FREE_MAX = 2;
   var P = {
     ja: {
-      title: 'プランの比較', cols: ['ログイン\nなし', '無料\nログイン', 'プレミアム'], soon: '', now: '無料プラン',
+      title: 'プランの比較', cols: ['無料\nログイン', 'プレミアム'], lead: 'タイマー（並べる・くり返し・共有）は、ログインしなくても、ずっと無料で使えます。', soon: '', now: '無料プラン',
       yes: 'あり', no: 'なし',
       rows: [
-        ['タイマーを使う（並べる・くり返し・共有）', true, true, true],
-        ['マイタイマーの保存', false, '2つ', '無制限'],
-        ['利用記録・グラフ（データ）', false, '30日間（記録はずっと保存）', '全期間・月／年のグラフ'],
-        ['連続日数', false, true, true],
-        ['マイプロジェクト（勉強・仕事などに分けて集計）', false, '1つ', '無制限'],
-        ['端末間でつなぐ（スマホ⇄PC どちら向きでも、動いているタイマー・計測を、もう一方の端末で続ける・止める）', false, '見る・止める', '続ける・見る・止める'],
-        ['背景・BGM（動く背景・背景色とタイマー中の音楽。無料はクリーム微炭酸とカフェジャズ）', '基本の2つ（ほかは60秒お試し）', '基本の2つ（ほかは60秒お試し）', 'すべて（季節ものも）'],
-        ['1日の目標（今日の合計が目標まであとどれくらいかリングで見える）', false, '1日の合計の目標', 'ラベルごとの目標も'],
-        ['期間限定ドーナツ（ドーナツタイマーの季節の絵柄）', '期間中', '期間中', 'いつでも'],
-        ['記録のCSVダウンロード', false, false, true]
+        ['利用記録・グラフ', 'データ画面', '30日間|記録はずっと保存', '全期間・月／年のグラフ|最初からさかのぼれる'],
+        ['期間限定ドーナツ', 'ドーナツタイマーの季節の絵柄', '期間中', 'いつでも', 'dn'],
+        ['背景・BGM', '動く背景・背景色とタイマー中の音楽。無料はクリーム微炭酸とカフェジャズ', '基本の2つ|ほかは60秒お試し', 'すべて|季節ものも'],
+        ['1日の目標', '今日の合計が目標まであとどれくらいか、リングで見える。休憩はのぞく', '1日の合計の目標', 'ラベルごとの目標も|勉強1時間・運動30分など'],
+        ['マイタイマーの保存', '', '2つ', '無制限'],
+        ['マイプロジェクト', '勉強・仕事などに分けて集計', '1つ', '無制限'],
+        ['端末間でつなぐ', 'スマホ⇄PC どちら向きでも、動いているタイマー・計測を、もう一方の端末で続ける・止める', '見る・止める', '続ける・見る・止める'],
+        ['記録のCSVダウンロード', '', false, true],
+        ['広告なし', 'プレミアムのご案内バナーも表示しません', false, true]
       ],
       note: 'プレミアムは月額{m}・年額{y}（税込・創設メンバー価格）。初めての方は最初の7日間が無料で、いつでも解約できます。今あるタイマーの機能は、これからもログインなしで無料で使えます。', more: '料金と詳しい条件', href: '/pricing',
       quota: function (n) { return n > FREE_MAX ? '保存中のマイタイマー ' + n + '個（無料プランで新しく保存できるのは2つまで）' : 'マイタイマー ' + n + ' / ' + FREE_MAX + '（プレミアムで無制限）'; }
     },
     en: {
-      title: 'Compare plans', cols: ['No\naccount', 'Free\naccount', 'Premium'], soon: '', now: 'Free plan',
+      title: 'Compare plans', cols: ['Free\naccount', 'Premium'], lead: 'The timer itself (chain, repeat, share) is free forever, no account needed.', soon: '', now: 'Free plan',
       yes: 'Included', no: 'Not included',
       rows: [
-        ['Use the timer (chain, repeat, share)', true, true, true],
-        ['Saved timers', false, '2', 'No limit'],
-        ['History and charts', false, '30 days (kept for good)', 'All time + charts'],
-        ['Streaks', false, true, true],
-        ['Projects (track study, work, etc. separately)', false, '1', 'No limit'],
-        ['Continue across devices (phone ⇄ computer, either way: continue or stop a running timer or tracking on your other device)', false, 'View & stop', 'Continue, view & stop'],
-        ['Backgrounds & music (moving background or color and music while the timer runs; free: cream soda and café jazz)', 'The basic 2 (try the rest for 60 s)', 'The basic 2 (try the rest for 60 s)', 'All, including seasonal ones'],
-        ['Daily goal (a ring shows how close today\'s total is to your goal)', false, 'A goal for the day\'s total', 'Goals by label too'],
-        ['Limited-edition donuts (seasonal designs in DonutTimer)', 'During the season', 'During the season', 'Any time'],
-        ['Download history as CSV', false, false, true]
+        ['History and charts', '', '30 days|records kept for good', 'All time + monthly/yearly charts|back to day one'],
+        ['Limited-edition donuts', 'Seasonal designs in DonutTimer', 'During the season', 'Any time', 'dn'],
+        ['Backgrounds & music', 'A moving background or color and music while the timer runs. Free: cream soda and café jazz', 'The basic 2|try the rest for 60 s', 'All, including seasonal ones'],
+        ['Daily goal', 'A ring shows how close today\'s total is to your goal. Breaks are not counted', 'A goal for the day\'s total', 'Goals by label too|e.g. Study 1 h, Exercise 30 min'],
+        ['Saved timers', '', '2', 'No limit'],
+        ['Projects', 'track study, work, etc. separately', '1', 'No limit'],
+        ['Continue across devices', 'Phone ⇄ computer, either way: continue or stop a running timer or tracking on your other device', 'View & stop', 'Continue, view & stop'],
+        ['Download history as CSV', '', false, true],
+        ['No ads', 'No Premium banners either', false, true]
       ],
       note: 'Premium is {m}/month or {y}/year (your local currency is shown at checkout). New subscribers get 7 days free, and you can cancel any time. Everything the timer does today stays free without an account.', more: 'Pricing and terms', href: '/en-pricing',
       quota: function (n) { return n > FREE_MAX ? n + ' saved timers (the free plan can save new ones up to 2)' : 'Saved timers ' + n + ' / ' + FREE_MAX + ' (unlimited with Premium)'; }
     },
     es: {
-      title: 'Comparar planes', cols: ['Sin\ncuenta', 'Cuenta\ngratis', 'Premium'], soon: '', now: 'Plan gratis',
+      title: 'Comparar planes', cols: ['Cuenta\ngratis', 'Premium'], lead: 'El temporizador (encadenar, repetir, compartir) es gratis para siempre, sin cuenta.', soon: '', now: 'Plan gratis',
       yes: 'Incluido', no: 'No incluido',
       rows: [
-        ['Usar el temporizador (encadenar, repetir, compartir)', true, true, true],
-        ['Temporizadores guardados', false, '2', 'Sin límite'],
-        ['Historial y gráficos', false, '30 días (se guardan siempre)', 'Todo + gráficos'],
-        ['Rachas', false, true, true],
-        ['Proyectos (estudio, trabajo, etc. por separado)', false, '1', 'Sin límite'],
-        ['Seguir en otro dispositivo (móvil ⇄ ordenador, en ambos sentidos: continúa o detén lo que está en marcha en tu otro dispositivo)', false, 'Ver y detener', 'Seguir, ver y detener'],
-        ['Fondos y música (fondo animado o de color y música mientras corre el temporizador; gratis: soda de crema y jazz de café)', 'Los 2 básicos (prueba los demás 60 s)', 'Los 2 básicos (prueba los demás 60 s)', 'Todos, también los de temporada'],
-        ['Meta diaria (un anillo muestra cuánto falta para la meta de hoy)', false, 'Una meta para el total del día', 'También metas por etiqueta'],
-        ['Donas de edición limitada (diseños de temporada en DonutTimer)', 'Durante la temporada', 'Durante la temporada', 'Siempre'],
-        ['Descargar el historial en CSV', false, false, true]
+        ['Historial y gráficos', '', '30 días|los registros se guardan siempre', 'Todo + gráficos mensuales/anuales|desde el primer día'],
+        ['Donas de edición limitada', 'Diseños de temporada en DonutTimer', 'Durante la temporada', 'Siempre', 'dn'],
+        ['Fondos y música', 'Un fondo animado o de color y música mientras corre el temporizador. Gratis: soda de crema y jazz de café', 'Los 2 básicos|prueba los demás 60 s', 'Todos, también los de temporada'],
+        ['Meta diaria', 'Un anillo muestra cuánto te falta para la meta de hoy. Sin contar descansos', 'Una meta para el total del día', 'También metas por etiqueta|p. ej. Estudio 1 h, Ejercicio 30 min'],
+        ['Temporizadores guardados', '', '2', 'Sin límite'],
+        ['Proyectos', 'estudio, trabajo, etc. por separado', '1', 'Sin límite'],
+        ['Seguir en otro dispositivo', 'Móvil ⇄ ordenador, en ambos sentidos: continúa o detén el temporizador o la medición en tu otro dispositivo', 'Ver y detener', 'Seguir, ver y detener'],
+        ['Descargar el historial en CSV', '', false, true],
+        ['Sin anuncios', 'Tampoco se muestran avisos de Premium', false, true]
       ],
       note: 'Premium cuesta {mxnm} o {usdm} al mes (tu moneda se muestra al pagar). Si es tu primera vez, los primeros 7 días son gratis y puedes cancelar cuando quieras. Todo lo que hace el temporizador hoy sigue siendo gratis sin cuenta.', more: 'Precios y condiciones', href: '/es-pricing',
       quota: function (n) { return n > FREE_MAX ? n + ' temporizadores guardados (el plan gratis permite guardar nuevos hasta 2)' : 'Temporizadores ' + n + ' / ' + FREE_MAX + ' (ilimitados con Premium)'; }
     }
   }[lang];
   // cur: 強調する列（1=無料ログイン。ログイン前は「おすすめ」、ログイン中は「今のプラン」）
+  // cur: 強調する列（0=無料ログイン。ログイン前は「おすすめ」、ログイン中は「今のプラン」）。12/04: 2列（無料ログイン／プレミアム）にした
+  // 行: [名前, 説明（小さい字）, 無料ログイン, プレミアム, 'dn'=ドーナツの絵]。値の「|」のあとは改行した小さい字
+  function cellKids(v) {
+    var i = String(v).indexOf('|');
+    return i < 0 ? [String(v)] : [String(v).slice(0, i), el('small', { text: String(v).slice(i + 1) })];
+  }
   function planTable(cur) {
     var head = el('tr', null, [el('td', { cls: 'acct-plans-blank' })].concat(P.cols.map(function (c, i) {
-      return el('th', { scope: 'col', cls: i === cur ? 'cur' : '' }, [c, i === 2 && P.soon ? el('span', { cls: 'acct-soon', text: P.soon }) : null]);
+      return el('th', { scope: 'col', cls: i === cur ? 'cur' : '' }, [c]);
     })));
     var body = P.rows.map(function (r) {
-      var th = el('th', { scope: 'row' }, [r[0], r[4] && P.soon ? el('span', { cls: 'acct-soon', text: P.soon }) : null]);
-      return el('tr', null, [th].concat(r.slice(1, 4).map(function (v, i) {
+      var kids = [];
+      if (r[4] === 'dn') kids.push(el('img', { cls: 'acct-plans-dn', src: '/donut/skin-orange-mini.webp', width: '24', height: '24', alt: '' }));
+      kids.push(r[0]);
+      if (r[1]) kids.push(el('small', { text: r[1] }));
+      var th = el('th', { scope: 'row' }, kids);
+      return el('tr', null, [th].concat([r[2], r[3]].map(function (v, i) {
         var cls = (i === cur ? 'cur ' : '') + (v === true ? 'yes' : v === false ? 'no' : 'val');
-        var a = { cls: cls, text: v === true ? '✓' : v === false ? '—' : v };
-        if (typeof v === 'boolean') a['aria-label'] = v ? P.yes : P.no;
-        return el('td', a);
+        var a = { cls: cls };
+        if (typeof v === 'boolean') { a.text = v ? '✓' : '—'; a['aria-label'] = v ? P.yes : P.no; return el('td', a); }
+        return el('td', a, cellKids(v));
       })));
     });
     return el('section', { cls: 'acct-plans', id: 'acct-plans', tabindex: '-1', 'aria-label': P.title }, [
       el('h2', { text: P.title }),
-      el('div', { cls: 'acct-plans-wrap' }, [el('table', { cls: 'acct-plans-t' }, [el('colgroup', null, [el('col', { cls: 'c0' }), el('col'), el('col'), el('col')]), el('thead', null, [head]), el('tbody', null, body)])]),
+      el('p', { cls: 'acct-plans-lead', text: P.lead }),
+      el('div', { cls: 'acct-plans-wrap' }, [el('table', { cls: 'acct-plans-t' }, [el('colgroup', null, [el('col', { cls: 'c0' }), el('col'), el('col')]), el('thead', null, [head]), el('tbody', null, body)])]),
       el('p', { cls: 'acct-small' }, [P.note, ' ', el('a', { href: P.href, text: P.more })])
     ]);
   }
@@ -372,7 +380,7 @@
             el('div', null, [el('p', { cls: 'acct-perk-t', text: p[0] }), el('p', { cls: 'acct-perk-d', text: p[1] })])]);
         }))
       ]),
-      planTable(1)], [
+      planTable(0)], [
       howTo(true)
     ])];
   }
@@ -748,7 +756,7 @@
     });
     var data = el('section', { cls: 'acct-usage acct-data', 'aria-label': D2.dataTitle }, [el('h2', { text: D2.dataTitle }), el('p', { cls: 'acct-small', text: D2.dataLead }), openData]);
     howBox = el('div', { cls: 'acct-how-box' });
-    show([cols([who, bill, mine, pj, data, planTable(1), howBox, mailBox(user), el('div', { cls: 'acct-row' }, [out]), danger], [])]);
+    show([cols([who, bill, mine, pj, data, planTable(0), howBox, mailBox(user), el('div', { cls: 'acct-row' }, [out]), danger], [])]);
     if (location.hash === '#acct-plans') setTimeout(function () { var t = document.getElementById('acct-plans'); if (t) t.scrollIntoView({ block: 'start' }); }, 300);
     startBilling(bill, badge).catch(function () {}).then(function () { loadAll(pj, mine); });
   }

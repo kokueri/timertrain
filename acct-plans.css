@@ -1,0 +1,19 @@
+/* 12/04: マイページの比較表（料金ページと同じ見た目・2列）。style.css の .acct-plans-t を上書き */
+.acct-plans-lead { font-family: var(--font-round); font-weight: 700; font-size: 13px; margin: 0 4px 8px; }
+.acct-plans-t { border-collapse: separate; border-spacing: 0; font-family: var(--font-round); font-size: 13px; }
+.acct-plans-t col.c0 { width: 44%; }
+.acct-plans-t th, .acct-plans-t td { border-top: 0; padding: 10px 6px; font-weight: 700; }
+.acct-plans-t thead th, .acct-plans-t thead td { background: #D04A0A; color: #fff; font-size: 12px; font-weight: 700; vertical-align: middle; padding: 9px 4px; }
+.acct-plans-t thead td:first-child { border-radius: 12px 0 0 0; }
+.acct-plans-t thead th:last-child { border-radius: 0 12px 0 0; }
+.acct-plans-t thead .cur { color: #fff; border-radius: 0; box-shadow: inset 0 -3px 0 #FFD7BF; }
+.acct-plans-t tbody tr:nth-child(even) th, .acct-plans-t tbody tr:nth-child(even) td { background: rgba(208,74,10,.08); }
+.acct-plans-t tbody tr:last-child th { border-radius: 0 0 0 12px; }
+.acct-plans-t tbody tr:last-child td:last-child { border-radius: 0 0 12px 0; }
+.acct-plans-t tbody th { font-size: 14px; font-weight: 700; }
+.acct-plans-t thead .cur { background: #D04A0A; }
+.acct-plans-t tbody td.cur { background: transparent; }
+.acct-plans-t small { display: block; font-size: 11px; color: var(--text2); font-weight: 500; margin-top: 3px; line-height: 1.5; }
+.acct-plans-t td.yes { color: var(--text); font-size: 16px; }
+.acct-plans-t td.no { font-size: 16px; opacity: 1; color: var(--text2); }
+.acct-plans-dn { display: inline-block; vertical-align: middle; margin: -3px 5px 0 0; border-radius: 50%; }
