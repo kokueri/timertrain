@@ -1631,3 +1631,16 @@ body.focus-mode .tt-oldrec { display: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tt-oldrec { background: #3A2E10; border-color: #8A6A1E; color: #F5E3B8; } :root:not([data-theme="light"]) .tt-oldrec-b { color: #E6D3A3; } }
 :root[data-theme="dark"] .tt-oldrec { background: #3A2E10; border-color: #8A6A1E; color: #F5E3B8; }
 :root[data-theme="dark"] .tt-oldrec-b { color: #E6D3A3; }
+
+/* 12/04: タイマー設定を開いたときは、白いカード1枚にまとめる（スマホ・PCとも）。中のタイマー行・ボタンは地の色にして区別する */
+#setup:not(.collapsed) { background: var(--card); border-radius: 20px; box-shadow: var(--shadow); padding: 12px 14px 16px; border: 1.5px solid var(--line); }
+#setup:not(.collapsed) > .setup-toggle { background: transparent; box-shadow: none; border: 0; border-bottom: 1.5px solid var(--line); border-radius: 0; margin: 0 0 16px; padding: 4px 2px 12px; }
+#setup:not(.collapsed) .timer-row { background: var(--bg); box-shadow: none; }
+#setup:not(.collapsed) .share-btn, #setup:not(.collapsed) .tt-look-btn, #setup:not(.collapsed) .tt-look-tg { background: var(--bg); box-shadow: none; }
+#setup:not(.collapsed) > .tt-my { background: var(--bg); box-shadow: none; }
+#setup:not(.collapsed) .total-row { margin-bottom: 16px; }
+/* 1列の画面: 設定は今日のログより上（app.js でログの列を設定のあとに置く）。カードの間をあける */
+@media (max-width: 899px) {
+  #setup { margin-top: 8px; }
+  .tt-logcol { margin-top: 22px; }
+}

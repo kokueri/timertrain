@@ -2314,9 +2314,10 @@ card.appendChild(open); card.appendChild(cnt); card.appendChild(more);
 // 11/13 v2: タイマーの外の列に置く（スマホは今までどおり再生ボタンの下、PC の広い画面は左の列）
 var col = document.getElementById('tt-logcol'), runSec = document.getElementById('run');
 if (!col && runSec) {
+// 12/04: ログの列は設定のあとに置く（1列の画面で、設定を今日のログより上に）
 col = document.createElement('section'); col.id = 'tt-logcol'; col.className = 'tt-logcol';
 col.setAttribute('aria-label', TL.title || 'Today');
-runSec.insertAdjacentElement('afterend', col);
+(document.getElementById('setup') || runSec).insertAdjacentElement('afterend', col);
 }
 if (col) { (function (r) { if (r && r.parentNode === col) col.insertBefore(card, r); else col.appendChild(card); })(document.getElementById('tt-stk')); document.documentElement.classList.add('tt-has-log'); }
 else ctr.insertAdjacentElement('afterend', card);
@@ -2503,7 +2504,7 @@ var cta = mk('span', 'tt-today-cta', SAMPLE_L.cta + ' →'); open.appendChild(ct
 var sg = mk('span', 'tt-goal-row tt-goal-sample'); sg.setAttribute('aria-hidden', 'true'); sg.appendChild(ringEl(83)); sg.appendChild(mk('span', 'tt-goal-t', GL.sample));
 open.insertBefore(sg, cta);
 var col = document.getElementById('tt-logcol');
-if (!col) { col = document.createElement('section'); col.id = 'tt-logcol'; col.className = 'tt-logcol'; col.setAttribute('aria-label', TL.title); runSec.insertAdjacentElement('afterend', col); }
+if (!col) { col = document.createElement('section'); col.id = 'tt-logcol'; col.className = 'tt-logcol'; col.setAttribute('aria-label', TL.title); (document.getElementById('setup') || runSec).insertAdjacentElement('afterend', col); }
 (function (r) { if (r && r.parentNode === col) col.insertBefore(card, r); else col.appendChild(card); })(document.getElementById('tt-stk')); document.documentElement.classList.add('tt-has-log');
 open.addEventListener('click', function () { if (window.gtag) gtag('event', 'sample_log_click', {}); });
 }
