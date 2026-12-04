@@ -2,6 +2,24 @@
   "note": "新しい有料機能のお知らせ（app.js の showNews が読む）。有料機能を足したら items の先頭に1つ足す。ログイン中の人に、id ごとに1回だけ出る。料金ページ・比較表の行も一緒に足すこと",
   "items": [
     {
+      "id": "limited1",
+      "ja": {
+        "h": "期間限定ドーナツと背景色",
+        "p": "ドーナツタイマーに、期間限定ドーナツが4つ登場しました。タイマーの色ボタン（ミニドーナツ）から選べます。オレンジとローズマリー・ベリーとリボンは1月末まで、クリスマスリース・粉雪と白いリースは12月末まで、だれでも無料。期間が終わったらプレミアム限定になります。「🎨 背景・BGM」には背景色も増えました。",
+        "prem": "プレミアムなら、期間限定ドーナツも背景色も、期間が終わってもずっと使えます。タイマーの色ボタンと「🎨 背景・BGM」からどうぞ。"
+      },
+      "en": {
+        "h": "Limited-edition donuts & background colors",
+        "p": "DonutTimer has 4 limited-edition donuts. Pick one from a timer's color button (the mini donut). Orange & rosemary and Berries & ribbon are free for everyone until the end of January, the two Christmas wreaths until the end of December. After that they are Premium only. \"🎨 Background & music\" now has background colors too.",
+        "prem": "With Premium you keep the limited-edition donuts and background colors after the season ends. Find them on a timer's color button and in \"🎨 Background & music\"."
+      },
+      "es": {
+        "h": "Donas de edición limitada y colores de fondo",
+        "p": "DonutTimer tiene 4 donas de edición limitada. Elígelas en el botón de color de cada temporizador (la mini dona). Naranja y romero y Bayas y lazo son gratis para todos hasta finales de enero; las dos coronas navideñas, hasta finales de diciembre. Después serán solo Premium. «🎨 Fondo y música» ahora también tiene colores de fondo.",
+        "prem": "Con Premium conservas las donas de edición limitada y los colores de fondo cuando termine la temporada. Están en el botón de color de cada temporizador y en «🎨 Fondo y música»."
+      }
+    },
+    {
       "id": "goal1",
       "ja": {
         "h": "新機能：1日の目標",
