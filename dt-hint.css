@@ -1,0 +1,17 @@
+/* 12/04: 初めての人への「ドーナツタイマーもあります」ふきだし（app.js が必要なときだけ読む） */
+.tt-dt-hint { position: absolute; z-index: 900; width: min(330px, calc(100vw - 16px)); display: flex; gap: 12px; align-items: flex-start;
+  padding: 16px 16px 16px 14px; border-radius: 18px; background: var(--card, #fff); color: var(--text); box-shadow: 0 8px 30px rgba(0,0,0,.18);
+  font-family: var(--font-round); animation: tt-dt-hint-in .25s ease-out; }
+.tt-dt-hint::before { content: ''; position: absolute; top: -8px; right: var(--arrow, 24px); width: 16px; height: 16px; background: var(--card, #fff); transform: rotate(45deg); border-radius: 3px; }
+.tt-dt-hint-img { flex: 0 0 56px; width: 56px; height: 56px; border-radius: 50%; }
+.tt-dt-hint-tx { flex: 1 1 auto; min-width: 0; }
+.tt-dt-hint-h { margin: 0 22px 6px 0; font-size: 15px; font-weight: 700; line-height: 1.4; }
+.tt-dt-hint-p { margin: 0 0 6px; font-size: 13px; line-height: 1.6; color: var(--text2); }
+.tt-dt-hint-sum { margin: 0 0 10px; font-size: 12px; font-weight: 700; color: var(--text2); overflow-wrap: anywhere; }
+.tt-dt-hint-go { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: #C03868; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.tt-dt-hint-go:hover { opacity: .9; }
+.tt-dt-hint-go:focus-visible, .tt-dt-hint-x:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.tt-dt-hint-x { position: absolute; top: 6px; right: 6px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--text2); font-size: 20px; line-height: 1; cursor: pointer; }
+.tt-dt-hint-x:hover { background: var(--line); }
+@keyframes tt-dt-hint-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tt-dt-hint { animation: none; } }

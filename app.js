@@ -934,6 +934,7 @@ stopCountForTimer();
 applySilentMode(true);
 unlockAudio();
 if (window.gtag) gtag('event', 'timer_start', { via: startVia });
+if (DT) { try { if (sessionStorage.getItem('tt-dt-hint-go')) { sessionStorage.removeItem('tt-dt-hint-go'); if (window.gtag) gtag('event', 'dt_hint_start'); } } catch (e) {} }
 startVia = 'play';
 if (window.__ttOnStart) { try { window.__ttOnStart(); } catch (e) {} }
 run = { active: true, paused: false, finished: false, idx: 0, cycle: 1,
@@ -1301,6 +1302,7 @@ if (!lateAdvance) notify(STR.nDone, true, 'done');
 setTimeout(() => { if (run.finished) applySilentMode(false); }, 4000);
 if (window.__ttOnFinish) { try { window.__ttOnFinish(); } catch (e) {} }
 if (window.__ttPromoFinish) setTimeout(function () { if (run.finished) { try { window.__ttPromoFinish(); } catch (e) {} } }, 800);
+if (window.__ttDtHint) setTimeout(function () { if (run.finished) { try { window.__ttDtHint(); } catch (e) {} } }, 1500);
 }
 function tick() {
 if (!run.active || run.paused || run.finished) return;
@@ -2174,6 +2176,71 @@ a.addEventListener('focus', function () { a.href = target(); });
 box.appendChild(a);
 box.appendChild(theme);
 }
+// 12/04: 初めての人（ログインなし・2回目の訪問まで）に1回だけ、最初のタイマーが終わったら右上のボタンからドーナツ版を案内する
+// 運動のページ（タバタ・HIIT・インターバル）では出さない。ドーナツ版に行ったことがある人にも出さない
+if (isDT) { try { localStorage.setItem('tt-dt-visited', '1'); } catch (e) {} }
+if (!isDT && a) (function () {
+var KEY = 'tt-dt-hint';
+var p0 = location.pathname.replace(/\.html$/, '');
+if (/^\/(en-|es-)?(tabata|hiit|interval-timer|intervalos)$/.test(p0)) return;
+var H = {
+ja: { t: 'かわいいドーナツタイマーもあります', p: '今のタイマーのまま、見た目だけドーナツに変えられます。時間がたつと、ドーナツがかじられて減っていきます。', go: 'このタイマーで試す', x: '閉じる' },
+en: { t: 'There\'s also a cute DonutTimer', p: 'Keep this timer and just switch the look. The donut gets eaten as time passes.', go: 'Try this timer as a donut', x: 'Close' },
+es: { t: 'También hay un DonutTimer muy lindo', p: 'Conserva este temporizador y cambia solo el aspecto. La dona se va comiendo con el tiempo.', go: 'Probar este temporizador', x: 'Cerrar' }
+}[['en', 'es'].indexOf(lang) >= 0 ? lang : 'ja'];
+function gaEv(n) { try { if (window.gtag) gtag('event', n); } catch (e) {} }
+// 完了時の「ブックマーク」案内（#tt-comeback）が出ている間は、閉じられるまで最大20秒待ってから出す（2つ同時に出さない）
+window.__ttDtHint = function () {
+var waited = 0;
+(function wait() {
+if (!run.finished) return;
+if (document.getElementById('tt-comeback') && waited < 20) { waited++; setTimeout(wait, 1000); return; }
+showHint();
+})();
+};
+function showHint() {
+var visits = 0, signed = false;
+try {
+if (localStorage.getItem(KEY) || localStorage.getItem('tt-dt-visited')) return;
+visits = Number(localStorage.getItem('tt-visits')) || 0;
+signed = !!localStorage.getItem('sb-arsfocfjfwtlykfdkiea-auth-token');
+} catch (e) { return; }
+if (signed || visits > 2) return;
+if (document.body.classList.contains('focus-mode') || document.getElementById('tt-promo-card') || document.getElementById('tt-dt-hint') ||
+document.querySelector('.tt-news, .tt-mailask, .tt-look-back, [aria-modal="true"]:not([hidden])')) return;
+if (!a.offsetParent) return;
+try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
+if (!document.getElementById('tt-dt-hint-css')) { var lk = document.createElement('link'); lk.id = 'tt-dt-hint-css'; lk.rel = 'stylesheet'; lk.href = '/dt-hint.css?v=1'; document.head.appendChild(lk); }
+var b = document.createElement('div'); b.id = 'tt-dt-hint'; b.className = 'tt-dt-hint'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-labelledby', 'tt-dt-hint-t');
+var x = document.createElement('button'); x.type = 'button'; x.className = 'tt-dt-hint-x'; x.textContent = '×'; x.setAttribute('aria-label', H.x);
+var im = document.createElement('img'); im.className = 'tt-dt-hint-img'; im.src = '/donut/skin-orange-mini.webp'; im.width = 56; im.height = 56; im.alt = '';
+var tx = document.createElement('div'); tx.className = 'tt-dt-hint-tx';
+var h = document.createElement('p'); h.id = 'tt-dt-hint-t'; h.className = 'tt-dt-hint-h'; h.textContent = H.t;
+var pp = document.createElement('p'); pp.className = 'tt-dt-hint-p'; pp.textContent = H.p;
+var sm = document.createElement('p'); sm.className = 'tt-dt-hint-sum';
+try { sm.textContent = state.timers.slice(0, 3).map(function (t) { return (t.name || STR.defName) + ' ' + fmt(t.secs); }).join(' → ') + (state.timers.length > 3 ? ' …' : '') + (state.repeat === Infinity ? ' ×∞' : state.repeat > 1 ? ' ×' + state.repeat : ''); } catch (e) {}
+var go = document.createElement('button'); go.type = 'button'; go.className = 'tt-dt-hint-go'; go.textContent = H.go;
+tx.appendChild(h); tx.appendChild(pp); if (sm.textContent) tx.appendChild(sm); tx.appendChild(go);
+b.appendChild(x); b.appendChild(im); b.appendChild(tx);
+document.body.appendChild(b);
+function place() {
+var r = a.getBoundingClientRect();
+b.style.top = Math.round(r.bottom + window.scrollY + 12) + 'px';
+var right = Math.max(8, Math.round(document.documentElement.clientWidth - r.right));
+b.style.right = right + 'px';
+b.style.setProperty('--arrow', Math.max(16, Math.round(r.width / 2 - 8)) + 'px');
+}
+place();
+function close(how) { if (!b.parentNode) return; b.remove(); window.removeEventListener('resize', place); document.removeEventListener('keydown', onKey); if (how) gaEv('dt_hint_' + how); }
+function onKey(e) { if (e.key === 'Escape') close('close'); }
+window.addEventListener('resize', place);
+document.addEventListener('keydown', onKey);
+x.addEventListener('click', function () { close('close'); });
+go.addEventListener('click', function () { try { sessionStorage.setItem('tt-dt-hint-go', '1'); } catch (e) {} gaEv('dt_hint_click'); close(''); a.click(); });
+a.addEventListener('click', function () { close(''); }, { once: true });
+gaEv('dt_hint_show');
+}
+})();
 
 // ホーム: ⏱ 今日 · 📅 7日中n日 · 🔥 n日連続（sync.js がログイン中に呼ぶ。押すとデータの窓）
 window.__ttSetStats = function (st) {
@@ -2247,9 +2314,10 @@ card.appendChild(open); card.appendChild(cnt); card.appendChild(more);
 // 11/13 v2: タイマーの外の列に置く（スマホは今までどおり再生ボタンの下、PC の広い画面は左の列）
 var col = document.getElementById('tt-logcol'), runSec = document.getElementById('run');
 if (!col && runSec) {
+// 12/04: ログの列は設定のあとに置く（1列の画面で、設定を今日のログより上に）
 col = document.createElement('section'); col.id = 'tt-logcol'; col.className = 'tt-logcol';
 col.setAttribute('aria-label', TL.title || 'Today');
-runSec.insertAdjacentElement('afterend', col);
+(document.getElementById('setup') || runSec).insertAdjacentElement('afterend', col);
 }
 if (col) { (function (r) { if (r && r.parentNode === col) col.insertBefore(card, r); else col.appendChild(card); })(document.getElementById('tt-stk')); document.documentElement.classList.add('tt-has-log'); }
 else ctr.insertAdjacentElement('afterend', card);
@@ -2436,7 +2504,7 @@ var cta = mk('span', 'tt-today-cta', SAMPLE_L.cta + ' →'); open.appendChild(ct
 var sg = mk('span', 'tt-goal-row tt-goal-sample'); sg.setAttribute('aria-hidden', 'true'); sg.appendChild(ringEl(83)); sg.appendChild(mk('span', 'tt-goal-t', GL.sample));
 open.insertBefore(sg, cta);
 var col = document.getElementById('tt-logcol');
-if (!col) { col = document.createElement('section'); col.id = 'tt-logcol'; col.className = 'tt-logcol'; col.setAttribute('aria-label', TL.title); runSec.insertAdjacentElement('afterend', col); }
+if (!col) { col = document.createElement('section'); col.id = 'tt-logcol'; col.className = 'tt-logcol'; col.setAttribute('aria-label', TL.title); (document.getElementById('setup') || runSec).insertAdjacentElement('afterend', col); }
 (function (r) { if (r && r.parentNode === col) col.insertBefore(card, r); else col.appendChild(card); })(document.getElementById('tt-stk')); document.documentElement.classList.add('tt-has-log');
 open.addEventListener('click', function () { if (window.gtag) gtag('event', 'sample_log_click', {}); });
 }
