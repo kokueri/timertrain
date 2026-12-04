@@ -20,7 +20,15 @@ const PALETTE = [
 { id: 'pink', v: '#FF6BB5' },
 { id: 'gray', v: '#8E8E93' },
 ];
-const colorOf = id => (PALETTE.find(c => c.id === id) || PALETTE[5]).v;
+// 12/04: 期間限定ドーナツの色ID（ドーナツ版で選べる。TimerTrain ではこの色で表示）。共有URL・保存で消えないように一覧に入れる
+const XCOLORS = [
+{ id: 'orangegrove', v: '#7FA07A' },
+{ id: 'xmas', v: '#2E7D4F' },
+{ id: 'cranberry', v: '#9C4255' },
+{ id: 'snow', v: '#8FA9BD' },
+];
+const ALLC = PALETTE.concat(XCOLORS);
+const colorOf = id => (ALLC.find(c => c.id === id) || PALETTE[5]).v;
 // DonutTimer の見た目（donut.js）を読み込んだページでは window.DT がある
 const DT = window.DT || null;
 const BRAND = DT ? DT.brand : 'TimerTrain';
@@ -96,7 +104,7 @@ const BASE_TITLE = document.title;
 /* ---------- 状態 ---------- */
 let state = {
 timers: [
-{ id: uid(), name: STR.work, secs: 1500, color: 'red' },
+{ id: uid(), name: STR.work, secs: 1500, color: (DT && DT.first) || 'red' },
 { id: uid(), name: STR.brk, secs: 300, color: 'blue' },
 ],
 repeat: 4, // Infinityで無限
@@ -168,7 +176,7 @@ if (k === 'r') rRaw = v;
 }
 if (!tRaw) return null;
 // YouTube等のリダイレクトを通るとカンマが %2C に変わる。次の「色.秒数.」の直前にある %2C も区切りとして扱う
-const COLOR_RE = PALETTE.map(c => c.id).join('|');
+const COLOR_RE = ALLC.map(c => c.id).join('|');
 const SPLIT_RE = new RegExp('%2C(?=(?:' + COLOR_RE + ')\\.\\d+\\.)', 'i');
 const timers = tRaw.split(',').flatMap(x => x.split(SPLIT_RE)).map(item => {
 const i1 = item.indexOf('.'), i2 = item.indexOf('.', i1 + 1);
@@ -176,7 +184,7 @@ if (i1 < 0 || i2 < 0) return null;
 const color = item.slice(0, i1);
 const secs = Math.min(Math.max(1, parseInt(item.slice(i1 + 1, i2), 10) || 60), MAX_SECS);
 const name = decodeURIComponent(item.slice(i2 + 1)).slice(0, 30);
-return { id: uid(), name, secs, color: PALETTE.some(c => c.id === color) ? color : 'blue' };
+return { id: uid(), name, secs, color: ALLC.some(c => c.id === color) ? color : 'blue' };
 }).filter(Boolean);
 if (!timers.length) return null;
 const repeat = rRaw === 'inf' ? Infinity : Math.min(Math.max(1, parseInt(rRaw, 10) || 1), 99);
@@ -207,7 +215,7 @@ timers: p.timers.map(t => ({
 id: uid(),
 name: String(t.name || STR.defName).slice(0, 30),
 secs: Math.min(Math.max(1, t.secs | 0), MAX_SECS),
-color: PALETTE.some(c => c.id === t.color) ? t.color : 'blue',
+color: ALLC.some(c => c.id === t.color) ? t.color : 'blue',
 })),
 repeat: p.repeat === 'inf' ? Infinity : Math.min(Math.max(1, p.repeat | 0), 99),
 };
@@ -487,7 +495,7 @@ const RING_C = 2 * Math.PI * 46;
 if (ringFg && !DT) ringFg.style.strokeDasharray = RING_C;
 function setRing(frac, color) {
 if (DT) {
-const c = PALETTE.find(x => x.v === color);
+const c = ALLC.find(x => x.v === color);
 DT.set(frac, c ? c.id : 'blue');
 DT.fit(runTime);
 return;
@@ -559,6 +567,46 @@ closeColorPop();
 });
 pop.appendChild(b);
 });
+// 12/04: 期間限定ドーナツ（期間中は無料、終わったらプレミアム）
+if (DT && DT.limited) {
+const lim = DT.limited();
+if (lim.length) {
+const h = document.createElement('p');
+h.className = 'color-pop-h';
+h.textContent = LANG === 'en' ? 'Limited edition' : LANG === 'es' ? 'Edición limitada' : '期間限定';
+pop.appendChild(h);
+lim.forEach(x => {
+const b = document.createElement('button');
+b.type = 'button';
+b.className = 'color-pop-lim';
+const im = document.createElement('img');
+im.src = '/donut/skin-' + x.file + '-mini.webp'; im.alt = ''; im.className = 'donut-mini'; im.width = 36; im.height = 36;
+b.appendChild(im);
+const tx = document.createElement('span'); tx.className = 'color-pop-lim-t';
+const nm = document.createElement('span'); nm.className = 'color-pop-lim-n'; nm.textContent = x.name; tx.appendChild(nm);
+const nt = document.createElement('span'); nt.className = 'color-pop-lim-s';
+nt.textContent = x.state === 'free' ? x.note : x.state === 'lock' ? '🔒 ' + (LANG === 'en' ? 'Premium' : LANG === 'es' ? 'Premium' : 'プレミアム') : '';
+if (nt.textContent) tx.appendChild(nt);
+b.appendChild(tx);
+if (x.state !== 'lock' && DT.flavorOf(x.id) === DT.flavorOf(t.color)) b.classList.add('sel');
+b.addEventListener('click', ev => {
+ev.stopPropagation();
+if (x.state === 'lock') {
+if (window.gtag) gtag('event', 'limited_donut_lock', { id: x.id });
+location.href = (LANG === 'en' ? '/en-pricing' : LANG === 'es' ? '/es-pricing' : '/pricing') + '#buy';
+return;
+}
+if (window.gtag) gtag('event', 'limited_donut_pick', { id: x.id });
+t.color = x.id;
+paintDot(dot, x.id);
+li.style.setProperty('--row-color', rowColor(x.id));
+persist();
+closeColorPop();
+});
+pop.appendChild(b);
+});
+}
+}
 li.appendChild(pop);
 setTimeout(() => document.addEventListener('click', closeColorPop, { once: true }), 0);
 }
@@ -1474,7 +1522,7 @@ window.__ttApplyConfig = function (cfg) {
 if (run.active && !run.finished) return 'running';
 if (!cfg || !Array.isArray(cfg.timers) || !cfg.timers.length) return null;
 const prev = { timers: state.timers.map(x => ({ name: x.name, secs: x.secs, color: x.color })), repeat: state.repeat };
-const timers = cfg.timers.slice(0, 40).map(x => ({ id: uid(), name: String(x.name || STR.defName).slice(0, 30), secs: Math.min(Math.max(1, Math.round(+x.secs) || 60), MAX_SECS), color: PALETTE.some(c => c.id === x.color) ? x.color : 'blue' }));
+const timers = cfg.timers.slice(0, 40).map(x => ({ id: uid(), name: String(x.name || STR.defName).slice(0, 30), secs: Math.min(Math.max(1, Math.round(+x.secs) || 60), MAX_SECS), color: ALLC.some(c => c.id === x.color) ? x.color : 'blue' }));
 const rep = cfg.repeat === Infinity ? Infinity : Math.min(Math.max(1, parseInt(cfg.repeat, 10) || 1), 99);
 if (run.active) resetToIdle();
 state = { timers, repeat: rep };
@@ -1965,8 +2013,8 @@ var wds = document.createElement('script'); wds.id = 'tt-words-js'; wds.src = '/
 }
 /* 11/25: 背景とBGM（theme.js）。タイマーのページだけ。入口は共有リンクの下 */
 if (document.getElementById('share-btn') && !document.getElementById('tt-look-js')) {
-var lkc = document.createElement('link'); lkc.rel = 'stylesheet'; lkc.href = '/theme.css?v=2'; document.head.appendChild(lkc);
-var lks = document.createElement('script'); lks.id = 'tt-look-js'; lks.src = '/theme.js?v=2'; document.body.appendChild(lks);
+var lkc = document.createElement('link'); lkc.rel = 'stylesheet'; lkc.href = '/theme.css?v=3'; document.head.appendChild(lkc);
+var lks = document.createElement('script'); lks.id = 'tt-look-js'; lks.src = '/theme.js?v=3'; document.body.appendChild(lks);
 }
 // マイページの「データを見る」から来たとき
 try { if (sessionStorage.getItem('tt-open-data') && document.getElementById('setup')) { sessionStorage.removeItem('tt-open-data'); setTimeout(function () { openData('account'); }, 200); } } catch (e) {}

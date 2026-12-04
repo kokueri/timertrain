@@ -15,19 +15,19 @@
   var XMAS = (mo === 10 && day >= 15) || mo === 11; // 11/15〜12/31
 
   var T = {
-    ja: { btn: '🎨 背景・BGM', title: '背景とBGM', bg: '背景', bgm: 'BGM', vol: '音量', none: 'なし', close: '閉じる',
+    ja: { btn: '🎨 背景・BGM', title: '背景とBGM', bg: '背景', color: '背景色', bgm: 'BGM', vol: '音量', none: 'なし', close: '閉じる',
       bgmNote: '選ぶと流れ始めます。止めるときは「🎨 背景・BGM」の横の ⏸ を押してください。タイマーの ▶ でも流れ始めます', play: 'BGMを流す', pause: 'BGMを止める', iosVol: '音量は端末の音量ボタンで調整してください',
       lockNote: '🔒 はプレミアムの機能です。押すと60秒ためせます', see: '有料プランを見る',
       trial: function (s) { return 'お試し中（あと' + s + '秒）'; },
       trialEnd: 'お試しが終わりました。プレミアムなら、いつでも使えます', season: '12月まで',
       songs: function (n) { return n + '曲'; } },
-    en: { btn: '🎨 Background & music', title: 'Background & music', bg: 'Background', bgm: 'Music', vol: 'Volume', none: 'None', close: 'Close',
+    en: { btn: '🎨 Background & music', title: 'Background & music', bg: 'Background', color: 'Background color', bgm: 'Music', vol: 'Volume', none: 'None', close: 'Close',
       bgmNote: 'Music starts when you pick it and keeps playing. Use ⏸ next to "🎨 Background & music" to stop it. Starting a timer also starts the music', play: 'Play music', pause: 'Pause music', iosVol: 'Use your device volume buttons to adjust the volume',
       lockNote: '🔒 is Premium. Tap to try it for 60 seconds', see: 'See Premium',
       trial: function (s) { return 'Trying it (' + s + 's left)'; },
       trialEnd: 'Your trial has ended. With Premium you can use it any time', season: 'Until Dec',
       songs: function (n) { return n + ' songs'; } },
-    es: { btn: '🎨 Fondo y música', title: 'Fondo y música', bg: 'Fondo', bgm: 'Música', vol: 'Volumen', none: 'Ninguno', close: 'Cerrar',
+    es: { btn: '🎨 Fondo y música', title: 'Fondo y música', bg: 'Fondo', color: 'Color de fondo', bgm: 'Música', vol: 'Volumen', none: 'Ninguno', close: 'Cerrar',
       bgmNote: 'La música empieza al elegirla y sigue sonando. Para pararla, usa ⏸ junto a «🎨 Fondo y música». Al iniciar el temporizador también empieza', play: 'Poner música', pause: 'Pausar música', iosVol: 'Ajusta el volumen con los botones del dispositivo',
       lockNote: '🔒 es Premium. Tócalo para probarlo 60 segundos', see: 'Ver Premium',
       trial: function (s) { return 'Probando (quedan ' + s + ' s)'; },
@@ -43,6 +43,26 @@
     { id: 'peach', file: 'peach-soda', n: { ja: 'ピーチソーダ', en: 'Peach soda', es: 'Soda de durazno' } },
     { id: 'snow', file: 'christmas-snow', season: 1, n: { ja: '雪とサンタのそり', en: 'Snow & sleigh', es: 'Nieve y trineo' } }
   ].filter(function (b) { return !b.season || XMAS; });
+  // 12/04: 背景色（期間限定ドーナツの背景から4色＋ほか）。until がある色は、その日まで無料・そのあとはプレミアム
+  var FEB = new Date(2027, 1, 1), JAN = new Date(2027, 0, 1);
+  [
+    { id: 'c-beige', color: '#F1E2CF', until: FEB, n: { ja: 'ミルクベージュ', en: 'Milk beige', es: 'Beige' } },
+    { id: 'c-ice', color: '#DCE6EC', until: JAN, n: { ja: 'アイスブルー', en: 'Ice blue', es: 'Azul hielo' } },
+    { id: 'c-rose', color: '#DFC6C9', until: FEB, n: { ja: 'ローズミルク', en: 'Rose milk', es: 'Rosa' } },
+    { id: 'c-bluegray', color: '#ADBDC8', until: JAN, n: { ja: 'ブルーグレー', en: 'Blue gray', es: 'Gris azulado' } },
+    { id: 'c-mint', color: '#DCEBDF', n: { ja: 'ミント', en: 'Mint', es: 'Menta' } },
+    { id: 'c-lavender', color: '#E4DEF0', n: { ja: 'ラベンダー', en: 'Lavender', es: 'Lavanda' } },
+    { id: 'c-lemon', color: '#F7EFC9', n: { ja: 'レモン', en: 'Lemon', es: 'Limón' } },
+    { id: 'c-sky', color: '#DCE9F3', n: { ja: 'そら', en: 'Sky', es: 'Cielo' } },
+    { id: 'c-cocoa', color: '#E3D3C4', n: { ja: 'ココア', en: 'Cocoa', es: 'Cacao' } }
+  ].forEach(function (c) { BGS.push(c); });
+  function isFree(it) { return !!(it && (it.free || (it.until && Date.now() < it.until.getTime()))); }
+  function untilTxt(d) {
+    var m = d.getMonth();
+    if (lang === 'en') return 'Free until ' + ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'][m];
+    if (lang === 'es') return 'Gratis hasta ' + ['dic.', 'ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sep.', 'oct.', 'nov.'][m];
+    return (m === 0 ? 12 : m) + '月まで無料';
+  }
   var BGMS = [
     { id: 'none', free: 1, n: { ja: T.none, en: T.none, es: T.none } },
     { id: 'cafe', free: 1, files: ['cafe-jazz'], n: { ja: 'カフェジャズ', en: 'Café jazz', es: 'Jazz de café' } },
@@ -73,7 +93,7 @@
   // プレミアムでない間は、保存している有料のものの代わりに無料のものを使う（保存はそのまま。また契約したら戻る）
   function allowed(kind) {
     var it = findIn(kind === 'bg' ? BGS : BGMS, saved[kind]);
-    if (!it || it.free || prem()) return saved[kind];
+    if (!it || isFree(it) || prem()) return saved[kind];
     return kind === 'bg' ? 'cream' : 'cafe';
   }
   var cur = { bg: allowed('bg'), bgm: allowed('bgm') }; // いま使っているもの（お試し中は保存と違う）
@@ -86,6 +106,20 @@
   var layer = null, vid = null;
   function applyBg() {
     var b = findIn(BGS, cur.bg);
+    if (b && b.color) { // 背景色: 動画なし
+      if (vid) { try { vid.pause(); } catch (e) {} vid.remove(); vid = null; }
+      if (!layer) {
+        layer = document.createElement('div'); layer.id = 'tt-look-bg'; layer.setAttribute('aria-hidden', 'true');
+        var dm = document.createElement('div'); dm.className = 'tt-look-dim';
+        layer.appendChild(dm);
+        document.body.insertBefore(layer, document.body.firstChild);
+      }
+      layer.style.backgroundImage = 'none';
+      layer.style.backgroundColor = b.color;
+      document.documentElement.classList.add('tt-look-on');
+      return;
+    }
+    if (layer) layer.style.backgroundColor = '';
     if (!b || !b.file) {
       document.documentElement.classList.remove('tt-look-on');
       if (layer) { if (vid) { try { vid.pause(); } catch (e) {} vid.removeAttribute('src'); try { vid.load(); } catch (e) {} } layer.remove(); layer = null; vid = null; }
@@ -218,7 +252,7 @@
   function pick(kind, item) {
     var isPrem = prem();
     if (trial && trial.kind === kind) endTrial(false);
-    if (item.free || isPrem) {
+    if (isFree(item) || isPrem) {
       cur[kind] = item.id; saved[kind] = item.id; store();
       ev('theme_pick', { kind: kind, id: item.id, trial: 0, member: member() });
     } else {
@@ -237,7 +271,7 @@
       var k = b.getAttribute('data-k'), id = b.getAttribute('data-id');
       var item = findIn(k === 'bg' ? BGS : BGMS, id);
       b.setAttribute('aria-pressed', cur[k] === id ? 'true' : 'false');
-      var lk = b.querySelector('.tt-look-lock'); if (lk) lk.hidden = !!(item.free || isPrem);
+      var lk = b.querySelector('.tt-look-lock'); if (lk) lk.hidden = !!(isFree(item) || isPrem);
     });
     var ln = sheet.querySelector('.tt-look-locknote'); if (ln) ln.hidden = isPrem;
   }
@@ -255,7 +289,7 @@
 
     sheet.appendChild(el('h3', null, T.bg));
     var g = el('div', 'tt-look-grid');
-    BGS.forEach(function (b) {
+    BGS.filter(function (b) { return !b.color; }).forEach(function (b) {
       var t = el('button', 'tt-look-tile'); t.type = 'button'; t.setAttribute('data-k', 'bg'); t.setAttribute('data-id', b.id);
       var sw = el('span', 'tt-look-sw');
       if (b.file) sw.style.backgroundImage = 'url("/media/bg/' + b.file + '-poster.jpg")'; else sw.classList.add('none');
@@ -267,6 +301,21 @@
       g.appendChild(t);
     });
     sheet.appendChild(g);
+
+    sheet.appendChild(el('h3', null, T.color));
+    var cg = el('div', 'tt-look-colors');
+    BGS.filter(function (b) { return b.color; }).forEach(function (b) {
+      var t = el('button', 'tt-look-ctile'); t.type = 'button'; t.setAttribute('data-k', 'bg'); t.setAttribute('data-id', b.id);
+      var sw = el('span', 'tt-look-csw'); sw.style.backgroundColor = b.color; t.appendChild(sw);
+      var tx = el('span', 'tt-look-ctx');
+      tx.appendChild(el('span', 'tt-look-lab', nm(b.n)));
+      if (b.until && Date.now() < b.until.getTime()) tx.appendChild(el('span', 'tt-look-season', untilTxt(b.until)));
+      t.appendChild(tx);
+      var lk = el('span', 'tt-look-lock', '🔒'); lk.setAttribute('aria-hidden', 'true'); t.appendChild(lk);
+      t.addEventListener('click', function () { pick('bg', b); });
+      cg.appendChild(t);
+    });
+    sheet.appendChild(cg);
 
     sheet.appendChild(el('h3', null, T.bgm));
     var ul = el('div', 'tt-look-list');
