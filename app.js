@@ -2543,18 +2543,12 @@ head.appendChild(mk('span', 'tt-today-t', TL.title));
 head.appendChild(mk('span', 'tt-today-sum', TL.total(fmtDur(st.today || 0))));
 open.appendChild(head);
 if (!bl.length) { open.appendChild(mk('span', 'tt-today-empty', TL.empty)); return; }
-// 12/06: 帯 → リング。ふつう版は24時間の時計型（0時が上・右回り）、ドーナツ版は今日の内訳のドーナツ。右に凡例
+// 12/06: 帯 → 24時間の時計型リング（0時が上・右回り）。右に凡例
 open.classList.add('tt-ring');
 var row = mk('span', 'tt-today-ringrow');
 var wsum = 0; keys.forEach(function (k) { wsum += tot[k]; });
-if (DT) {
-var dn = mk('span', 'tt-today-dn big'); dn.setAttribute('aria-hidden', 'true');
-var acc = 0, stops = [];
-keys.forEach(function (k, i) { var c = i < 4 ? labelColor(k) : '#B9A99E'; var a0 = acc / wsum * 360; acc += tot[k]; stops.push(c + ' ' + a0.toFixed(1) + 'deg ' + (acc / wsum * 360).toFixed(1) + 'deg'); });
-if (stops.length) dn.style.setProperty('--dn', 'conic-gradient(' + stops.join(',') + ')');
-dn.appendChild(mk('span', 'tt-today-c', fmtDur(st.today || 0)));
-row.appendChild(dn);
-} else {
+// 12/07: ドーナツ版もふつう版と同じ24時間リング（えりなさん）
+{
 var NS = 'http://www.w3.org/2000/svg', C = 70, R = 48;
 var sv = function (n, at) { var e = document.createElementNS(NS, n); for (var k in at) e.setAttribute(k, at[k]); return e; };
 var pt = function (deg, r) { var t = deg * Math.PI / 180; return (C + r * Math.sin(t)).toFixed(2) + ' ' + (C - r * Math.cos(t)).toFixed(2); };
