@@ -3662,6 +3662,7 @@ try { if (window.gtag) gtag('event', 'logo_home', { same: home === location.path
 /* ---------- 12/07: 記録ページのタブ（ログ／タイマー）。<main data-logtabs> のページだけ・1列の画面（900px未満）だけ ----------
  * ログ: 再生と設定を隠して、今日のログ（リング）を一番上に。タイマー: いままでどおりの画面
  * 最初のタブ: #log / #timer → 前回のタブ（localStorage tt-ltab）→ ログイン済みならログ、初めてならタイマー
+ * タイマーが動いている間は、ログのタブでも上に小さいタイマーのカードを出す（12/07）
  * ロゴ（/ へ）は変えない。切り替えると URL の # が変わるので、ブックマーク・ホーム画面追加でそのタブから開ける */
 (function () {
 var main = document.querySelector('main.app[data-logtabs]');
@@ -3703,5 +3704,7 @@ var sg = false; try { sg = !!localStorage.getItem('sb-arsfocfjfwtlykfdkiea-auth-
 first = sg ? 'log' : 'timer';
 }
 set(first, 'init');
+// 動いている間は html に tt-run-on（スマホのログのタブで、上に小さいタイマーを出す）
+setInterval(function () { document.documentElement.classList.toggle('tt-run-on', !!(run && run.active && !run.finished)); }, 500);
 window.addEventListener('hashchange', function () { if (location.hash === '#log' || location.hash === '#timer') set(location.hash.slice(1), 'hash'); });
 })();

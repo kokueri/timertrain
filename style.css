@@ -1677,3 +1677,44 @@ body.focus-mode .tt-oldrec { display: none; }
   html.tt-mode-log:not(.tt-has-log) .tt-ltab-wait { display: block; text-align: center; font-size: 13px; color: var(--text2); margin: 24px 0; }
   body.focus-mode .tt-ltabs { display: none; }
 }
+
+/* 12/07 勉強記録ページ（data-logtabs）：タイマーを小さめのカードに
+   PC（900px〜）: 左にタイマーのカード＋設定、真ん中に大きめの今日のログ
+   スマホのログのタブ: タイマーが動いている間だけ、上に小さいカード */
+@media (min-width: 900px) {
+  body:not(.focus-mode) main.app[data-logtabs] { max-width: 1180px; grid-template-columns: 340px minmax(0, 1fr); column-gap: 40px;
+    grid-template-areas: "header header" "myrow myrow" "run log" "setup log" "promo promo" "about about" "footer footer"; }
+  body:not(.focus-mode) main.app[data-logtabs] #setup { justify-self: stretch; width: auto; margin-top: 16px; }
+  body:not(.focus-mode) main.app[data-logtabs] .run-controls #focus-btn { position: static; transform: none; margin: 0; }
+  body:not(.focus-mode) main.app[data-logtabs] .kbd-hint { display: none; }
+  body:not(.focus-mode) main.app[data-logtabs] #tt-logcol .tt-today { max-width: none; margin: 0; }
+  body:not(.focus-mode) main.app[data-logtabs] .tt-today-ring { width: 230px; height: 230px; }
+  body:not(.focus-mode) main.app[data-logtabs] .tt-today-ringrow { gap: 32px; padding: 8px 8px 4px; }
+  body:not(.focus-mode) main.app[data-logtabs] .tt-today-legend { font-size: 14px; gap: 10px; }
+  body:not(.focus-mode) main.app[data-logtabs] .tt-today-t, body:not(.focus-mode) main.app[data-logtabs] .tt-today-sum { font-size: 17px; }
+}
+/* タイマーのカード（PC はいつも、スマホはログのタブで動いている間） */
+@media (min-width: 900px) {
+  body:not(.focus-mode) main.app[data-logtabs] #run { box-sizing: border-box; width: 100%; padding: 18px 16px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
+  body:not(.focus-mode) main.app[data-logtabs] .ring-wrap { width: 210px; margin: 2px auto 12px; }
+  body:not(.focus-mode) main.app[data-logtabs] .run-time { font-size: 46px; }
+  body:not(.focus-mode) main.app[data-logtabs] .run-time.finished { font-size: 22px; }
+  body:not(.focus-mode) main.app[data-logtabs] .run-controls { gap: 12px; }
+}
+@media (max-width: 899px) {
+  html.tt-mode-log.tt-run-on body:not(.focus-mode) main.app[data-logtabs] #run { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; box-sizing: border-box; width: 100%; max-width: 460px; margin: 0 auto 14px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
+  html.tt-mode-log.tt-run-on main.app[data-logtabs] #run .ring-wrap { width: 92px; margin: 0; }
+  html.tt-mode-log.tt-run-on main.app[data-logtabs] #run .run-time { font-size: 22px; }
+  html.tt-mode-log.tt-run-on main.app[data-logtabs] #run .run-name { font-size: 11px; }
+  html.tt-mode-log.tt-run-on main.app[data-logtabs] #run .run-cycle,
+  html.tt-mode-log.tt-run-on main.app[data-logtabs] #run .stations,
+  html.tt-mode-log.tt-run-on main.app[data-logtabs] #run .kbd-hint,
+  html.tt-mode-log.tt-run-on main.app[data-logtabs] #run #focus-btn,
+  html.tt-mode-log.tt-run-on main.app[data-logtabs] #run > :not(.ring-wrap):not(.run-controls) { display: none; }
+  html.tt-mode-log.tt-run-on main.app[data-logtabs] #run .run-controls { gap: 10px; margin: 0; }
+  html.tt-mode-log.tt-run-on main.app[data-logtabs] #run .run-controls button { transform: scale(.8); }
+}
+/* 12/07: 今日のログのカードの「1日の目標」がカードの左端にくっついていたのを、中身と同じ余白に */
+.tt-today > .tt-goal { padding: 0 16px 10px; margin-top: 0; }
+@media (min-width: 900px) { body.dt:not(.focus-mode) main.app[data-logtabs] .run-time { font-size: 34px; } }
+@media (max-width: 899px) { html.tt-mode-log.tt-run-on body.dt main.app[data-logtabs] #run .run-time { font-size: 17px; } }
