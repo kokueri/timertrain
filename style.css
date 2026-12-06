@@ -1663,3 +1663,17 @@ body.focus-mode .tt-oldrec { display: none; }
 .tt-today.sample .tt-today-open.tt-ring .tt-today-head .tt-today-sum { display: none; }
 @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .tt-today-ring .trk { stroke: rgba(255,255,255,.09); } }
 :root[data-theme="dark"] .tt-today-ring .trk { stroke: rgba(255,255,255,.09); }
+
+/* 12/07 記録ページのタブ（ログ／タイマー）。1列の画面だけ */
+.tt-ltabs, .tt-ltab-wait { display: none; }
+@media (max-width: 899px) {
+  .tt-ltabs { display: flex; width: 100%; max-width: 460px; box-sizing: border-box; margin: 0 auto 14px; padding: 3px; border-radius: 999px; background: var(--line); }
+  .tt-ltab { flex: 1; min-height: 40px; border: 0; border-radius: 999px; background: none; color: var(--text2); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .tt-ltab[aria-selected="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .tt-ltab:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+  html.tt-mode-log #run, html.tt-mode-log #setup { display: none; }
+  html.tt-mode-log .tt-logcol { margin-top: 0; }
+  html.tt-mode-log #tt-logcol .tt-today { margin-top: 0; }
+  html.tt-mode-log:not(.tt-has-log) .tt-ltab-wait { display: block; text-align: center; font-size: 13px; color: var(--text2); margin: 24px 0; }
+  body.focus-mode .tt-ltabs { display: none; }
+}

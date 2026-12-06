@@ -2498,7 +2498,7 @@ card.appendChild(open);
 var keep = lastTodaySt; renderTodayOpen(open, { today: tot, blocks: blocks }); lastTodaySt = keep;
 open.setAttribute('aria-label', SAMPLE_L.aria);
 var hd = open.querySelector('.tt-today-head'); if (hd) hd.insertBefore(mk('span', 'tt-today-tag', SAMPLE_L.tag), hd.querySelector('.tt-today-sum'));
-var nw = open.querySelector('.tt-today-now'); if (nw) nw.remove();
+var nw = open.querySelector('.tt-today-now, .tt-today-ring .nw'); if (nw) nw.remove();
 var cta = mk('span', 'tt-today-cta', SAMPLE_L.cta + ' →'); open.appendChild(cta);
 // 11/27: 見本にも目標のリング（ログインすると自分の目標を決められる）
 var sg = mk('span', 'tt-goal-row tt-goal-sample'); sg.setAttribute('aria-hidden', 'true'); sg.appendChild(ringEl(83)); sg.appendChild(mk('span', 'tt-goal-t', GL.sample));
@@ -3657,4 +3657,51 @@ try { sessionStorage.setItem('tt-fresh', home); } catch (e) {}
 try { if (window.gtag) gtag('event', 'logo_home', { same: home === location.pathname ? 1 : 0 }); } catch (e) {}
 });
 });
+})();
+
+/* ---------- 12/07: 記録ページのタブ（ログ／タイマー）。<main data-logtabs> のページだけ・1列の画面（900px未満）だけ ----------
+ * ログ: 再生と設定を隠して、今日のログ（リング）を一番上に。タイマー: いままでどおりの画面
+ * 最初のタブ: #log / #timer → 前回のタブ（localStorage tt-ltab）→ ログイン済みならログ、初めてならタイマー
+ * ロゴ（/ へ）は変えない。切り替えると URL の # が変わるので、ブックマーク・ホーム画面追加でそのタブから開ける */
+(function () {
+var main = document.querySelector('main.app[data-logtabs]');
+var hdr = main && main.querySelector('.header');
+if (!hdr || !document.getElementById('run')) return;
+var en = document.documentElement.lang === 'en';
+var L = en ? { log: 'Log', timer: 'Timer', aria: 'View', wait: 'Loading your log…' } : { log: 'ログ', timer: 'タイマー', aria: '表示の切り替え', wait: '今日のログを読み込んでいます…' };
+var KEY = 'tt-ltab';
+var bar = document.createElement('div'); bar.className = 'tt-ltabs'; bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', L.aria);
+var btns = {};
+['log', 'timer'].forEach(function (k) {
+var b = document.createElement('button'); b.type = 'button'; b.className = 'tt-ltab'; b.setAttribute('role', 'tab'); b.textContent = L[k];
+b.addEventListener('click', function () { set(k, 'click'); });
+btns[k] = b; bar.appendChild(b);
+});
+var wait = document.createElement('p'); wait.className = 'tt-ltab-wait'; wait.textContent = L.wait;
+hdr.insertAdjacentElement('afterend', bar); bar.insertAdjacentElement('afterend', wait);
+function set(k, from) {
+var de = document.documentElement;
+de.classList.toggle('tt-mode-log', k === 'log');
+for (var x in btns) { btns[x].setAttribute('aria-selected', x === k ? 'true' : 'false'); btns[x].tabIndex = x === k ? 0 : -1; }
+if (from !== 'init') {
+try { localStorage.setItem(KEY, k); } catch (e) {}
+try { History.prototype.replaceState.call(history, history.state, '', location.pathname + location.search + '#' + k); } catch (e) {} // GA の page_view を増やさないようにネイティブで
+window.scrollTo(0, 0);
+}
+if (window.gtag) gtag('event', 'log_tab', { tab: k, from: from });
+}
+bar.addEventListener('keydown', function (e) {
+if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+var k = document.documentElement.classList.contains('tt-mode-log') ? 'timer' : 'log';
+set(k, 'click'); btns[k].focus(); e.preventDefault();
+});
+var h0 = window.__ttHash0 || location.hash; // 読み込み時に URL が整えられて # が消えるので、最初の # を使う
+var first = h0 === '#log' ? 'log' : h0 === '#timer' ? 'timer' : '';
+if (!first) { try { first = localStorage.getItem(KEY) || ''; } catch (e) {} }
+if (first !== 'log' && first !== 'timer') {
+var sg = false; try { sg = !!localStorage.getItem('sb-arsfocfjfwtlykfdkiea-auth-token'); } catch (e) {}
+first = sg ? 'log' : 'timer';
+}
+set(first, 'init');
+window.addEventListener('hashchange', function () { if (location.hash === '#log' || location.hash === '#timer') set(location.hash.slice(1), 'hash'); });
 })();
