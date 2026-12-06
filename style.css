@@ -1644,3 +1644,22 @@ body.focus-mode .tt-oldrec { display: none; }
   #setup { margin-top: 8px; }
   .tt-logcol { margin-top: 22px; }
 }
+
+/* 12/06 今日のログ：帯 → リング（ふつう版は24時間の時計型。右に凡例） */
+.tt-today-open > .tt-today-ringrow { display: flex; }
+.tt-today-ringrow { align-items: center; gap: 16px; }
+.tt-today-open.tt-ring .tt-today-head .tt-today-sum { display: none; }
+.tt-today-ring { flex: none; width: 132px; height: 132px; overflow: visible; }
+.tt-today-ring .trk { fill: none; stroke: rgba(0,0,0,.07); stroke-width: 16; }
+.tt-today-ring path { fill: none; stroke-width: 16; stroke: var(--ttd-g); }
+.tt-today-ring path.b { stroke: var(--ttd-g); stroke-opacity: .4; }
+.tt-today-ring .hr { font-size: 10px; fill: var(--text2); text-anchor: middle; dominant-baseline: central; }
+.tt-today-ring .sum { font-size: 16px; font-weight: 800; fill: var(--text); text-anchor: middle; dominant-baseline: central; }
+.tt-today-ring .nw { stroke: var(--text); stroke-width: 2; stroke-linecap: round; }
+.tt-today-ringrow .tt-today-legend { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 6px; flex: 1; min-width: 0; }
+.tt-today-ringrow .tt-today-item { display: flex; }
+.tt-today-ringrow .tt-today-name { flex: 1; max-width: none; }
+.tt-today.sample .tt-today-ring { opacity: .85; }
+.tt-today.sample .tt-today-open.tt-ring .tt-today-head .tt-today-sum { display: none; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .tt-today-ring .trk { stroke: rgba(255,255,255,.09); } }
+:root[data-theme="dark"] .tt-today-ring .trk { stroke: rgba(255,255,255,.09); }

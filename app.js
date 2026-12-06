@@ -2538,39 +2538,46 @@ var cls = {}; keys.forEach(function (k, i) { cls[k] = i < 4 ? 'lc' : 'o'; });
 open.textContent = '';
 open.setAttribute('aria-label', TL.aria + ': ' + fmtDur(st.today || 0));
 var head = mk('span', 'tt-today-head');
-// 11/18: ドーナツ版は、今日の内訳を小さなドーナツで（上位4つ＋ほか）
-if (DT && keys.length) {
-var dn = mk('span', 'tt-today-dn'); dn.setAttribute('aria-hidden', 'true');
-var wsum = 0; keys.forEach(function (k) { wsum += tot[k]; });
-var acc = 0, stops = [];
-keys.forEach(function (k, i) { var c = i < 4 ? labelColor(k) : '#B9A99E'; var a0 = acc / wsum * 360; acc += tot[k]; stops.push(c + ' ' + a0.toFixed(1) + 'deg ' + (acc / wsum * 360).toFixed(1) + 'deg'); });
-dn.style.setProperty('--dn', 'conic-gradient(' + stops.join(',') + ')');
-head.appendChild(dn);
-}
+// 12/06: ドーナツ版の内訳ドーナツは、見出しではなく下のリングの場所に大きく出す
 head.appendChild(mk('span', 'tt-today-t', TL.title));
 head.appendChild(mk('span', 'tt-today-sum', TL.total(fmtDur(st.today || 0))));
 open.appendChild(head);
 if (!bl.length) { open.appendChild(mk('span', 'tt-today-empty', TL.empty)); return; }
-// 横軸: ふだんは6時〜24時。6時より前の記録がある日は0時から
-var startH = bl[0].s < t0 + 6 * 3600000 ? 0 : 6;
-var a = t0 + startH * 3600000, span = t1 - a;
-var bar = mk('span', 'tt-today-bar'); bar.setAttribute('aria-hidden', 'true');
+// 12/06: 帯 → リング。ふつう版は24時間の時計型（0時が上・右回り）、ドーナツ版は今日の内訳のドーナツ。右に凡例
+open.classList.add('tt-ring');
+var row = mk('span', 'tt-today-ringrow');
+var wsum = 0; keys.forEach(function (k) { wsum += tot[k]; });
+if (DT) {
+var dn = mk('span', 'tt-today-dn big'); dn.setAttribute('aria-hidden', 'true');
+var acc = 0, stops = [];
+keys.forEach(function (k, i) { var c = i < 4 ? labelColor(k) : '#B9A99E'; var a0 = acc / wsum * 360; acc += tot[k]; stops.push(c + ' ' + a0.toFixed(1) + 'deg ' + (acc / wsum * 360).toFixed(1) + 'deg'); });
+if (stops.length) dn.style.setProperty('--dn', 'conic-gradient(' + stops.join(',') + ')');
+dn.appendChild(mk('span', 'tt-today-c', fmtDur(st.today || 0)));
+row.appendChild(dn);
+} else {
+var NS = 'http://www.w3.org/2000/svg', C = 70, R = 48;
+var sv = function (n, at) { var e = document.createElementNS(NS, n); for (var k in at) e.setAttribute(k, at[k]); return e; };
+var pt = function (deg, r) { var t = deg * Math.PI / 180; return (C + r * Math.sin(t)).toFixed(2) + ' ' + (C - r * Math.cos(t)).toFixed(2); };
+var arc = function (d0, d1) { if (d1 - d0 >= 359.9) d1 = d0 + 359.9; return 'M' + pt(d0, R) + 'A' + R + ' ' + R + ' 0 ' + (d1 - d0 > 180 ? 1 : 0) + ' 1 ' + pt(d1, R); };
+var svg = sv('svg', { viewBox: '0 0 140 140', 'class': 'tt-today-ring', 'aria-hidden': 'true' });
+svg.appendChild(sv('circle', { cx: C, cy: C, r: R, 'class': 'trk' }));
 bl.forEach(function (b) {
-var s = Math.max(b.s, a), e = Math.min(b.s + b.secs * 1000, t1);
+var s = Math.max(b.s, t0), e = Math.min(b.s + b.secs * 1000, t1);
 if (e <= s) return;
-var seg = mk('span', 'tt-today-seg ' + (b.brk ? 'b' : cls[b.label]));
+var d0 = (s - t0) / 86400000 * 360, d1 = Math.max(d0 + 1.2, (e - t0) / 86400000 * 360);
+var seg = sv('path', { d: arc(d0, d1), 'class': 'tt-today-seg ' + (b.brk ? 'b' : cls[b.label]) });
 seg.__b = b;
-if (!b.brk && cls[b.label] === 'lc') seg.style.background = labelColor(b.label);
-seg.style.setProperty('--p', ((s - a) / span * 100).toFixed(2) + '%');
-seg.style.setProperty('--w', Math.max(0.5, (e - s) / span * 100).toFixed(2) + '%');
-bar.appendChild(seg);
+if (!b.brk && cls[b.label] === 'lc') seg.style.stroke = labelColor(b.label);
+svg.appendChild(seg);
 });
-if (now > a && now < t1) { var nw = mk('span', 'tt-today-now'); nw.style.setProperty('--p', ((now - a) / span * 100).toFixed(2) + '%'); bar.appendChild(nw); }
-open.appendChild(bar);
-// 11/20: カーソルを合わせると「プロジェクト・ラベル・時間・メモ」（マウスのときだけ。タップはこれまでどおりデータを開く）
+[0, 6, 12, 18].forEach(function (h, i) { var q = pt(h * 15, 63).split(' '); var tx = sv('text', { x: q[0], y: q[1], 'class': 'hr' }); tx.textContent = TL.hours[i].replace(/時$/, ''); svg.appendChild(tx); });
+if (now > t0 && now < t1) { var dg = (now - t0) / 86400000 * 360, p1 = pt(dg, 37).split(' '), p2 = pt(dg, 58).split(' '); svg.appendChild(sv('line', { x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1], 'class': 'nw' })); }
+var ct = sv('text', { x: C, y: C, 'class': 'sum' }); ct.textContent = fmtDur(st.today || 0); svg.appendChild(ct);
+row.appendChild(svg);
+// カーソルを合わせると「プロジェクト・ラベル・時間・メモ」（マウスのときだけ。タップはこれまでどおりデータを開く）
 var tip = mk('span', 'tt-today-tip'); tip.hidden = true; tip.setAttribute('aria-hidden', 'true');
 open.appendChild(tip);
-bar.addEventListener('pointermove', function (ev) {
+svg.addEventListener('pointermove', function (ev) {
 if (ev.pointerType !== 'mouse') return;
 var sg = ev.target.closest && ev.target.closest('.tt-today-seg');
 if (!sg || !sg.__b) { tip.hidden = true; return; }
@@ -2585,15 +2592,13 @@ var l1 = mk('span', 'tt-tip-l'); var dot = mk('i', 'tt-tip-c'); dot.style.backgr
 tip.appendChild(mk('span', 'tt-tip-t', hm2(ds) + '–' + hm2(de) + '（' + fmtDur(b.secs) + '）'));
 if (note) tip.appendChild(mk('span', 'tt-tip-n', '📝 ' + note));
 tip.hidden = false;
-var r = bar.getBoundingClientRect(), x = ev.clientX - r.left;
-var ow = open.clientWidth, tw = tip.offsetWidth;
-tip.style.left = Math.max(4, Math.min(ow - tw - 4, bar.offsetLeft + x - tw / 2)) + 'px';
-tip.style.top = (bar.offsetTop + bar.offsetHeight + 6) + 'px';
+var r = open.getBoundingClientRect(), ow = open.clientWidth, tw = tip.offsetWidth;
+tip.style.left = Math.max(4, Math.min(ow - tw - 4, ev.clientX - r.left + 12)) + 'px';
+tip.style.top = (ev.clientY - r.top + 14) + 'px';
 });
-bar.addEventListener('pointerleave', function () { tip.hidden = true; });
-var ax = mk('span', 'tt-today-axis'); ax.setAttribute('aria-hidden', 'true');
-(startH ? TL.hours.slice(1) : TL.hours.filter(function (x, i) { return i % 2 === 0; })).forEach(function (hh) { ax.appendChild(mk('span', '', hh)); });
-open.appendChild(ax);
+svg.addEventListener('pointerleave', function () { tip.hidden = true; });
+}
+open.appendChild(row);
 var lg = mk('span', 'tt-today-legend');
 var other = 0;
 keys.forEach(function (k, i) {
@@ -2605,7 +2610,7 @@ it.appendChild(mk('span', 'tt-today-v', fmtDur(tot[k])));
 lg.appendChild(it);
 });
 if (other) { var it2 = mk('span', 'tt-today-item'); it2.appendChild(mk('span', 'tt-today-dot o')); it2.appendChild(mk('span', 'tt-today-name', TL.others)); it2.appendChild(mk('span', 'tt-today-v', fmtDur(other))); lg.appendChild(it2); }
-if (lg.childNodes.length) open.appendChild(lg);
+if (lg.childNodes.length) row.appendChild(lg);
 }
 
 /* ---- 1タップのカウントアップ（ログイン中。中身は sync.js の window.__ttCount） ---- */
