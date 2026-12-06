@@ -1644,3 +1644,55 @@ body.focus-mode .tt-oldrec { display: none; }
   #setup { margin-top: 8px; }
   .tt-logcol { margin-top: 22px; }
 }
+
+/* 12/06 今日のログ：帯 → リング（ふつう版は24時間の時計型。右に凡例） */
+.tt-today-open > .tt-today-ringrow { display: flex; }
+.tt-today-ringrow { align-items: center; gap: 16px; }
+.tt-today-open.tt-ring .tt-today-head .tt-today-sum { display: none; }
+.tt-today-ring { flex: none; width: 132px; height: 132px; overflow: visible; }
+.tt-today-ring .trk { fill: none; stroke: rgba(0,0,0,.07); stroke-width: 16; }
+.tt-today-ring path { fill: none; stroke-width: 16; stroke: var(--ttd-g); }
+.tt-today-ring path.b { stroke: var(--ttd-g); stroke-opacity: .4; }
+.tt-today-ring .hr { font-size: 10px; fill: var(--text2); text-anchor: middle; dominant-baseline: central; }
+.tt-today-ring .sum { font-size: 16px; font-weight: 800; fill: var(--text); text-anchor: middle; dominant-baseline: central; }
+.tt-today-ring .nw { stroke: var(--text); stroke-width: 2; stroke-linecap: round; }
+.tt-today-ringrow .tt-today-legend { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 6px; flex: 1; min-width: 0; }
+.tt-today-ringrow .tt-today-item { display: flex; }
+.tt-today-ringrow .tt-today-name { flex: 1; max-width: none; }
+.tt-today.sample .tt-today-ring { opacity: .85; }
+.tt-today.sample .tt-today-open.tt-ring .tt-today-head .tt-today-sum { display: none; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .tt-today-ring .trk { stroke: rgba(255,255,255,.09); } }
+:root[data-theme="dark"] .tt-today-ring .trk { stroke: rgba(255,255,255,.09); }
+
+/* 12/07 記録ページのタブ（ログ／タイマー）。1列の画面だけ */
+.tt-ltabs, .tt-ltab-wait { display: none; }
+@media (max-width: 899px) {
+  .tt-ltabs { display: flex; width: 100%; max-width: 460px; box-sizing: border-box; margin: 0 auto 14px; padding: 3px; border-radius: 999px; background: var(--line); }
+  .tt-ltab { flex: 1; min-height: 40px; border: 0; border-radius: 999px; background: none; color: var(--text2); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .tt-ltab[aria-selected="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .tt-ltab:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+  html.tt-mode-log #run, html.tt-mode-log #setup { display: none; }
+  html.tt-mode-log .tt-logcol { margin-top: 0; }
+  html.tt-mode-log #tt-logcol .tt-today { margin-top: 0; }
+  html.tt-mode-log:not(.tt-has-log) .tt-ltab-wait { display: block; text-align: center; font-size: 13px; color: var(--text2); margin: 24px 0; }
+  body.focus-mode .tt-ltabs { display: none; }
+}
+
+/* 12/07 勉強記録ページ（data-logtabs）：スマホのログのタブで、タイマーが動いている間だけ上に小さいカード
+   （PC の「左にタイマーのカード・真ん中に大きいログ」は試したが、ほかのページと同じ配置に戻した） */
+@media (max-width: 899px) {
+  html.tt-mode-log.tt-run-on body:not(.focus-mode) main.app[data-logtabs] #run { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; box-sizing: border-box; width: 100%; max-width: 460px; margin: 0 auto 14px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
+  html.tt-mode-log.tt-run-on main.app[data-logtabs] #run .ring-wrap { width: 92px; margin: 0; }
+  html.tt-mode-log.tt-run-on main.app[data-logtabs] #run .run-time { font-size: 22px; }
+  html.tt-mode-log.tt-run-on main.app[data-logtabs] #run .run-name { font-size: 11px; }
+  html.tt-mode-log.tt-run-on main.app[data-logtabs] #run .run-cycle,
+  html.tt-mode-log.tt-run-on main.app[data-logtabs] #run .stations,
+  html.tt-mode-log.tt-run-on main.app[data-logtabs] #run .kbd-hint,
+  html.tt-mode-log.tt-run-on main.app[data-logtabs] #run #focus-btn,
+  html.tt-mode-log.tt-run-on main.app[data-logtabs] #run > :not(.ring-wrap):not(.run-controls) { display: none; }
+  html.tt-mode-log.tt-run-on main.app[data-logtabs] #run .run-controls { gap: 10px; margin: 0; }
+  html.tt-mode-log.tt-run-on main.app[data-logtabs] #run .run-controls button { transform: scale(.8); }
+}
+/* 12/07: 今日のログのカードの「1日の目標」がカードの左端にくっついていたのを、中身と同じ余白に */
+.tt-today > .tt-goal { padding: 0 16px 10px; margin-top: 0; }
+@media (max-width: 899px) { html.tt-mode-log.tt-run-on body.dt main.app[data-logtabs] #run .run-time { font-size: 17px; } }

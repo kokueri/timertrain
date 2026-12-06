@@ -2498,7 +2498,7 @@ card.appendChild(open);
 var keep = lastTodaySt; renderTodayOpen(open, { today: tot, blocks: blocks }); lastTodaySt = keep;
 open.setAttribute('aria-label', SAMPLE_L.aria);
 var hd = open.querySelector('.tt-today-head'); if (hd) hd.insertBefore(mk('span', 'tt-today-tag', SAMPLE_L.tag), hd.querySelector('.tt-today-sum'));
-var nw = open.querySelector('.tt-today-now'); if (nw) nw.remove();
+var nw = open.querySelector('.tt-today-now, .tt-today-ring .nw'); if (nw) nw.remove();
 var cta = mk('span', 'tt-today-cta', SAMPLE_L.cta + ' →'); open.appendChild(cta);
 // 11/27: 見本にも目標のリング（ログインすると自分の目標を決められる）
 var sg = mk('span', 'tt-goal-row tt-goal-sample'); sg.setAttribute('aria-hidden', 'true'); sg.appendChild(ringEl(83)); sg.appendChild(mk('span', 'tt-goal-t', GL.sample));
@@ -2538,39 +2538,40 @@ var cls = {}; keys.forEach(function (k, i) { cls[k] = i < 4 ? 'lc' : 'o'; });
 open.textContent = '';
 open.setAttribute('aria-label', TL.aria + ': ' + fmtDur(st.today || 0));
 var head = mk('span', 'tt-today-head');
-// 11/18: ドーナツ版は、今日の内訳を小さなドーナツで（上位4つ＋ほか）
-if (DT && keys.length) {
-var dn = mk('span', 'tt-today-dn'); dn.setAttribute('aria-hidden', 'true');
-var wsum = 0; keys.forEach(function (k) { wsum += tot[k]; });
-var acc = 0, stops = [];
-keys.forEach(function (k, i) { var c = i < 4 ? labelColor(k) : '#B9A99E'; var a0 = acc / wsum * 360; acc += tot[k]; stops.push(c + ' ' + a0.toFixed(1) + 'deg ' + (acc / wsum * 360).toFixed(1) + 'deg'); });
-dn.style.setProperty('--dn', 'conic-gradient(' + stops.join(',') + ')');
-head.appendChild(dn);
-}
+// 12/06: ドーナツ版の内訳ドーナツは、見出しではなく下のリングの場所に大きく出す
 head.appendChild(mk('span', 'tt-today-t', TL.title));
 head.appendChild(mk('span', 'tt-today-sum', TL.total(fmtDur(st.today || 0))));
 open.appendChild(head);
 if (!bl.length) { open.appendChild(mk('span', 'tt-today-empty', TL.empty)); return; }
-// 横軸: ふだんは6時〜24時。6時より前の記録がある日は0時から
-var startH = bl[0].s < t0 + 6 * 3600000 ? 0 : 6;
-var a = t0 + startH * 3600000, span = t1 - a;
-var bar = mk('span', 'tt-today-bar'); bar.setAttribute('aria-hidden', 'true');
+// 12/06: 帯 → 24時間の時計型リング（0時が上・右回り）。右に凡例
+open.classList.add('tt-ring');
+var row = mk('span', 'tt-today-ringrow');
+var wsum = 0; keys.forEach(function (k) { wsum += tot[k]; });
+// 12/07: ドーナツ版もふつう版と同じ24時間リング（えりなさん）
+{
+var NS = 'http://www.w3.org/2000/svg', C = 70, R = 48;
+var sv = function (n, at) { var e = document.createElementNS(NS, n); for (var k in at) e.setAttribute(k, at[k]); return e; };
+var pt = function (deg, r) { var t = deg * Math.PI / 180; return (C + r * Math.sin(t)).toFixed(2) + ' ' + (C - r * Math.cos(t)).toFixed(2); };
+var arc = function (d0, d1) { if (d1 - d0 >= 359.9) d1 = d0 + 359.9; return 'M' + pt(d0, R) + 'A' + R + ' ' + R + ' 0 ' + (d1 - d0 > 180 ? 1 : 0) + ' 1 ' + pt(d1, R); };
+var svg = sv('svg', { viewBox: '0 0 140 140', 'class': 'tt-today-ring', 'aria-hidden': 'true' });
+svg.appendChild(sv('circle', { cx: C, cy: C, r: R, 'class': 'trk' }));
 bl.forEach(function (b) {
-var s = Math.max(b.s, a), e = Math.min(b.s + b.secs * 1000, t1);
+var s = Math.max(b.s, t0), e = Math.min(b.s + b.secs * 1000, t1);
 if (e <= s) return;
-var seg = mk('span', 'tt-today-seg ' + (b.brk ? 'b' : cls[b.label]));
+var d0 = (s - t0) / 86400000 * 360, d1 = Math.max(d0 + 1.2, (e - t0) / 86400000 * 360);
+var seg = sv('path', { d: arc(d0, d1), 'class': 'tt-today-seg ' + (b.brk ? 'b' : cls[b.label]) });
 seg.__b = b;
-if (!b.brk && cls[b.label] === 'lc') seg.style.background = labelColor(b.label);
-seg.style.setProperty('--p', ((s - a) / span * 100).toFixed(2) + '%');
-seg.style.setProperty('--w', Math.max(0.5, (e - s) / span * 100).toFixed(2) + '%');
-bar.appendChild(seg);
+if (!b.brk && cls[b.label] === 'lc') seg.style.stroke = labelColor(b.label);
+svg.appendChild(seg);
 });
-if (now > a && now < t1) { var nw = mk('span', 'tt-today-now'); nw.style.setProperty('--p', ((now - a) / span * 100).toFixed(2) + '%'); bar.appendChild(nw); }
-open.appendChild(bar);
-// 11/20: カーソルを合わせると「プロジェクト・ラベル・時間・メモ」（マウスのときだけ。タップはこれまでどおりデータを開く）
+[0, 6, 12, 18].forEach(function (h, i) { var q = pt(h * 15, 63).split(' '); var tx = sv('text', { x: q[0], y: q[1], 'class': 'hr' }); tx.textContent = TL.hours[i].replace(/時$/, ''); svg.appendChild(tx); });
+if (now > t0 && now < t1) { var dg = (now - t0) / 86400000 * 360, p1 = pt(dg, 37).split(' '), p2 = pt(dg, 58).split(' '); svg.appendChild(sv('line', { x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1], 'class': 'nw' })); }
+var ct = sv('text', { x: C, y: C, 'class': 'sum' }); ct.textContent = fmtDur(st.today || 0); svg.appendChild(ct);
+row.appendChild(svg);
+// カーソルを合わせると「プロジェクト・ラベル・時間・メモ」（マウスのときだけ。タップはこれまでどおりデータを開く）
 var tip = mk('span', 'tt-today-tip'); tip.hidden = true; tip.setAttribute('aria-hidden', 'true');
 open.appendChild(tip);
-bar.addEventListener('pointermove', function (ev) {
+svg.addEventListener('pointermove', function (ev) {
 if (ev.pointerType !== 'mouse') return;
 var sg = ev.target.closest && ev.target.closest('.tt-today-seg');
 if (!sg || !sg.__b) { tip.hidden = true; return; }
@@ -2585,15 +2586,13 @@ var l1 = mk('span', 'tt-tip-l'); var dot = mk('i', 'tt-tip-c'); dot.style.backgr
 tip.appendChild(mk('span', 'tt-tip-t', hm2(ds) + '–' + hm2(de) + '（' + fmtDur(b.secs) + '）'));
 if (note) tip.appendChild(mk('span', 'tt-tip-n', '📝 ' + note));
 tip.hidden = false;
-var r = bar.getBoundingClientRect(), x = ev.clientX - r.left;
-var ow = open.clientWidth, tw = tip.offsetWidth;
-tip.style.left = Math.max(4, Math.min(ow - tw - 4, bar.offsetLeft + x - tw / 2)) + 'px';
-tip.style.top = (bar.offsetTop + bar.offsetHeight + 6) + 'px';
+var r = open.getBoundingClientRect(), ow = open.clientWidth, tw = tip.offsetWidth;
+tip.style.left = Math.max(4, Math.min(ow - tw - 4, ev.clientX - r.left + 12)) + 'px';
+tip.style.top = (ev.clientY - r.top + 14) + 'px';
 });
-bar.addEventListener('pointerleave', function () { tip.hidden = true; });
-var ax = mk('span', 'tt-today-axis'); ax.setAttribute('aria-hidden', 'true');
-(startH ? TL.hours.slice(1) : TL.hours.filter(function (x, i) { return i % 2 === 0; })).forEach(function (hh) { ax.appendChild(mk('span', '', hh)); });
-open.appendChild(ax);
+svg.addEventListener('pointerleave', function () { tip.hidden = true; });
+}
+open.appendChild(row);
 var lg = mk('span', 'tt-today-legend');
 var other = 0;
 keys.forEach(function (k, i) {
@@ -2605,7 +2604,7 @@ it.appendChild(mk('span', 'tt-today-v', fmtDur(tot[k])));
 lg.appendChild(it);
 });
 if (other) { var it2 = mk('span', 'tt-today-item'); it2.appendChild(mk('span', 'tt-today-dot o')); it2.appendChild(mk('span', 'tt-today-name', TL.others)); it2.appendChild(mk('span', 'tt-today-v', fmtDur(other))); lg.appendChild(it2); }
-if (lg.childNodes.length) open.appendChild(lg);
+if (lg.childNodes.length) row.appendChild(lg);
 }
 
 /* ---- 1タップのカウントアップ（ログイン中。中身は sync.js の window.__ttCount） ---- */
@@ -3658,4 +3657,54 @@ try { sessionStorage.setItem('tt-fresh', home); } catch (e) {}
 try { if (window.gtag) gtag('event', 'logo_home', { same: home === location.pathname ? 1 : 0 }); } catch (e) {}
 });
 });
+})();
+
+/* ---------- 12/07: 記録ページのタブ（ログ／タイマー）。<main data-logtabs> のページだけ・1列の画面（900px未満）だけ ----------
+ * ログ: 再生と設定を隠して、今日のログ（リング）を一番上に。タイマー: いままでどおりの画面
+ * 最初のタブ: #log / #timer → 前回のタブ（localStorage tt-ltab）→ ログイン済みならログ、初めてならタイマー
+ * タイマーが動いている間は、ログのタブでも上に小さいタイマーのカードを出す（12/07）
+ * ロゴ（/ へ）は変えない。切り替えると URL の # が変わるので、ブックマーク・ホーム画面追加でそのタブから開ける */
+(function () {
+var main = document.querySelector('main.app[data-logtabs]');
+var hdr = main && main.querySelector('.header');
+if (!hdr || !document.getElementById('run')) return;
+var en = document.documentElement.lang === 'en';
+var L = en ? { log: 'Log', timer: 'Timer', aria: 'View', wait: 'Loading your log…' } : { log: 'ログ', timer: 'タイマー', aria: '表示の切り替え', wait: '今日のログを読み込んでいます…' };
+var KEY = 'tt-ltab';
+var bar = document.createElement('div'); bar.className = 'tt-ltabs'; bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', L.aria);
+var btns = {};
+['log', 'timer'].forEach(function (k) {
+var b = document.createElement('button'); b.type = 'button'; b.className = 'tt-ltab'; b.setAttribute('role', 'tab'); b.textContent = L[k];
+b.addEventListener('click', function () { set(k, 'click'); });
+btns[k] = b; bar.appendChild(b);
+});
+var wait = document.createElement('p'); wait.className = 'tt-ltab-wait'; wait.textContent = L.wait;
+hdr.insertAdjacentElement('afterend', bar); bar.insertAdjacentElement('afterend', wait);
+function set(k, from) {
+var de = document.documentElement;
+de.classList.toggle('tt-mode-log', k === 'log');
+for (var x in btns) { btns[x].setAttribute('aria-selected', x === k ? 'true' : 'false'); btns[x].tabIndex = x === k ? 0 : -1; }
+if (from !== 'init') {
+try { localStorage.setItem(KEY, k); } catch (e) {}
+try { History.prototype.replaceState.call(history, history.state, '', location.pathname + location.search + '#' + k); } catch (e) {} // GA の page_view を増やさないようにネイティブで
+window.scrollTo(0, 0);
+}
+if (window.gtag) gtag('event', 'log_tab', { tab: k, from: from });
+}
+bar.addEventListener('keydown', function (e) {
+if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+var k = document.documentElement.classList.contains('tt-mode-log') ? 'timer' : 'log';
+set(k, 'click'); btns[k].focus(); e.preventDefault();
+});
+var h0 = window.__ttHash0 || location.hash; // 読み込み時に URL が整えられて # が消えるので、最初の # を使う
+var first = h0 === '#log' ? 'log' : h0 === '#timer' ? 'timer' : '';
+if (!first) { try { first = localStorage.getItem(KEY) || ''; } catch (e) {} }
+if (first !== 'log' && first !== 'timer') {
+var sg = false; try { sg = !!localStorage.getItem('sb-arsfocfjfwtlykfdkiea-auth-token'); } catch (e) {}
+first = sg ? 'log' : 'timer';
+}
+set(first, 'init');
+// 動いている間は html に tt-run-on（スマホのログのタブで、上に小さいタイマーを出す）
+setInterval(function () { document.documentElement.classList.toggle('tt-run-on', !!(run && run.active && !run.finished)); }, 500);
+window.addEventListener('hashchange', function () { if (location.hash === '#log' || location.hash === '#timer') set(location.hash.slice(1), 'hash'); });
 })();
