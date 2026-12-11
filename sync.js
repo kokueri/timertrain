@@ -708,9 +708,10 @@
     return L.chain;
   }
   // 11/17: 終わった記録に「ひとことメモ」を付けられるよう、画面に知らせる（1分以上のときだけ）
-  function logEnded(L) {
+  // 12/11: kind（timer＝タイマー / count＝カウントアップ）と done（最後まで終わった / 途中で止めた）も渡す
+  function logEnded(L, kind, done) {
     if (!L.id || L.secs < 60) return;
-    try { window.dispatchEvent(new CustomEvent('tt-log-ended', { detail: { id: L.id, secs: Math.round(L.secs), label: (L.segs && L.segs[0] && L.segs[0].label) || L.timerName || '' } })); } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent('tt-log-ended', { detail: { id: L.id, secs: Math.round(L.secs), label: (L.segs && L.segs[0] && L.segs[0].label) || L.timerName || '', kind: kind || 'count', done: !!done } })); } catch (e) {}
   }
   // メモは usage_logs.config.note に入れる（列を足さない。本人の記録だけ書ける）
   async function setNote(id, note) {
@@ -738,7 +739,7 @@
     if (ST && ST.day === dayKey(new Date(L.startedAt)) && L.secs >= 15) { ST.todayLogs[tmpId] = workOf(L); putBlocks(tmpId, blocksOf(L, tmpId)); try { sessionStorage.setItem(STATS_KEY, JSON.stringify(ST)); } catch (e) {} }
     showStats();
     persistLog(L, done).then(function () {
-      if (L.id) { endedHere.push(L.id); if (endedHere.length > 50) endedHere.shift(); logEnded(L); }
+      if (L.id) { endedHere.push(L.id); if (endedHere.length > 50) endedHere.shift(); logEnded(L, 'timer', done); }
       if (L.id && ST) {
         var k; for (k in ST.todayLogs) if (/^local/.test(k)) delete ST.todayLogs[k];
         ST.blocks = (ST.blocks || []).filter(function (b) { return !/^local/.test(String(b.lid)); });
@@ -987,7 +988,7 @@
     if (ST && ST.day === dayKey(new Date(R.start))) { ST.todayLogs[tmp] = workOf(L); putBlocks(tmp, blocksOf(L, tmp)); }
     showStatsNow();
     persistLog(L, true).then(function () {
-      if (L.id) { endedHere.push(L.id); if (endedHere.length > 50) endedHere.shift(); logEnded(L); }
+      if (L.id) { endedHere.push(L.id); if (endedHere.length > 50) endedHere.shift(); logEnded(L, 'count', true); }
       if (!L.id || !ST) return;
       if (tmp !== L.id) { delete ST.todayLogs[tmp]; ST.blocks = (ST.blocks || []).filter(function (b) { return b.lid !== tmp; }); }
       if (ST.day === dayKey(new Date(R.start))) { ST.todayLogs[L.id] = workOf(L); putBlocks(L.id, blocksOf(L, L.id)); }
