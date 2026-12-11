@@ -2025,7 +2025,7 @@ if (signed) { var perks = document.getElementById('tt-perks'); if (perks) perks.
 // ログイン中だけ、同期用のライブラリとマイタイマーを読み込む（未ログインの人には何も増えない）
 if (signed && document.getElementById('setup')) {
 var s1 = document.createElement('script'); s1.src = '/vendor/supabase-2.116.0.js';
-s1.onload = function () { var s2 = document.createElement('script'); s2.src = '/sync.js?v=31'; s2.onload = function () { var s3 = document.createElement('script'); s3.src = '/mailask.js?v=1'; document.body.appendChild(s3); }; document.body.appendChild(s2); }; // mailask.js: お知らせメールの確認（11/25）
+s1.onload = function () { var s2 = document.createElement('script'); s2.src = '/sync.js?v=32'; s2.onload = function () { var s3 = document.createElement('script'); s3.src = '/mailask.js?v=1'; document.body.appendChild(s3); }; document.body.appendChild(s2); }; // mailask.js: お知らせメールの確認（11/25）
 document.body.appendChild(s1);
 }
 /* ログイン中のホーム（11/13 v2）: 説明文と用途別リンクの代わりに「マイタイマー＋すぐ始める」を1行で。
@@ -2923,15 +2923,23 @@ var f = manualForm(container, window.__ttCount.state(), { onClose: onClose });
 container.appendChild(f); return f;
 };
 // 11/17: 終わった記録に「ひとことメモ」（今日のログの上に小さく出す。閉じれば消える）
-var NOTE_L = LANG === 'en' ? { q: 'Add a note to the record you just finished?', ph: 'e.g. finished chapter 3', save: 'Save', no: 'Close', ok: 'Note saved', err: 'Could not save the note.' }
-: LANG === 'es' ? { q: '¿Añadir una nota a este registro?', ph: 'p. ej. terminé el capítulo 3', save: 'Guardar', no: 'Cerrar', ok: 'Nota guardada', err: 'No se pudo guardar la nota.' }
-: { q: '先ほどの記録にひとことメモ', ph: '例：3章まで終わった', save: '保存', no: '閉じる', ok: 'メモを保存しました', err: 'メモを保存できませんでした' };
+// 12/11: タイマーの記録（最後まで終わった・途中で止めた）は、タイマーのすぐ下に出す（ログの列は画面の外のことが多いため）
+var NOTE_L = LANG === 'en' ? { q: 'Add a note to the record you just finished?', qDone: 'Nice work! Add a note?', qStop: 'Add a note to what you did so far?', ph: 'e.g. finished chapter 3', save: 'Save', no: 'Close', ok: 'Note saved', err: 'Could not save the note.', min: function (m) { return m + ' min'; } }
+: LANG === 'es' ? { q: '¿Añadir una nota a este registro?', qDone: '¡Buen trabajo! ¿Añadir una nota?', qStop: '¿Añadir una nota a lo que hiciste?', ph: 'p. ej. terminé el capítulo 3', save: 'Guardar', no: 'Cerrar', ok: 'Nota guardada', err: 'No se pudo guardar la nota.', min: function (m) { return m + ' min'; } }
+: { q: '先ほどの記録にひとことメモ', qDone: 'おつかれさま！ひとことメモを残す', qStop: '途中までの記録にひとことメモ', ph: '例：3章まで終わった', save: '保存', no: '閉じる', ok: 'メモを保存しました', err: 'メモを保存できませんでした', min: function (m) { return m + '分'; } };
 window.addEventListener('tt-log-ended', function (e) {
 var d = e.detail || {}; if (!d.id || !window.__ttSetNote) return;
-var col = document.getElementById('tt-logcol'); if (!col) return;
+var isTimer = d.kind === 'timer';
+var runCtl = isTimer ? document.querySelector('#run .run-controls') : null;
+var col = document.getElementById('tt-logcol');
+if (!runCtl && !col) return;
 var old = document.getElementById('tt-note'); if (old) old.remove();
-var f = mk('form', 'tt-note'); f.id = 'tt-note'; f.setAttribute('aria-label', NOTE_L.q);
-var head = mk('p', 'tt-note-t', NOTE_L.q + (d.label ? '（' + String(d.label).slice(0, 20) + '）' : ''));
+var q = isTimer ? (d.done ? NOTE_L.qDone : NOTE_L.qStop) : NOTE_L.q;
+var f = mk('form', 'tt-note' + (runCtl ? ' tt-note-run' : '')); f.id = 'tt-note'; f.setAttribute('aria-label', q);
+var sub = [];
+if (d.label) sub.push(String(d.label).slice(0, 20));
+if (isTimer && d.secs) sub.push(NOTE_L.min(Math.max(1, Math.round(d.secs / 60))));
+var head = mk('p', 'tt-note-t', q + (sub.length ? (LANG === 'ja' ? '（' + sub.join('・') + '）' : ' (' + sub.join(' · ') + ')') : ''));
 var inp = mk('input', 'tt-cform-in'); inp.type = 'text'; inp.maxLength = 200; inp.placeholder = NOTE_L.ph; inp.autocomplete = 'off'; inp.setAttribute('aria-label', NOTE_L.q);
 var ok = mk('button', 'tt-cbtn2 pri', NOTE_L.save); ok.type = 'submit';
 var no = mk('button', 'tt-cbtn2', NOTE_L.no); no.type = 'button';
@@ -2939,6 +2947,7 @@ var msg = mk('p', 'tt-cnote'); msg.setAttribute('role', 'status');
 var row = mk('div', 'tt-note-r'); row.append(inp, ok, no);
 f.append(head, row, msg);
 no.addEventListener('click', function () { f.remove(); });
+f.addEventListener('keydown', function (ev2) { if (ev2.key === 'Escape') f.remove(); });
 f.addEventListener('submit', function (ev2) {
 ev2.preventDefault(); var v = inp.value.trim(); if (!v) { f.remove(); return; }
 ok.disabled = true;
@@ -2947,7 +2956,7 @@ if (!good) { ok.disabled = false; msg.textContent = NOTE_L.err; return; }
 f.remove(); if (window.__ttOneUndo) window.__ttOneUndo(NOTE_L.ok, null);
 });
 });
-col.insertBefore(f, col.firstChild);
+if (runCtl) runCtl.insertAdjacentElement('afterend', f); else col.insertBefore(f, col.firstChild);
 });
 function countForm(box, cs) {
 var editing = CU.form !== 'new';

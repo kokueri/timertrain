@@ -1696,3 +1696,29 @@ body.focus-mode .tt-oldrec { display: none; }
 /* 12/07: 今日のログのカードの「1日の目標」がカードの左端にくっついていたのを、中身と同じ余白に */
 .tt-today > .tt-goal { padding: 0 16px 10px; margin-top: 0; }
 @media (max-width: 899px) { html.tt-mode-log.tt-run-on body.dt main.app[data-logtabs] #run .run-time { font-size: 17px; } }
+
+/* 12/11 タイマー行のラベルが見えなくなる問題：狭い列（PCの左の設定・スマホ）では右のボタンを詰めて、ラベルの幅を残す */
+.timer-list { container: ttl / inline-size; }
+.name-input { text-overflow: ellipsis; }
+@container ttl (max-width: 460px) {
+  .timer-row { gap: 4px; padding: 4px 6px 4px 10px; }
+  .timer-row .color-dot { width: 20px; height: 20px; margin-right: 2px; }
+  body.dt .timer-row .color-dot { width: 26px; height: 26px; }
+  .timer-row .name-input { min-width: 3em; }
+  .timer-row .lbl-dd { width: 22px; }
+  .timer-row .time-btn { font-size: 20px; padding: 8px 4px; }
+  .timer-row .time-input { width: 76px; font-size: 20px; }
+  .timer-row .dup-btn { min-width: 28px; }
+  .timer-row .del-btn { min-width: 32px; }
+  .timer-row .drag-handle { min-width: 26px; }
+}
+/* とても狭いとき（小さいスマホ）：1行目に色・ラベル、2行目に時間とボタン */
+@container ttl (max-width: 290px) {
+  .timer-row { flex-wrap: wrap; row-gap: 0; }
+  .timer-row .name-input { flex: 1 1 calc(100% - 60px); }
+  .timer-row .time-btn, .timer-row .time-input { margin-left: 20px; margin-right: auto; }
+}
+
+/* 12/11 タイマーの完了時・途中で止めたときのひとことメモ（タイマーのすぐ下） */
+.tt-note.tt-note-run { width: 100%; max-width: 420px; margin: 14px auto 4px; box-sizing: border-box; text-align: left; }
+body.focus-mode .tt-note.tt-note-run { max-width: 480px; }
