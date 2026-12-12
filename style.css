@@ -1006,6 +1006,11 @@ background: var(--bg); color: var(--text); border-radius: 20px; box-shadow: 0 10
 .ttd-info b { font-weight: 700; margin-right: 4px; }
 .ttd-info-i { display: inline-flex; align-items: center; gap: 5px; color: var(--text); }
 .ttd-hint { font-size: 11px; color: var(--text2); margin-top: 6px; }
+/* 12/13: 1日のはじまり（ログの下） */
+.ttd-ds { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }
+.ttd-ds-l { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text); }
+.ttd-ds-sel { min-height: 36px; padding: 0 10px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); color: var(--text); font-size: 14px; font-family: inherit; font-variant-numeric: tabular-nums; }
+.ttd-drange { margin: 8px 14px 0; font-variant-numeric: tabular-nums; }
 .ttd-rows { list-style: none; margin: 0; padding: 0; }
 .ttd-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 2px 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .ttd-row:first-child { border-top: 0; }
@@ -1656,6 +1661,7 @@ body.focus-mode .tt-oldrec { display: none; }
 .tt-today-ring .hr { font-size: 10px; fill: var(--text2); text-anchor: middle; dominant-baseline: central; }
 .tt-today-ring .sum { font-size: 16px; font-weight: 800; fill: var(--text); text-anchor: middle; dominant-baseline: central; }
 .tt-today-ring .nw { stroke: var(--text); stroke-width: 2; stroke-linecap: round; }
+.tt-today-ring .ds { stroke: var(--text2); stroke-width: 1.5; stroke-dasharray: 2 2; opacity: .7; } /* 12/13: 1日のはじまり */
 .tt-today-ringrow .tt-today-legend { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 6px; flex: 1; min-width: 0; }
 .tt-today-ringrow .tt-today-item { display: flex; }
 .tt-today-ringrow .tt-today-name { flex: 1; max-width: none; }

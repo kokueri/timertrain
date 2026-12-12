@@ -487,6 +487,11 @@
     return BREAK_RE.test(label);
   }
   function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  // 12/13: 1日のはじまり（0〜23時。localStorage tt-daystart ⇔ settings.data.dayStart）
+  function dsOff() { var v = NaN; try { v = parseInt(localStorage.getItem('tt-daystart'), 10); } catch (e) {} return v >= 0 && v <= 23 ? v : 0; }
+  function lDay(t) { var d = new Date(+t - dsOff() * 3600000); d.setHours(0, 0, 0, 0); return d; }
+  function dStart(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate(), dsOff()); }
+  function lKey(t) { return dayKey(lDay(t)); } // 記録の時刻 → 入る日のキー
   function workOf(L) {
     if (!L) return 0;
     var w = 0; L.segs.forEach(function (g) { if (!isBreak(g.label)) w += g.secs; });
@@ -513,8 +518,8 @@
     var t = 0, cur = log && log.id, ccur = cRun && cRun.L.id;
     for (var k in ST.todayLogs) if (k !== cur && k !== ccur) t += ST.todayLogs[k];
     var blocks = (ST.blocks || []).filter(function (b) { return (!cur || b.lid !== cur) && (!ccur || b.lid !== ccur); });
-    if (log && ST.day === dayKey(new Date(log.startedAt))) { t += workOf(log); blocks = blocks.concat(blocksOf(log, cur || 'live')); }
-    if (cRun && ST.day === dayKey(new Date(cRun.start))) { var CL = cLog(); t += workOf(CL); blocks = blocks.concat(blocksOf(CL, ccur || 'count')); }
+    if (log && ST.day === lKey(new Date(log.startedAt))) { t += workOf(log); blocks = blocks.concat(blocksOf(log, cur || 'live')); }
+    if (cRun && ST.day === lKey(new Date(cRun.start))) { var CL = cLog(); t += workOf(CL); blocks = blocks.concat(blocksOf(CL, ccur || 'count')); }
     var key = Math.floor(t / 60) + '/' + ST.days7 + '/' + ST.n + '/' + ST.streakToday + '/' + blocks.length + '/' + Math.floor(Date.now() / 300000) + '/' + JSON.stringify(ST.notes || {}).length;
     if (key === lastShown) return;
     lastShown = key;
@@ -523,11 +528,10 @@
   async function loadStreak(force) {
     try {
       var c = JSON.parse(sessionStorage.getItem(STATS_KEY) || 'null');
-      if (!force && c && c.day === dayKey(new Date()) && Date.now() - c.at < 600000) { ST = c; streakToday = c.streakToday; BREAKS = c.breaks || {}; lastShown = ''; showStats(); return; }
+      if (!force && c && c.day === lKey(Date.now()) && c.off === dsOff() && Date.now() - c.at < 600000) { ST = c; streakToday = c.streakToday; BREAKS = c.breaks || {}; lastShown = ''; showStats(); return; }
     } catch (e) {}
     try {
-      var since = new Date(); since.setHours(0, 0, 0, 0); since.setDate(since.getDate() - 120);
-      var today0 = new Date(); today0.setHours(0, 0, 0, 0);
+      var today0 = dStart(lDay(Date.now())), since = new Date(today0); since.setDate(since.getDate() - 120);
       var r = await sb.from('usage_logs').select('id,started_at,total_secs')
         .eq('product', PRODUCT).gte('started_at', since.toISOString())
         .order('started_at', { ascending: false }).limit(1000);
@@ -547,8 +551,8 @@
       var days7 = {}, blocks = [];
       r.data.forEach(function (x) {
         var t = new Date(x.started_at);
-        set[dayKey(t)] = 1;
-        if (t >= week0) days7[dayKey(t)] = 1;
+        set[lKey(t)] = 1;
+        if (t >= week0) days7[lKey(t)] = 1;
         if (t >= today0) {
           var g = segs[x.id];
           var w = 0;
@@ -566,7 +570,7 @@
           todayLogs[x.id] = w;
         }
       });
-      var d = new Date(); d.setHours(0, 0, 0, 0);
+      var d = lDay(Date.now());
       var today = !!set[dayKey(d)];
       if (!today) d.setDate(d.getDate() - 1);
       var n = 0;
@@ -574,7 +578,7 @@
       // いま動いている記録が保存直後なら、今日に入れる
       if (log && log.id) { today = true; }
       streakToday = today;
-      ST = { n: n + (log && log.id && !set[dayKey(new Date())] ? 1 : 0), streakToday: today, days7: Object.keys(days7).length, day: dayKey(new Date()), at: Date.now(), todayLogs: todayLogs, notes: notes, breaks: BREAKS, blocks: blocks.slice(-400) };
+      ST = { n: n + (log && log.id && !set[lKey(Date.now())] ? 1 : 0), streakToday: today, days7: Object.keys(days7).length, day: lKey(Date.now()), off: dsOff(), at: Date.now(), todayLogs: todayLogs, notes: notes, breaks: BREAKS, blocks: blocks.slice(-400) };
       try { sessionStorage.setItem(STATS_KEY, JSON.stringify(ST)); } catch (e) {}
       lastShown = ''; showStats();
     } catch (e) {}
@@ -736,14 +740,14 @@
     clearInterval(logTick); logTick = null;
     var L = log; log = null; saveTLog();
     var tmpId = L.id || ('local' + Date.now());
-    if (ST && ST.day === dayKey(new Date(L.startedAt)) && L.secs >= 15) { ST.todayLogs[tmpId] = workOf(L); putBlocks(tmpId, blocksOf(L, tmpId)); try { sessionStorage.setItem(STATS_KEY, JSON.stringify(ST)); } catch (e) {} }
+    if (ST && ST.day === lKey(new Date(L.startedAt)) && L.secs >= 15) { ST.todayLogs[tmpId] = workOf(L); putBlocks(tmpId, blocksOf(L, tmpId)); try { sessionStorage.setItem(STATS_KEY, JSON.stringify(ST)); } catch (e) {} }
     showStats();
     persistLog(L, done).then(function () {
       if (L.id) { endedHere.push(L.id); if (endedHere.length > 50) endedHere.shift(); logEnded(L, 'timer', done); }
       if (L.id && ST) {
         var k; for (k in ST.todayLogs) if (/^local/.test(k)) delete ST.todayLogs[k];
         ST.blocks = (ST.blocks || []).filter(function (b) { return !/^local/.test(String(b.lid)); });
-        if (ST.day === dayKey(new Date(L.startedAt))) { ST.todayLogs[L.id] = workOf(L); putBlocks(L.id, blocksOf(L, L.id)); }
+        if (ST.day === lKey(new Date(L.startedAt))) { ST.todayLogs[L.id] = workOf(L); putBlocks(L.id, blocksOf(L, L.id)); }
         try { sessionStorage.setItem(STATS_KEY, JSON.stringify(ST)); } catch (e) {}
         showStats();
       }
@@ -852,6 +856,19 @@
       await sb.from('settings').upsert({ product: PRODUCT, data: data }, { onConflict: 'user_id,product' });
     } catch (e) {}
   };
+  // 12/13: 1日のはじまりを保存（ほかの項目は残して dayStart だけ入れ替える）。変えたら今日の集計を読み直す
+  window.__ttSaveDayStart = async function (h) {
+    if (!sb) return;
+    try {
+      var cur = await sb.from('settings').select('data').eq('product', PRODUCT).maybeSingle();
+      if (cur.error) return;
+      var base = (cur.data && cur.data.data && typeof cur.data.data === 'object') ? cur.data.data : {};
+      var data = Object.assign({}, base, { dayStart: h });
+      if (JSON.stringify(data).length > 15000) return;
+      await sb.from('settings').upsert({ product: PRODUCT, data: data }, { onConflict: 'user_id,product' });
+    } catch (e) {}
+  };
+  window.__ttDayChanged = function () { try { sessionStorage.removeItem('tt-old'); } catch (e) {} loadStreak(true); if (window.__ttGoalRefresh) { try { window.__ttGoalRefresh(); } catch (e) {} } };
   async function syncSettings() {
     var r = await sb.from('settings').select('data').eq('product', PRODUCT).maybeSingle();
     if (r.error) return;
@@ -860,6 +877,9 @@
     // 11/27: 1日の目標（ほかの端末で変えたものを反映）
     if (remote.goal && typeof remote.goal === 'object' && window.__ttGoalRemote) { try { window.__ttGoalRemote(remote.goal); } catch (e) {} }
     LPJ = cleanPj(remote.labelProject);
+    // 12/13: 1日のはじまり（ほかの端末で変えたものを反映）
+    var rds = remote.dayStart;
+    if (typeof rds === 'number' && rds >= 0 && rds <= 23 && Math.floor(rds) === rds && rds !== dsOff()) { try { localStorage.setItem('tt-daystart', String(rds)); } catch (e) {} window.__ttDayChanged(); }
     if (JSON.stringify(rmap) !== JSON.stringify(LMAP) || JSON.stringify(Object.keys(rhide)) !== JSON.stringify(Object.keys(LHIDE))) {
       setLabelMeta(rmap, rhide, rcol); loadLabels(); loadStreak(true);
     } else if (JSON.stringify(rcol) !== JSON.stringify(LCOL)) setLabelMeta(rmap, rhide, rcol);
@@ -985,13 +1005,13 @@
     ev('count_stop', { min: Math.round(L.secs / 60), auto: auto ? 1 : 0, at: L.endedAt ? 1 : 0 });
     if (!L.id && L.secs < 15) { showStatsNow(); return; }
     var tmp = L.id || ('local' + Date.now());
-    if (ST && ST.day === dayKey(new Date(R.start))) { ST.todayLogs[tmp] = workOf(L); putBlocks(tmp, blocksOf(L, tmp)); }
+    if (ST && ST.day === lKey(new Date(R.start))) { ST.todayLogs[tmp] = workOf(L); putBlocks(tmp, blocksOf(L, tmp)); }
     showStatsNow();
     persistLog(L, true).then(function () {
       if (L.id) { endedHere.push(L.id); if (endedHere.length > 50) endedHere.shift(); logEnded(L, 'count', true); }
       if (!L.id || !ST) return;
       if (tmp !== L.id) { delete ST.todayLogs[tmp]; ST.blocks = (ST.blocks || []).filter(function (b) { return b.lid !== tmp; }); }
-      if (ST.day === dayKey(new Date(R.start))) { ST.todayLogs[L.id] = workOf(L); putBlocks(L.id, blocksOf(L, L.id)); }
+      if (ST.day === lKey(new Date(R.start))) { ST.todayLogs[L.id] = workOf(L); putBlocks(L.id, blocksOf(L, L.id)); }
       try { sessionStorage.setItem(STATS_KEY, JSON.stringify(ST)); } catch (e) {}
       showStatsNow();
       loadLabels();
@@ -1056,8 +1076,8 @@
   window.addEventListener('pagehide', function () { if (cRun) { var L = cLog(); if (L.id || L.secs >= 15) persistLog(L, false); } });
 
   async function checkOld(uid) {
-    var KEY = 'tt-old', t0 = new Date(); t0.setHours(0, 0, 0, 0);
-    var day = dayKey(t0), o = null;
+    var KEY = 'tt-old', t0 = dStart(lDay(Date.now()));
+    var day = lKey(Date.now()) + '@' + dsOff(), o = null;
     try { var c = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (c && c.uid === uid && c.day === day) o = c; } catch (e) {}
     if (!o) {
       var lim = new Date(t0.getTime() - 29 * 86400000); // 無料で見られるのは今日を含めて30日
@@ -1065,7 +1085,7 @@
         .lt('started_at', lim.toISOString()).order('started_at', { ascending: true }).limit(2000);
       if (r.error || !r.data) return;
       var days = {}, secs = 0;
-      r.data.forEach(function (x) { days[dayKey(new Date(x.started_at))] = 1; secs += Math.min(Math.max(0, Number(x.total_secs) || 0), 12 * 3600); });
+      r.data.forEach(function (x) { days[lKey(new Date(x.started_at))] = 1; secs += Math.min(Math.max(0, Number(x.total_secs) || 0), 12 * 3600); });
       o = { uid: uid, day: day, days: Object.keys(days).length, secs: Math.round(secs), first: r.data.length ? r.data[0].started_at : null };
       try { sessionStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
     }
