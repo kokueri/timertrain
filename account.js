@@ -161,13 +161,13 @@
   var D2 = {
     ja: { pjTitle: 'プロジェクト', pjEmpty: 'ラベル（区切りの名前）ごとにプロジェクトを決めると、「データ」でプロジェクトごと・ラベルごとの時間が見られます。プロジェクトは、タイマー設定のラベルの▾→鉛筆か、ボタンの編集で選べます。',
       pjTimers: 'ラベル: ', pjNoTimers: 'まだラベルがありません（タイマー設定のラベルの▾→鉛筆で選べます）', pjNote: '「休憩」などの名前は自動で休憩として作業の時間から外します。切り替えは「データ」のラベルごとの表でできます。',
-      dataTitle: 'データ（記録とグラフ）', dataLead: 'タイマー画面の「データ」で、作業の時間・使った日数・🔥連続日数と、プロジェクトやラベルごとのグラフが見られます。無料プランは直近30日間です（記録はずっと保存）。', dataBtn: 'データを見る' },
+      dataTitle: 'データ（記録とグラフ）', dataLead: 'タイマー画面の「データ」で、作業の時間・使った日数・🔥連続日数と、プロジェクトやラベルごとのグラフが見られます。無料プランは直近30日間です（記録はずっと保存）。', dataBtn: 'データを見る', dsLabel: '1日のはじまり', dsHelp: '夜中の作業を前の日にまとめたいときに。例：5時にすると、夜中の2時の記録は前の日に入ります。', dsSaved: '保存しました' },
     en: { pjTitle: 'Projects', pjEmpty: 'Choose a project for each label (segment name) to see time per project and per label in Data. Set it from the label ▾ → pencil in the timer settings, or when editing a button.',
       pjTimers: 'Labels: ', pjNoTimers: 'No labels yet (set it from the label ▾ → pencil in the timer settings)', pjNote: 'Names like "Break" are left out of work time automatically. You can change this in the label table in Data.',
-      dataTitle: 'Data (history and charts)', dataLead: 'Open "Data" on the timer screen to see work time, days used, your 🔥 streak, and charts by project and label. The free plan shows the last 30 days (records are kept for good).', dataBtn: 'Open Data' },
+      dataTitle: 'Data (history and charts)', dataLead: 'Open "Data" on the timer screen to see work time, days used, your 🔥 streak, and charts by project and label. The free plan shows the last 30 days (records are kept for good).', dataBtn: 'Open Data', dsLabel: 'Day starts at', dsHelp: 'Handy if you work past midnight. E.g. with 5:00, a session at 2:00 a.m. counts toward the previous day.', dsSaved: 'Saved' },
     es: { pjTitle: 'Proyectos', pjEmpty: 'Elige un proyecto para cada etiqueta (nombre del tramo) y verás en Datos el tiempo por proyecto y por etiqueta. Se elige en la etiqueta ▾ → lápiz de los ajustes, o al editar un botón.',
       pjTimers: 'Etiquetas: ', pjNoTimers: 'Aún no tiene etiquetas (elígelo en la etiqueta ▾ → lápiz de los ajustes)', pjNote: 'Los nombres como «Descanso» no cuentan como trabajo. Puedes cambiarlo en la tabla de etiquetas de Datos.',
-      dataTitle: 'Datos (historial y gráficos)', dataLead: 'Abre «Datos» en la pantalla del temporizador para ver el tiempo de trabajo, los días de uso, tu racha 🔥 y gráficos por proyecto y etiqueta. El plan gratis muestra los últimos 30 días (los registros se guardan siempre).', dataBtn: 'Ver datos' }
+      dataTitle: 'Datos (historial y gráficos)', dataLead: 'Abre «Datos» en la pantalla del temporizador para ver el tiempo de trabajo, los días de uso, tu racha 🔥 y gráficos por proyecto y etiqueta. El plan gratis muestra los últimos 30 días (los registros se guardan siempre).', dataBtn: 'Ver datos', dsLabel: 'El día empieza a las', dsHelp: 'Útil si trabajas pasada la medianoche. Ej.: con 5:00, una sesión a las 2:00 cuenta para el día anterior.', dsSaved: 'Guardado' }
   }[lang];
   var HOW = {
     ja: {
@@ -754,11 +754,41 @@
       ev('data_from_account');
       location.href = HOME;
     });
-    var data = el('section', { cls: 'acct-usage acct-data', 'aria-label': D2.dataTitle }, [el('h2', { text: D2.dataTitle }), el('p', { cls: 'acct-small', text: D2.dataLead }), openData]);
+    var data = el('section', { cls: 'acct-usage acct-data', 'aria-label': D2.dataTitle }, [el('h2', { text: D2.dataTitle }), el('p', { cls: 'acct-small', text: D2.dataLead }), openData, dsBox()]);
     howBox = el('div', { cls: 'acct-how-box' });
     show([cols([who, bill, mine, pj, data, planTable(0), howBox, mailBox(user), el('div', { cls: 'acct-row' }, [out]), danger], [])]);
     if (location.hash === '#acct-plans') setTimeout(function () { var t = document.getElementById('acct-plans'); if (t) t.scrollIntoView({ block: 'start' }); }, 300);
     startBilling(bill, badge).catch(function () {}).then(function () { loadAll(pj, mine); });
+  }
+
+  /* ---------- 12/13: 1日のはじまり（無料）。端末 localStorage tt-daystart ＋ settings.data.dayStart（タイマー画面の sync.js と同じ） ---------- */
+  function dsOff() { var v = NaN; try { v = parseInt(localStorage.getItem('tt-daystart'), 10); } catch (e) {} return v >= 0 && v <= 23 ? v : 0; }
+  function dsBox() {
+    var cur = dsOff(), sel = el('select', { cls: 'ttd-ds-sel', 'aria-label': D2.dsLabel }), note = el('span', { cls: 'acct-small', role: 'status' });
+    for (var h = 0; h < 24; h++) { var o = el('option', { value: String(h), text: h + ':00' }); if (h === cur) o.selected = true; sel.appendChild(o); }
+    (async function () { // ほかの端末で変えた値を表示
+      try {
+        var r = await sb.from('settings').select('data').eq('product', 'timertrain').maybeSingle();
+        var v = r && !r.error && r.data && r.data.data && r.data.data.dayStart;
+        if (typeof v === 'number' && v >= 0 && v <= 23 && Math.floor(v) === v && v !== dsOff()) { try { localStorage.setItem('tt-daystart', String(v)); } catch (e) {} sel.value = String(v); }
+      } catch (e) {}
+    })();
+    sel.addEventListener('change', async function () {
+      var h = parseInt(sel.value, 10); if (!(h >= 0 && h <= 23)) return;
+      try { localStorage.setItem('tt-daystart', String(h)); } catch (e) {}
+      ev('daystart_set', { hour: h, from: 'account' });
+      note.textContent = '';
+      try {
+        var cur = await sb.from('settings').select('data').eq('product', 'timertrain').maybeSingle();
+        if (cur.error) return;
+        var base = (cur.data && cur.data.data && typeof cur.data.data === 'object') ? cur.data.data : {};
+        var data = Object.assign({}, base, { dayStart: h });
+        if (JSON.stringify(data).length > 15000) return;
+        var w = await sb.from('settings').upsert({ product: 'timertrain', data: data }, { onConflict: 'user_id,product' });
+        if (!w.error) note.textContent = D2.dsSaved;
+      } catch (e) {}
+    });
+    return el('div', { cls: 'ttd-ds' }, [el('label', { cls: 'ttd-ds-l' }, [el('span', { text: D2.dsLabel }), sel, note]), el('p', { cls: 'acct-small', text: D2.dsHelp })]);
   }
 
   /* ---------- マイタイマーの一覧（スタート＝そのページで開く、データ＝準備中） ---------- */

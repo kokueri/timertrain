@@ -1975,7 +1975,7 @@ var dataLoading = null;
 function openData(src) {
 if (window.__ttData) { window.__ttData.open(src); return; }
 if (dataLoading) return;
-dataLoading = document.createElement('script'); dataLoading.src = '/data.js?v=21';
+dataLoading = document.createElement('script'); dataLoading.src = '/data.js?v=22';
 dataLoading.onload = function () { if (window.__ttData) window.__ttData.open(src); };
 dataLoading.onerror = function () { dataLoading = null; };
 document.body.appendChild(dataLoading);
@@ -2025,7 +2025,7 @@ if (signed) { var perks = document.getElementById('tt-perks'); if (perks) perks.
 // ログイン中だけ、同期用のライブラリとマイタイマーを読み込む（未ログインの人には何も増えない）
 if (signed && document.getElementById('setup')) {
 var s1 = document.createElement('script'); s1.src = '/vendor/supabase-2.116.0.js';
-s1.onload = function () { var s2 = document.createElement('script'); s2.src = '/sync.js?v=32'; s2.onload = function () { var s3 = document.createElement('script'); s3.src = '/mailask.js?v=1'; document.body.appendChild(s3); }; document.body.appendChild(s2); }; // mailask.js: お知らせメールの確認（11/25）
+s1.onload = function () { var s2 = document.createElement('script'); s2.src = '/sync.js?v=33'; s2.onload = function () { var s3 = document.createElement('script'); s3.src = '/mailask.js?v=1'; document.body.appendChild(s3); }; document.body.appendChild(s2); }; // mailask.js: お知らせメールの確認（11/25）
 document.body.appendChild(s1);
 }
 /* ログイン中のホーム（11/13 v2）: 説明文と用途別リンクの代わりに「マイタイマー＋すぐ始める」を1行で。
@@ -2329,6 +2329,10 @@ renderCount(card.querySelector('.tt-count'), st.count);
 /* ---------- 11/27: 1日の目標（全体の目標は無料ログイン、ラベルごとの目標はプレミアム）----------
  * 保存: 端末 localStorage 'tt-goal' ＋ ログイン中は settings.data.goal（sync.js の __ttSaveGoal）。{ all: 分, labels: { ラベル: 分 } }
  * 休憩は数えない。達成したらその場で1回だけお知らせ（ページを開いた時点ですでに達成していたら出さない） */
+// 12/13: 1日のはじまり（0〜23時。localStorage tt-daystart、ログイン中は settings.data.dayStart で端末間同期。data.js・sync.js と同じ決まり）
+function dsOff() { var v = NaN; try { v = parseInt(localStorage.getItem('tt-daystart'), 10); } catch (e) {} return v >= 0 && v <= 23 ? v : 0; }
+function dsToday() { var d = new Date(Date.now() - dsOff() * 3600000); d.setHours(0, 0, 0, 0); return d; } // 今いる日（その日の0:00）
+function dsStart(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate(), dsOff()); } // その日のはじまり（実際の時刻）
 var GOAL_KEY = 'tt-goal';
 var GL = lang === 'en' ? { set: '🎯 Set a daily goal', goal: function (d) { return 'Goal ' + d; }, left: function (d) { return d + ' to go'; }, done: '🎉 Goal reached!', edit: 'Change goal', title: 'Daily goal', allL: 'Total for the day (breaks not counted)', none: 'None', min: 'min', custom: 'Other (min)', labT: 'Goals by label', labNote: 'e.g. Study 1 h, Exercise 30 min', add: 'Add', labPh: 'Label', save: 'Save', close: 'Close', lock: '🔒 Goals by label are a Premium feature.', see: 'See Premium', hit: function (l) { return '🎉 You reached your goal' + (l ? ' for ' + l : ' for today') + '!'; }, rm: function (l) { return 'Remove ' + l; }, ring: function (p) { return p + '% of today\'s goal'; }, sample: 'Goal 4h · 40m to go' }
 : lang === 'es' ? { set: '🎯 Poner una meta diaria', goal: function (d) { return 'Meta ' + d; }, left: function (d) { return 'faltan ' + d; }, done: '🎉 ¡Meta cumplida!', edit: 'Cambiar meta', title: 'Meta diaria', allL: 'Total del día (sin descansos)', none: 'Ninguna', min: 'min', custom: 'Otra (min)', labT: 'Metas por etiqueta', labNote: 'p. ej. Estudio 1 h, Ejercicio 30 min', add: 'Añadir', labPh: 'Etiqueta', save: 'Guardar', close: 'Cerrar', lock: '🔒 Las metas por etiqueta son de Premium.', see: 'Ver Premium', hit: function (l) { return '🎉 ¡Cumpliste tu meta' + (l ? ' de ' + l : ' de hoy') + '!'; }, rm: function (l) { return 'Quitar ' + l; }, ring: function (p) { return p + '% de la meta de hoy'; }, sample: 'Meta 4 h · faltan 40 min' }
@@ -2353,9 +2357,9 @@ function ringEl(p) { var r = mk('span', 'tt-goal-ring'); r.style.setProperty('--
 function renderGoal(card, st) {
 if (!card || card.classList.contains('sample')) return;
 var g = readGoal(), prem = goalPrem();
-var day0 = new Date(); day0.setHours(0, 0, 0, 0); var dk = day0.toDateString();
+var day0 = dsToday(); var dk = day0.toDateString() + '@' + dsOff();
 if (dk !== goalDay) { goalDay = dk; goalPrev = null; goalPrevL = {}; }
-var t0 = day0.getTime(), t1 = t0 + 86400000, per = {};
+var t0 = dsStart(day0).getTime(), t1 = t0 + 86400000, per = {};
 (st.blocks || []).forEach(function (b) { if (b && !b.brk && b.s >= t0 && b.s < t1 && b.secs >= 1) per[b.label] = (per[b.label] || 0) + b.secs; });
 var todaySec = st.today || 0;
 // 達成のお知らせ（このページを開いている間に越えたときだけ）
@@ -2525,8 +2529,8 @@ var bx = document.querySelector('#tt-today .tt-count'); if (bx && window.__ttCou
 };
 function renderTodayOpen(open, st) {
 lastTodaySt = st;
-var day0 = new Date(); day0.setHours(0, 0, 0, 0);
-var t0 = day0.getTime(), t1 = t0 + 86400000, now = Date.now();
+// 12/13: 「今日」は1日のはじまり（dsOff 時）から24時間。リングは時計のまま（0時が上）
+var t0 = dsStart(dsToday()).getTime(), t1 = t0 + 86400000, now = Date.now(), mid = t0 - dsOff() * 3600000;
 var bl = (st.blocks || []).filter(function (b) { return b && b.s + b.secs * 1000 > t0 && b.s < t1 && b.secs >= 1; })
 .sort(function (a, b) { return a.s - b.s; });
 // ラベルごとの作業の秒数 → 多い順に色（上位4つ）。休憩は斜線、5つ目以降は「ほか」
@@ -2558,14 +2562,15 @@ svg.appendChild(sv('circle', { cx: C, cy: C, r: R, 'class': 'trk' }));
 bl.forEach(function (b) {
 var s = Math.max(b.s, t0), e = Math.min(b.s + b.secs * 1000, t1);
 if (e <= s) return;
-var d0 = (s - t0) / 86400000 * 360, d1 = Math.max(d0 + 1.2, (e - t0) / 86400000 * 360);
+var d0 = (s - mid) / 86400000 * 360, d1 = Math.max(d0 + 1.2, (e - mid) / 86400000 * 360);
 var seg = sv('path', { d: arc(d0, d1), 'class': 'tt-today-seg ' + (b.brk ? 'b' : cls[b.label]) });
 seg.__b = b;
 if (!b.brk && cls[b.label] === 'lc') seg.style.stroke = labelColor(b.label);
 svg.appendChild(seg);
 });
+if (dsOff()) { var q1 = pt(dsOff() * 15, 40).split(' '), q2 = pt(dsOff() * 15, 56).split(' '); svg.appendChild(sv('line', { x1: q1[0], y1: q1[1], x2: q2[0], y2: q2[1], 'class': 'ds' })); } // 12/13: 1日のはじまりの印
 [0, 6, 12, 18].forEach(function (h, i) { var q = pt(h * 15, 63).split(' '); var tx = sv('text', { x: q[0], y: q[1], 'class': 'hr' }); tx.textContent = TL.hours[i].replace(/時$/, ''); svg.appendChild(tx); });
-if (now > t0 && now < t1) { var dg = (now - t0) / 86400000 * 360, p1 = pt(dg, 37).split(' '), p2 = pt(dg, 58).split(' '); svg.appendChild(sv('line', { x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1], 'class': 'nw' })); }
+if (now > t0 && now < t1) { var dg = (now - mid) / 86400000 * 360, p1 = pt(dg, 37).split(' '), p2 = pt(dg, 58).split(' '); svg.appendChild(sv('line', { x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1], 'class': 'nw' })); }
 var ct = sv('text', { x: C, y: C, 'class': 'sum' }); ct.textContent = fmtDur(st.today || 0); svg.appendChild(ct);
 row.appendChild(svg);
 // カーソルを合わせると「プロジェクト・ラベル・時間・メモ」（マウスのときだけ。タップはこれまでどおりデータを開く）
@@ -2835,13 +2840,13 @@ f.appendChild(lw);
 // いつ
 var now = new Date(), dayOff = 0, lenMin = 30;
 var st0 = new Date(now.getTime() - lenMin * 60000); st0.setMinutes(Math.floor(st0.getMinutes() / 5) * 5, 0, 0);
-if (st0.getDate() !== now.getDate()) { st0 = new Date(now); st0.setHours(0, 0, 0, 0); }
+var ts0 = dsStart(dsToday()); if (st0 < ts0) st0 = new Date(ts0); // 12/13: 今日のはじまりより前にしない
 f.appendChild(mk('span', 'tt-cform-l', TL.mWhen));
 var whenRow = mk('div', 'tt-mform-when');
 var seg = mk('div', 'tt-mseg'); seg.setAttribute('role', 'group');
 // 11/17: 「日付を選ぶ」で3日以上前（プレミアムだけ、1年前まで）
 var dIn = mk('input', 'tt-cform-in tt-mdate'); dIn.type = 'date'; dIn.hidden = true; dIn.setAttribute('aria-label', TL.mPick);
-(function () { var t = new Date(), mx = new Date(t), mn = new Date(t); mx.setDate(t.getDate() - 2); mn.setDate(t.getDate() - 365);
+(function () { var t = dsToday(), mx = new Date(t), mn = new Date(t); mx.setDate(t.getDate() - 2); mn.setDate(t.getDate() - 365);
 function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 dIn.max = ymd(mx); dIn.min = ymd(mn); dIn.value = ymd(mx); })();
 var premMsg = mk('p', 'tt-cnote tt-mprem'); premMsg.hidden = true;
@@ -2882,9 +2887,11 @@ f.appendChild(minRow);
 f.appendChild(mk('p', 'tt-cnote', window.__ttPremium ? TL.mPremNote : TL.mNote));
 function startMs() {
 var mm = /^(\d{1,2}):(\d{2})$/.exec(tm.value || ''); if (!mm) return NaN;
-var d = new Date();
+var d = dsToday();
 if (dayOff === 'pick') { var dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dIn.value || ''); if (!dm) return NaN; d = new Date(Number(dm[1]), Number(dm[2]) - 1, Number(dm[3])); }
 else d.setDate(d.getDate() - dayOff);
+// 12/13: 1日のはじまりより前の時刻（5時はじまりの2:00など）は、その日の夜中＝次の暦の日
+if (Number(mm[1]) < dsOff()) d.setDate(d.getDate() + 1);
 d.setHours(Number(mm[1]), Number(mm[2]), 0, 0);
 return d.getTime();
 }

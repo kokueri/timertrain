@@ -106,6 +106,7 @@
       note: function (n) { return '無料プランは直近' + n + '日間を見られます。'; },
       hours: ['0時', '6時', '12時', '18時', '24時'],
       lg: { later: '＋ あとから記録', more: 'もっと見る', none: '記録なし', open: function (d, v) { return d + ' ' + v + '（くわしく見る）'; }, memo: 'メモ', memoPh: '例：3章まで終わった', lockMore: 'それより前の日はプレミアムで見られます' },
+      ds: { label: '1日のはじまり', help: '夜中の作業を前の日にまとめたいときに。例：5時にすると、夜中の2時の記録は前の日に入ります。', range: '〜' },
       yr: { m: '月', y: '年', range: '表示する範囲', title: function (y) { return y + '年'; }, prev: '前の年', next: '次の年', lockT: '1年分のカレンダーはプレミアム', lockL: '1年の積み上げを1枚で見渡せます。日を押すとその日のログへ。', mon: function (m) { return (m + 1) + '月'; } },
       fl: { lbl: 'ラベル', pj: 'プロジェクト', all: 'すべて' },
       cm: { bar: '帯', pie: '円', mode: '表示' },
@@ -129,6 +130,7 @@
       note: function (n) { return 'The free plan shows the last ' + n + ' days.'; },
       hours: ['0', '6', '12', '18', '24'],
       lg: { later: '+ Log past time', more: 'Show more', none: 'No record', open: function (d, v) { return d + ', ' + v + ' (show details)'; }, memo: 'Note', memoPh: 'e.g. finished chapter 3', lockMore: 'Earlier days are available with Premium' },
+      ds: { label: 'Day starts at', help: 'Handy if you work past midnight. E.g. with 5:00, a session at 2:00 a.m. counts toward the previous day.', range: ' – ' },
       yr: { m: 'Month', y: 'Year', range: 'Range', title: function (y) { return String(y); }, prev: 'Previous year', next: 'Next year', lockT: 'The year calendar is Premium', lockL: 'See a whole year of effort on one page. Tap a day to open its log.', mon: function (m) { return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m]; } },
       fl: { lbl: 'Labels', pj: 'Project', all: 'All' },
       cm: { bar: 'Bars', pie: 'Pies', mode: 'View' },
@@ -152,6 +154,7 @@
       note: function (n) { return 'El plan gratis muestra los últimos ' + n + ' días.'; },
       hours: ['0', '6', '12', '18', '24'],
       lg: { later: '+ Añadir tiempo pasado', more: 'Ver más', none: 'Sin registro', open: function (d, v) { return d + ', ' + v + ' (ver detalles)'; }, memo: 'Nota', memoPh: 'p. ej. terminé el capítulo 3', lockMore: 'Los días anteriores están en Premium' },
+      ds: { label: 'El día empieza a las', help: 'Útil si trabajas pasada la medianoche. Ej.: con 5:00, una sesión a las 2:00 cuenta para el día anterior.', range: ' – ' },
       yr: { m: 'Mes', y: 'Año', range: 'Rango', title: function (y) { return String(y); }, prev: 'Año anterior', next: 'Año siguiente', lockT: 'El calendario anual es Premium', lockL: 'Mira todo un año de esfuerzo en una página. Toca un día para abrir su registro.', mon: function (m) { return ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][m]; } },
       fl: { lbl: 'Etiquetas', pj: 'Proyecto', all: 'Todo' },
       cm: { bar: 'Barras', pie: 'Círculos', mode: 'Vista' },
@@ -246,7 +249,12 @@
     start();
   }
   function member() { return signedLocal() ? (window.__ttPremium ? 'premium' : 'free') : 'guest'; }
-  function today0() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  // 12/13: 1日のはじまり（0〜23時。端末 localStorage tt-daystart、ログイン中は settings.data.dayStart で端末間同期）
+  // 日付は「始まった日」で付ける。例: 5時なら 12/13 の 2:00 の記録は 12/12 に入る
+  function dsOff() { var v = NaN; try { v = parseInt(localStorage.getItem('tt-daystart'), 10); } catch (e) {} return v >= 0 && v <= 23 ? v : 0; }
+  function lDay(t) { var d = new Date(+t - dsOff() * 3600000); d.setHours(0, 0, 0, 0); return d; } // 記録の時刻 → 入る日（その日の0:00）
+  function dStart(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate(), dsOff()); } // 日付 → その日のはじまり（実際の時刻）
+  function today0() { return lDay(Date.now()); }
   function close() {
     if (!back || back.hidden) return;
     back.hidden = true;
@@ -286,7 +294,7 @@
 
   /* ---------- 読み込み（1000件ずつ） ---------- */
   function periodStart(p) {
-    var d = new Date(); d.setHours(0, 0, 0, 0);
+    var d = today0();
     if (p === '7d') { d.setDate(d.getDate() - 6); return d; }
     if (p === '30d') { d.setDate(d.getDate() - 29); return d; }
     if (p === '12m') { d.setDate(1); d.setMonth(d.getMonth() - 11); return d; }
@@ -306,7 +314,7 @@
   async function load(sb) {
     var key = S.period;
     if (S.data && S.loadedFor === key && Date.now() - S.data.at < 60000) return;
-    var st = periodStart(S.period);
+    var st = periodStart(S.period); if (st) st = dStart(st);
     var logs = await all(function (a, b) {
       var q = sb.from('usage_logs').select('id,started_at,total_secs,timer_id,completed,config').eq('product', PRODUCT);
       if (st) q = q.gte('started_at', st.toISOString());
@@ -343,7 +351,7 @@
       var parts = g.length ? g.map(function (x) { var lb = aliasL(x.label || ''); return { label: lb, secs: Math.max(0, Number(x.secs) || 0), seg: true, pj: pjOf(lb, pjNames) }; })
         : [{ label: '\u0000', secs: Math.max(0, Number(l.total_secs) || 0), seg: false, pj: '__none' }];
       var cfg = (l.config && typeof l.config === 'object') ? l.config : {};
-      list.push({ id: l.id, t: t, timerId: tm ? tm.id : null, timerName: tm ? (tm.name || '') : (typeof cfg.name === 'string' ? cfg.name : ''),
+      list.push({ id: l.id, t: t, d: lDay(t), timerId: tm ? tm.id : null, timerName: tm ? (tm.name || '') : (typeof cfg.name === 'string' ? cfg.name : ''),
         parts: parts, done: !!l.completed });
     });
     return { at: Date.now(), list: list, projects: projects, pjNames: pjNames, tmap: tmap, breaks: breaks, start: st };
@@ -357,13 +365,13 @@
     var out = [], now = new Date(), d;
     if (S.period === '7d' || S.period === '30d') {
       var n = S.period === '7d' ? 7 : 30;
-      d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (n - 1));
+      d = today0(); d.setDate(d.getDate() - (n - 1));
       for (var i = 0; i < n; i++) { var x = new Date(d); x.setDate(d.getDate() + i); out.push({ d: x, month: false }); }
     } else {
       var first = S.period === '12m' ? periodStart('12m') : null;
       if (!first) {
         first = new Date(now.getFullYear(), now.getMonth(), 1);
-        D.list.forEach(function (e) { var m = new Date(e.t.getFullYear(), e.t.getMonth(), 1); if (m < first) first = m; });
+        D.list.forEach(function (e) { var m = new Date(e.d.getFullYear(), e.d.getMonth(), 1); if (m < first) first = m; });
       }
       d = new Date(first.getFullYear(), first.getMonth(), 1);
       while (d <= now && out.length < 240) { out.push({ d: new Date(d), month: true }); d.setMonth(d.getMonth() + 1); }
@@ -390,8 +398,8 @@
     B.forEach(function (b) { b.v = {}; b.total = 0; });
     var tot = {}, labels = {}, brkL = {}, timers = {}, work = 0, brk = 0, days = {};
     rows.forEach(function (e) {
-      var i = idxOf(B, e.t);
-      days[dayKey(e.t)] = 1;
+      var i = idxOf(B, e.d);
+      days[dayKey(e.d)] = 1;
       e.work = 0; e.brk = 0;
       e.parts.forEach(function (p) {
         if (LS && !LS[p.label]) return;
@@ -587,7 +595,7 @@
     var nav = el('div', { cls: 'ttd-daynav' });
     var prev = el('button', { type: 'button', 'aria-label': Y.prev, text: '‹' });
     var next = el('button', { type: 'button', 'aria-label': Y.next, text: '›' });
-    if (y >= new Date().getFullYear()) next.disabled = true;
+    if (y >= today0().getFullYear()) next.disabled = true;
     nav.appendChild(prev); nav.appendChild(el('p', { cls: 'ttd-daynav-d', 'aria-live': 'polite' }, [el('b', { text: Y.title(y) })])); nav.appendChild(next);
     function move(dir) { S.year = y + dir; ev('cal_move', { dir: dir < 0 ? 'prev' : 'next', year: 1 }); nav.querySelectorAll('button').forEach(function (x) { x.disabled = true; }); show().then(function () { var b = body.querySelectorAll('.ttd-daynav button')[dir < 0 ? 0 : 1]; if (b && !b.disabled) b.focus(); }); }
     prev.addEventListener('click', function () { move(-1); });
@@ -644,6 +652,7 @@
   /* ---------- 日ごとの集計（カレンダーとログで共通、11/17） ---------- */
   // q0〜q1 の記録を「日・ラベル・プロジェクト」ごとのかけらにする。メモ（config.note）も日ごとに
   async function loadRange(sb, q0, q1) {
+    q0 = dStart(q0); q1 = dStart(q1); // 日付 → 1日のはじまりの時刻（12/13）
     var logs = await all(function (a, b) {
       return sb.from('usage_logs').select('id,started_at,total_secs,timer_id,config').eq('product', PRODUCT).gte('started_at', q0.toISOString()).lt('started_at', q1.toISOString()).order('started_at', { ascending: true }).range(a, b);
     }, 20000);
@@ -659,7 +668,7 @@
     function put(t, secs, lb) {
       var pj = pjOf(lb, pjOk);
       if (isNaN(t) || t < q0 || t >= q1 || !(secs > 0)) return;
-      pieces.push({ k: dayKey(t), lb: lb, secs: secs, pj: pj, brk: isBreak(D, lb) });
+      pieces.push({ k: dayKey(lDay(t)), lb: lb, secs: secs, pj: pj, brk: isBreak(D, lb) });
     }
     logs.forEach(function (l) {
       var tm = l.timer_id && tmap[l.timer_id];
@@ -671,7 +680,7 @@
       else put(new Date(l.started_at), Number(l.total_secs) || 0, '');
       var cfg = l.config && typeof l.config === 'object' ? l.config : {};
       if (typeof cfg.note === 'string' && cfg.note.trim()) {
-        var k = dayKey(new Date(l.started_at));
+        var k = dayKey(lDay(new Date(l.started_at)));
         (notes[k] = notes[k] || []).push(cfg.note.trim().slice(0, 200));
       }
     });
@@ -780,7 +789,7 @@
   function freeLimit() { return window.__ttPremium ? null : new Date(today0().getTime() - (FREE_DAYS - 1) * 86400000); }
   async function loadCal(sb) {
     if (S.calYear && window.__ttPremium) {
-      if (!S.year) S.year = new Date().getFullYear();
+      if (!S.year) S.year = today0().getFullYear();
       var y0 = new Date(S.year, 0, 1), y1 = new Date(S.year + 1, 0, 1), yk = 'y' + S.year;
       if (y1 > new Date(today0().getTime() + 86400000)) y1 = new Date(today0().getTime() + 86400000);
       if (S.cd && S.cd.key === yk && Date.now() - S.cd.at < 30000) return;
@@ -789,7 +798,7 @@
       return;
     }
     S.calYear = false;
-    if (!S.month) S.month = monthStart(new Date());
+    if (!S.month) S.month = monthStart(today0());
     var m0 = new Date(S.month), m1 = new Date(m0.getFullYear(), m0.getMonth() + 1, 1), key = m0.getTime();
     if (S.cd && S.cd.key === key && Date.now() - S.cd.at < 30000) return;
     var lim = freeLimit(), q0 = lim && lim > m0 ? lim : m0, R = { pieces: [], notes: {} };
@@ -802,7 +811,7 @@
   function renderCal() {
     if (S.calYear) { renderYear(); return; }
     var C = TD.cal, cd = S.cd, m0 = new Date(S.month), y = m0.getFullYear(), mo = m0.getMonth();
-    var nDays = new Date(y, mo + 1, 0).getDate(), t0 = today0(), thisMonth = monthStart(new Date()).getTime() === m0.getTime();
+    var nDays = new Date(y, mo + 1, 0).getDate(), t0 = today0(), thisMonth = monthStart(today0()).getTime() === m0.getTime();
     var A = byDay(cd.pieces, true), mode = calMode();
     body.textContent = '';
     body.appendChild(viewTabs());
@@ -815,7 +824,7 @@
     nav.appendChild(next);
     function move(dir) {
       var nm = new Date(y, mo + dir, 1);
-      if (dir > 0 && nm > monthStart(new Date())) return;
+      if (dir > 0 && nm > monthStart(today0())) return;
       var lim = freeLimit();
       if (dir < 0 && lim && new Date(y, mo, 1) <= lim) { showLock(C.lockT, TD.lockL(FREE_DAYS)); ev('data_locked', { period: 'cal' }); return; }
       S.month = nm; ev('cal_move', { dir: dir < 0 ? 'prev' : 'next' });
@@ -923,8 +932,8 @@
   }
   function daysBack(d) { return Math.round((today0() - d) / 86400000); }
   async function loadDay(sb) {
-    var d0 = new Date(S.day), d1 = new Date(d0); d1.setDate(d1.getDate() + 1);
-    var key = dayKey(d0);
+    var d0 = dStart(S.day), d1 = new Date(S.day); d1.setDate(d1.getDate() + 1); d1 = dStart(d1);
+    var key = dayKey(S.day) + '@' + dsOff();
     if (S.dd && S.dd.key === key && Date.now() - S.dd.at < 30000) return;
     var r = await sb.from('usage_logs').select('id,started_at,total_secs,timer_id,completed,config,ended_at').eq('product', PRODUCT)
       .gte('started_at', d0.toISOString()).lt('started_at', d1.toISOString()).order('started_at', { ascending: true }).limit(1000);
@@ -1051,7 +1060,25 @@
     }
     if (n < 7) { var pr2 = promo('log'); if (pr2) wrap.appendChild(pr2); }
     if (!prem) wrap.appendChild(el('p', { cls: 'ttd-hint', text: TD.note(FREE_DAYS) }));
+    wrap.appendChild(dsBox());
     if (S.scrollDay) { S.scrollDay = false; setTimeout(function () { var b = body.querySelector('.ttd-lrow.on'); if (b) { b.scrollIntoView({ block: 'start' }); b.focus({ preventScroll: true }); } }, 0); }
+  }
+  // 12/13: 1日のはじまり（無料）。変えると記録の日付の区切りだけが変わる（記録の時刻はそのまま）
+  function dsBox() {
+    var cur = dsOff(), sel = el('select', { cls: 'ttd-ds-sel', 'aria-label': TD.ds.label });
+    for (var h = 0; h < 24; h++) { var o = el('option', { value: String(h), text: h + ':00' }); if (h === cur) o.selected = true; sel.appendChild(o); }
+    sel.addEventListener('change', function () {
+      var h = parseInt(sel.value, 10); if (!(h >= 0 && h <= 23)) return;
+      var wasToday = S.day && daysBack(S.day) === 0;
+      try { localStorage.setItem('tt-daystart', String(h)); } catch (e) {}
+      if (window.__ttSaveDayStart) window.__ttSaveDayStart(h);
+      if (window.__ttDayChanged) { try { window.__ttDayChanged(); } catch (e) {} }
+      ev('daystart_set', { hour: h });
+      S.ld = null; S.dd = null; S.cd = null; S.data = null;
+      if (wasToday) S.day = today0();
+      show().then(function () { var x = body.querySelector('.ttd-ds-sel'); if (x) x.focus(); });
+    });
+    return el('div', { cls: 'ttd-ds' }, [el('label', { cls: 'ttd-ds-l' }, [el('span', { text: TD.ds.label }), sel]), el('p', { cls: 'ttd-hint', text: TD.ds.help })]);
   }
   // 開いた日のくわしい流れ（合計・ラベル別・1日の帯・1回ずつ）
   function renderDayDetail(wrap) {
@@ -1064,6 +1091,8 @@
     var cls = {}; keys.forEach(function (k, i) { cls[k] = i < 7 ? lcOf(k) : 'g'; });
     function nm(l) { return l || T.noLabel; }
     function clsOf(p) { return isBreak(D, p.label) ? 'b' : cls[p.label]; }
+    // 12/13: 1日のはじまりを変えた人には、この日がいつからいつまでかを出す
+    if (dsOff()) { var r0 = dStart(S.day), r1 = new Date(r0); r1.setDate(r1.getDate() + 1); wrap.appendChild(el('p', { cls: 'ttd-hint ttd-drange', text: T.timeFmt(r0) + TD.ds.range + T.timeFmt(new Date(r1.getTime() - 60000)) })); }
     if (!D.list.length) {
       wrap.appendChild(el('p', { cls: 'ttd-msg', text: isToday ? TD.emptyToday : TD.empty }));
     } else {
@@ -1105,9 +1134,11 @@
         wrap.appendChild(ms);
       }
       // 帯（6時〜24時。6時より前の記録がある日は0時から）
-      var d0 = S.day.getTime(), d1 = d0 + 86400000;
+      // 12/13: 1日のはじまりを変えた人は、その時刻から24時間
+      var off = dsOff(), d0 = dStart(S.day).getTime(), d1 = d0 + 86400000;
       var first = d1; D.list.forEach(function (e) { e.parts.forEach(function (p) { if (p.s < first) first = p.s; }); });
       var startH = first < d0 + 6 * 3600000 ? 0 : 6, a = d0 + startH * 3600000, span = d1 - a;
+      var hrs = (startH ? [6, 12, 18, 24] : [0, 12, 24]).map(function (h) { return off ? TD.hours[0].replace(/^0/, String((h + off) % 24)) : TD.hours[h / 6]; });
       var flow = el('section', { cls: 'ttd-sec' });
       flow.appendChild(el('h3', { text: TD.flow }));
       var tl = el('div', { cls: 'ttd-tl', 'aria-hidden': 'true' });
@@ -1124,7 +1155,7 @@
       var now = Date.now();
       if (isToday && now > a) { var nw = el('span', { cls: 'now' }); nw.style.left = ((now - a) / span * 100).toFixed(2) + '%'; tl.appendChild(nw); }
       flow.appendChild(tl);
-      flow.appendChild(el('div', { cls: 'ttd-tl-ax', 'aria-hidden': 'true' }, (startH ? TD.hours.slice(1) : TD.hours.filter(function (x, i) { return i % 2 === 0; })).map(function (h) { return el('span', { text: h }); })));
+      flow.appendChild(el('div', { cls: 'ttd-tl-ax', 'aria-hidden': 'true' }, hrs.map(function (h) { return el('span', { text: h }); })));
       // 1回ずつの流れ
       var ul = el('ul', { cls: 'ttd-flow' });
       // 11/16: 1分未満の記録（すぐ止めたもの）はふだん隠し、下のボタンで出す
