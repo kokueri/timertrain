@@ -106,3 +106,64 @@
   update();
   if (sharedYear) showCelebration(sharedYear);
 })();
+
+/* 集中モード（残り時間だけを全画面で大きく表示。F で切り替え、Esc で解除） */
+(() => {
+  const btn = document.getElementById('focus-btn');
+  if (!btn) return;
+  const ICON_ON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>';
+  const ICON_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>';
+  let wakeLock = null;
+  const isOn = () => document.body.classList.contains('focus-mode');
+
+  async function keepAwake(on) {
+    try {
+      if (on && 'wakeLock' in navigator && !wakeLock) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      } else if (!on && wakeLock) {
+        await wakeLock.release();
+        wakeLock = null;
+      }
+    } catch { wakeLock = null; }
+  }
+
+  function paint() {
+    const on = isOn();
+    btn.innerHTML = (on ? ICON_OFF : ICON_ON) + '<span>' + (on ? '集中モードを解除' : '集中モード') + '</span>';
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.title = on ? '集中モードを解除（Esc）' : '残り時間を大きく表示（F）';
+  }
+
+  function setFocus(on) {
+    document.body.classList.toggle('focus-mode', on);
+    paint();
+    keepAwake(on);
+    try {
+      if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else if (!on && document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    } catch {}
+    if (typeof gtag === 'function') gtag('event', on ? 'focus_on' : 'focus_off', {page: 'new_year_countdown'});
+  }
+
+  paint();
+  btn.addEventListener('click', () => setFocus(!isOn()));
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && isOn()) setFocus(false);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && isOn()) keepAwake(true);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (document.querySelector('dialog[open]')) return;
+    if (e.key === 'Escape' && isOn()) { e.preventDefault(); setFocus(false); return; }
+    if ((e.key === 'f' || e.key === 'F') && !/INPUT|TEXTAREA/.test(e.target.tagName)
+      && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      setFocus(!isOn());
+    }
+  });
+})();
