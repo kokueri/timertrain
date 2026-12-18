@@ -74,6 +74,57 @@ h1 { margin: 0; font-size: clamp(1.65rem, 5.5vw, 2.75rem); letter-spacing: 0.03e
 }
 
 .range { margin: 0.95rem 0 0; font-size: 0.85rem; }
+
+/* 集中モード：残り時間だけを画面いっぱいに */
+.focus-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--track);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.focus-btn:hover { color: var(--text); }
+.focus-btn svg { width: 1.05rem; height: 1.05rem; fill: currentColor; }
+body.focus-mode { overflow: hidden; }
+body.focus-mode .site-header,
+body.focus-mode .about,
+body.focus-mode footer,
+body.focus-mode .range,
+body.focus-mode .timer-links,
+body.focus-mode .share-feedback,
+body.focus-mode .share-status { display: none; }
+body.focus-mode .countdown {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: env(safe-area-inset-top) 1rem env(safe-area-inset-bottom);
+}
+body.focus-mode h1 { font-size: clamp(1.1rem, 3.2vmin, 2rem); color: var(--muted); }
+body.focus-mode .target { display: none; }
+body.focus-mode .dial { width: min(88vw, 72vh); width: min(88vw, 72dvh); margin-top: 3vmin; }
+body.focus-mode .until { font-size: clamp(0.9rem, 3vmin, 1.8rem); margin-bottom: 1.5vmin; }
+body.focus-mode .units span { font-size: clamp(0.75rem, 2.4vmin, 1.4rem); }
+body.focus-mode .units strong { font-size: min(10vw, 8.5vh); }
+body.focus-mode .focus-btn {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  right: 12px;
+  margin: 0;
+  background: #141b2bcc;
+}
+body.focus-mode .celebration-links { margin-top: 2vmin; }
 .timer-links { margin-top: 1.4rem; }
 .timer-links p { font-size: 0.91rem; margin: 0 0 0.75rem; }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.65rem; }
