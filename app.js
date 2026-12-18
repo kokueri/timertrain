@@ -3300,10 +3300,13 @@ link.hreflang = 'ja'; link.textContent = (january ? labels.celebration : labels.
 var close = document.createElement('button');
 close.type = 'button'; close.textContent = '×'; close.setAttribute('aria-label', labels.close);
 function mark() { try { localStorage.setItem(key, phase); } catch (e) {} }
-link.addEventListener('click', mark);
-close.addEventListener('click', function () { mark(); notice.remove(); });
+var nyPhase = january ? 'celebration' : 'countdown';
+function nyTrack(name) { try { if (window.gtag) gtag('event', name, { phase: nyPhase, year: year }); } catch (e) {} }
+link.addEventListener('click', function () { mark(); nyTrack('ny_notice_click'); });
+close.addEventListener('click', function () { mark(); nyTrack('ny_notice_close'); notice.remove(); });
 notice.appendChild(link); notice.appendChild(close);
 header.insertAdjacentElement('afterend', notice);
+nyTrack('ny_notice_view');
 })();
 
 var T = {

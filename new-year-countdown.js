@@ -21,8 +21,10 @@
   let automaticallyPlayedYear;
   let displayedYear;
   let timeout;
+  const track = (name, params) => { try { if (typeof gtag === 'function') gtag('event', name, params); } catch {} };
 
-  function showCelebration(year) {
+  function showCelebration(year, from) {
+    track('ny_celebration_play', {from, year});
     animation ??= createNewYearCelebration(canvas);
     animationYear = year;
     dialog.setAttribute('aria-label', `${year}年の年越しアニメーション`);
@@ -30,7 +32,7 @@
     animation.play(year);
   }
 
-  async function shareCelebration(year, area) {
+  async function shareCelebration(year, area, from) {
     const link = new URL(canonical);
     link.searchParams.set('celebrate', year);
     const status = area.querySelector('.share-status');
@@ -41,6 +43,7 @@
     if (navigator.share) {
       try {
         await navigator.share({title: `Happy New Year !! ${year}`, url: link.href});
+        track('ny_celebration_share', {how: 'share', from, year});
         return;
       } catch (error) {
         if (error.name === 'AbortError') return;
@@ -50,11 +53,13 @@
     try {
       await navigator.clipboard.writeText(link.href);
       status.textContent = 'アニメが開くリンクをコピーしました。';
+      track('ny_celebration_share', {how: 'copy', from, year});
     } catch {
       const input = fallback.querySelector('input');
       input.value = link.href;
       fallback.hidden = false;
       input.select();
+      track('ny_celebration_share', {how: 'manual', from, year});
     }
   }
 
@@ -88,15 +93,15 @@
     celebrationLinks.hidden = year < 2027 || timeSinceNewYear >= 3 * day;
     if (!sharedYear && !celebrationLinks.hidden && timeSinceNewYear < 30 * second && automaticallyPlayedYear !== year) {
       automaticallyPlayedYear = year;
-      showCelebration(year);
+      showCelebration(year, 'auto');
     }
     timeout = setTimeout(update, second - (now % second));
   }
 
-  document.getElementById('open-celebration').addEventListener('click', () => showCelebration(displayedYear));
-  document.getElementById('replay-celebration').addEventListener('click', () => showCelebration(animationYear));
-  document.getElementById('share-celebration').addEventListener('click', () => shareCelebration(displayedYear, celebrationLinks.closest('section')));
-  document.getElementById('share-dialog-celebration').addEventListener('click', () => shareCelebration(animationYear, dialog));
+  document.getElementById('open-celebration').addEventListener('click', () => showCelebration(displayedYear, 'button'));
+  document.getElementById('replay-celebration').addEventListener('click', () => showCelebration(animationYear, 'replay'));
+  document.getElementById('share-celebration').addEventListener('click', () => shareCelebration(displayedYear, celebrationLinks.closest('section'), 'page'));
+  document.getElementById('share-dialog-celebration').addEventListener('click', () => shareCelebration(animationYear, dialog, 'dialog'));
   dialog.addEventListener('close', () => animation?.stop());
 
   document.addEventListener('visibilitychange', () => {
@@ -104,7 +109,7 @@
   });
   window.addEventListener('pageshow', update);
   update();
-  if (sharedYear) showCelebration(sharedYear);
+  if (sharedYear) showCelebration(sharedYear, 'shared');
 })();
 
 /* 集中モード（残り時間だけを全画面で大きく表示。F で切り替え、Esc で解除） */
@@ -146,7 +151,7 @@
         document.exitFullscreen().catch(() => {});
       }
     } catch {}
-    if (typeof gtag === 'function') gtag('event', on ? 'focus_on' : 'focus_off', {page: 'new_year_countdown'});
+    try { if (typeof gtag === 'function') gtag('event', 'ny_focus', {on: on ? 1 : 0}); } catch {}
   }
 
   paint();
