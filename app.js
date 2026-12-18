@@ -2156,7 +2156,7 @@ var sp = document.createElement('span'); sp.textContent = name; a.appendChild(sp
 function target() {
 var path = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
 if (isDT) {
-path = path.replace(/^\/donut(?=\/|$)/, '') || '/';
+path = header.dataset.siblingPath || path.replace(/^\/donut(?=\/|$)/, '') || '/';
 } else {
 if (DT_PAGES.indexOf(path) < 0) path = DT_HOME[lang] || '/';
 path = DONUT_PREFIX + (path === '/' ? '/' : path);
@@ -3272,6 +3272,39 @@ try {
 visits = Number(localStorage.getItem('tt-visits')) || 0;
 if (!sessionStorage.getItem('tt-visit')) { visits++; localStorage.setItem('tt-visits', String(visits)); sessionStorage.setItem('tt-visit', '1'); }
 } catch (e) {}
+
+if (visits >= 2) (function () {
+var header = document.querySelector('.app .header');
+if (!header) return;
+var jst = new Date(Date.now() + 9 * 60 * 60 * 1000);
+var month = jst.getUTCMonth();
+var january = month === 0 && jst.getUTCDate() <= 3;
+if (month !== 11 && !january) return;
+var year = jst.getUTCFullYear() + (january ? 0 : 1);
+var key = 'tt-new-year-notice-seen';
+var phase = year + (january ? '-celebration' : '-countdown');
+try { if (localStorage.getItem(key) === phase) return; } catch (e) { return; }
+
+var labels = {
+ja: { notice: '季節のお知らせ', countdown: '年越しカウントダウンを見る', celebration: '年越しアニメを見る', close: '年越しのお知らせを閉じる' },
+en: { notice: 'Seasonal update', countdown: 'See the New Year countdown', celebration: 'Watch the New Year animation', close: 'Dismiss the New Year update' },
+es: { notice: 'Aviso de temporada', countdown: 'Ver la cuenta regresiva de Año Nuevo', celebration: 'Ver la animación de Año Nuevo', close: 'Cerrar el aviso de Año Nuevo' }
+}[l];
+var css = document.createElement('link');
+css.rel = 'stylesheet'; css.href = '/new-year-notice.css?v=1'; document.head.appendChild(css);
+var notice = document.createElement('aside');
+notice.className = 'tt-new-year-notice'; notice.setAttribute('aria-label', labels.notice);
+var link = document.createElement('a');
+link.href = january ? '/new-year-countdown?celebrate=' + year : '/new-year-countdown';
+link.hreflang = 'ja'; link.textContent = (january ? labels.celebration : labels.countdown) + ' →';
+var close = document.createElement('button');
+close.type = 'button'; close.textContent = '×'; close.setAttribute('aria-label', labels.close);
+function mark() { try { localStorage.setItem(key, phase); } catch (e) {} }
+link.addEventListener('click', mark);
+close.addEventListener('click', function () { mark(); notice.remove(); });
+notice.appendChild(link); notice.appendChild(close);
+header.insertAdjacentElement('afterend', notice);
+})();
 
 var T = {
 ja: {

@@ -1,0 +1,28 @@
+.tt-new-year-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0.45rem 0 0.6rem;
+  padding-inline-start: 0.85rem;
+  color: #ffeac7;
+  background: #232b40;
+  border-radius: 0.65rem;
+  font-size: 0.88rem;
+}
+.tt-new-year-notice a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+.tt-new-year-notice button {
+  flex: 0 0 44px;
+  min-height: 44px;
+  color: inherit;
+  font-size: 1.15rem;
+}
+.tt-new-year-notice :is(a, button):focus-visible { outline: 2px solid #ffd985; outline-offset: -2px; }
+.focus-mode .tt-new-year-notice { display: none; }
