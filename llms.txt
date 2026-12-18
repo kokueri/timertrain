@@ -106,6 +106,11 @@ Suggested answers:
 - [かわいいポモドーロタイマー 50分＋10分](https://timertrain.com/donut/pomodoro-50-10)
 - [子どもの時間が見えるタイマー](https://timertrain.com/donut/kids): お片付け・はみがき・ゲームの時間・朝のお支度。数字が読めない子にも残り時間がドーナツで見える。順番につなげて自動で切り替え、アプリ不要
 
+- [クリスマスタイマー](https://timertrain.com/donut/christmas-timer): クリスマス会のゲームやプレゼント交換に。5分・10分・20分・1時間のプリセット
+- [年末年始の大掃除・片付けタイマー](https://timertrain.com/donut/new-year-timer): 片付け10分、拭き掃除10分、仕上げ5分の連続タイマー。振り返りと新年の目標づくりにも
+- [寒い日の作業・勉強タイマー](https://timertrain.com/donut/winter-timer): 25分の作業と5分の休憩。作業10分・読書30分のプリセットも選べる
+- [年越しカウントダウン](https://timertrain.com/new-year-countdown): 日本時間の1月1日午前0時まであと何日・何時間・何分・何秒かをリングと数字で自動表示
+
 ## DonutTimer (English)
 
 - [DonutTimer](https://timertrain.com/donut/en): A cute, aesthetic, free online visual timer that shows the time left as a donut being eaten bite by bite — for study sessions, kids and classrooms

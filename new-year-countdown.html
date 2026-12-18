@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-GSFVNEDCGN"></script>
+  <script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-GSFVNEDCGN', (function(){try{var m=/[?&]tt_internal=([01])/.exec(location.search);if(m){if(m[1]==='1')localStorage.setItem('tt-internal','1');else localStorage.removeItem('tt-internal');}if(localStorage.getItem('tt-internal')==='1')return {traffic_type:'internal'};}catch(e){}return {};})());
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>年越しカウントダウンタイマー｜新年まであと何日・何秒？ - TimerTrain</title>
+  <meta name="description" content="大晦日の年越しまであと何日・何時間・何分・何秒？ 日本時間の1月1日午前0時までの残り時間をリングで表示する無料の年越しカウントダウンタイマーです。">
+  <link rel="canonical" href="https://timertrain.com/new-year-countdown">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="年越しカウントダウンタイマー｜新年まであと何日？">
+  <meta property="og:description" content="日本時間の年越しまでの残り日数・時間・分・秒を、数字とリングでリアルタイム表示。">
+  <meta property="og:url" content="https://timertrain.com/new-year-countdown">
+  <meta property="og:image" content="https://timertrain.com/ogp.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#141b2b">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/new-year-countdown.css?v=2">
+  <script src="/new-year-celebration.js?v=1" defer></script>
+  <script src="/new-year-countdown.js?v=2" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "年越しカウントダウンタイマー",
+    "url": "https://timertrain.com/new-year-countdown",
+    "description": "日本時間の年越しまでの残り日数・時間・分・秒をリングと数字で表示する無料のWebタイマー。",
+    "inLanguage": "ja",
+    "applicationCategory": "UtilityApplication",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+    "isPartOf": { "@type": "WebSite", "name": "TimerTrain", "url": "https://timertrain.com/" }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="/">TimerTrain</a>
+    <a class="header-link" href="/">通常のタイマーへ <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main>
+    <section class="countdown" aria-labelledby="page-title">
+      <h1 id="page-title">年越しカウントダウン</h1>
+      <p class="target">日本時間 <time id="new-year-target">1月1日 午前0時</time>まで</p>
+
+      <div class="dial" id="new-year-dial">
+        <div class="time-left">
+          <p class="until">あと</p>
+          <div class="units" role="timer" aria-label="年越しまでの残り時間">
+            <span><strong id="days">–</strong>日</span>
+            <span><strong id="hours">–</strong>時間</span>
+            <span><strong id="minutes">–</strong>分</span>
+            <span><strong id="seconds">–</strong>秒</span>
+          </div>
+        </div>
+      </div>
+      <p class="range" id="new-year-range">リングは起点から年越しまでの残りの割合を示します。</p>
+      <noscript><p>残り時間を表示するには、ブラウザのJavaScriptを有効にしてください。</p></noscript>
+
+      <div id="new-year-celebration-links" class="celebration-links" hidden>
+        <p id="new-year-greeting" class="new-year-greeting"></p>
+        <div class="actions">
+          <button type="button" class="primary" id="open-celebration">年越しアニメをもう一度見る</button>
+          <button type="button" class="secondary" id="share-celebration">年越しアニメを共有</button>
+        </div>
+      </div>
+      <div class="share-feedback" hidden>
+        <label>アニメの共有URL <input type="url" readonly autocomplete="off"></label>
+      </div>
+      <p class="share-status" role="status"></p>
+
+      <div class="timer-links">
+        <p>このページは年越しまでの時間を自動で表示します。時間を設定して使うときはこちら。</p>
+        <div class="actions">
+          <a class="primary" href="/">時間を設定できるタイマーへ <span aria-hidden="true">→</span></a>
+          <a class="secondary" href="/donut/new-year-timer">大掃除・片付けタイマーへ <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="about" aria-labelledby="about-title">
+      <h2 id="about-title">新年まであと何日？</h2>
+      <p>大晦日の終わり、日本時間の1月1日午前0時までの残り時間を、日・時間・分・秒で表示します。ページを開くと、カウントダウンが自動で更新されます。</p>
+      <h3>リングはいつから減り始めますか？</h3>
+      <p>2026年の年越しまでは12月1日を起点に、年明けからは毎年1月1日を起点に、12月31日の終わりまでの残りの割合を表示します。年が明けると、次の年越しへ自動で切り替わります。</p>
+      <h3>2027年まであと何日ですか？</h3>
+      <p>このページの上部に、2027年1月1日午前0時（日本時間）までの残り日数・時間・分・秒がリアルタイムで表示されます。年が明けると、次は2028年までの残りに自動で切り替わります。</p>
+      <h3>大晦日にテレビやPCの画面で大きく映せますか？</h3>
+      <p>はい。PCではブラウザの全画面表示（WindowsはF11キー、Macはcontrol＋command＋F）にすると大きく映せます。テレビにつないだPCやタブレットで開いておけば、家族や友だちと一緒に年越しの瞬間を待てます。年が明けると「Happy New Year !!」のお祝いアニメーションが流れます。</p>
+      <h3>海外にいても日本の年越しまでの時間が分かりますか？</h3>
+      <p>はい。お使いの端末の時刻設定にかかわらず、日本時間の1月1日午前0時までを数えます。海外から日本の家族と一緒に年越しを迎えたいときにも使えます。</p>
+    </section>
+  </main>
+
+  <dialog id="celebration-dialog" aria-label="年越しのお祝いアニメーション">
+    <canvas id="celebration-canvas" width="1280" height="800"></canvas>
+    <div class="actions dialog-actions">
+      <button type="button" class="secondary" id="replay-celebration">もう一度見る</button>
+      <button type="button" class="primary" id="share-dialog-celebration">アニメを共有</button>
+      <form method="dialog"><button type="submit" class="secondary" autofocus>閉じる</button></form>
+    </div>
+    <div class="share-feedback" hidden>
+      <label>アニメの共有URL <input type="url" readonly autocomplete="off"></label>
+    </div>
+    <p class="share-status" role="status"></p>
+  </dialog>
+
+  <footer>© 2026 TimerTrain · <a href="/">TimerTrain</a> · <a href="/donut/">ドーナツタイマー</a> · <a href="/privacy">プライバシー</a> · <a href="/terms">利用規約</a> · <a href="/about">運営者情報</a></footer>
+</body>
+</html>
