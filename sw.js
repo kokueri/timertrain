@@ -2,8 +2,8 @@
 - HTML: network-first （常に最新のページを配信し、オフライン時のみキャッシュ）
 - 静的アセット: cache-first（style.css / app.js は ?v= 付きなので更新は自動で反映）
 */
-const V = 'tt-v104-seasonal-2026';
-const PRECACHE = ['/style.css?v=71', '/app.js?v=90-season3', '/icon-192.png', '/icon-512.png'];
+const V = 'tt-v105-seasonal-2026';
+const PRECACHE = ['/style.css?v=71', '/app.js?v=90-season4', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', e => {
 e.waitUntil(caches.open(V).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));

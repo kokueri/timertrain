@@ -1,4 +1,6 @@
-function createNewYearCelebration(stage) {
+function createNewYearCelebration(stage, options = {}) {
+  const label = options.label || '年越しカウントダウン';
+  const ariaLabel = options.aria || (y => `Happy New Year !! ${y}年の年越しを祝うアニメーション`);
   const ctx = stage.getContext('2d');
   const duration = 6.9;
   let width;
@@ -89,7 +91,7 @@ function createNewYearCelebration(stage) {
     ctx.textAlign = 'right';
     ctx.fillStyle = '#bec1d8';
     ctx.font = '500 17px system-ui';
-    ctx.fillText('年越しカウントダウン', width-42, 63);
+    ctx.fillText(label, width-42, 63);
     if (p >= 0 && p < 0.65) {
       const light = ctx.createRadialGradient(center,200,0,center,200,360);
       light.addColorStop(0, `rgba(255,218,143,${0.6 * (1 - p/0.65)})`);
@@ -379,7 +381,7 @@ function createNewYearCelebration(stage) {
     year = displayYear;
     intro = showCountdown ? 1.5 : 0;
     fit();
-    stage.setAttribute('aria-label', `Happy New Year !! ${year}年の年越しを祝うアニメーション`);
+    stage.setAttribute('aria-label', ariaLabel(year));
     if (reducedMotion.matches) {
       scene(2.25);
       return;

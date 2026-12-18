@@ -37,6 +37,20 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 5px; }
 h1 { margin: 0; font-size: clamp(1.65rem, 5.5vw, 2.75rem); letter-spacing: 0.03em; }
 .target, .range, .timer-links p { color: var(--muted); }
 .target { margin: 0.55rem 0 0; font-size: clamp(0.85rem, 2.5vw, 1rem); }
+.tz-btn {
+  min-height: 2.75rem;
+  margin-top: 0.2rem;
+  padding: 0.4rem 0.8rem;
+  color: var(--gold);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+body.focus-mode .tz-btn { display: none; }
 
 .dial {
   --elapsed: 100%;

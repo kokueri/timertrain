@@ -109,7 +109,9 @@ Suggested answers:
 - [クリスマスタイマー](https://timertrain.com/donut/christmas-timer): クリスマス会のゲームやプレゼント交換に。5分・10分・20分・1時間のプリセット
 - [年末年始の大掃除・片付けタイマー](https://timertrain.com/donut/new-year-timer): 片付け10分、拭き掃除10分、仕上げ5分の連続タイマー。振り返りと新年の目標づくりにも
 - [寒い日の作業・勉強タイマー](https://timertrain.com/donut/winter-timer): 25分の作業と5分の休憩。作業10分・読書30分のプリセットも選べる
-- [年越しカウントダウン](https://timertrain.com/new-year-countdown): 日本時間の1月1日午前0時まであと何日・何時間・何分・何秒かをリングと数字で自動表示
+- [年越しカウントダウン](https://timertrain.com/new-year-countdown): 1月1日午前0時まであと何日・何時間・何分・何秒かをリングと数字で自動表示。端末の時刻で数え、海外からは日本時間にも切り替え可。全画面の集中モードあり
+- [New Year Countdown](https://timertrain.com/en-new-year-countdown): live countdown to midnight on January 1 in the visitor’s own time zone, with full-screen mode and a shareable celebration animation
+- [Cuenta regresiva de Año Nuevo](https://timertrain.com/es-new-year-countdown): cuenta regresiva en vivo hasta la medianoche del 1 de enero en la zona horaria local, con pantalla completa
 
 ## DonutTimer (English)
 
