@@ -12,26 +12,30 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>年越しカウントダウンタイマー｜新年まであと何日・何秒？ - TimerTrain</title>
-  <meta name="description" content="大晦日の年越しまであと何日・何時間・何分・何秒？ 日本時間の1月1日午前0時までの残り時間をリングで表示する無料の年越しカウントダウンタイマーです。">
+  <meta name="description" content="大晦日の年越しまであと何日・何時間・何分・何秒？ 1月1日午前0時までの残り時間をリングで表示する無料の年越しカウントダウンタイマー。お使いの端末の時刻で数え、海外からは日本時間にも切り替えられます。">
   <link rel="canonical" href="https://timertrain.com/new-year-countdown">
+  <link rel="alternate" hreflang="ja" href="https://timertrain.com/new-year-countdown">
+  <link rel="alternate" hreflang="en" href="https://timertrain.com/en-new-year-countdown">
+  <link rel="alternate" hreflang="es" href="https://timertrain.com/es-new-year-countdown">
+  <link rel="alternate" hreflang="x-default" href="https://timertrain.com/en-new-year-countdown">
   <meta property="og:type" content="website">
   <meta property="og:title" content="年越しカウントダウンタイマー｜新年まであと何日？">
-  <meta property="og:description" content="日本時間の年越しまでの残り日数・時間・分・秒を、数字とリングでリアルタイム表示。">
+  <meta property="og:description" content="年越しまでの残り日数・時間・分・秒を、数字とリングでリアルタイム表示。">
   <meta property="og:url" content="https://timertrain.com/new-year-countdown">
   <meta property="og:image" content="https://timertrain.com/ogp.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#141b2b">
   <link rel="icon" href="/icon-192.png">
-  <link rel="stylesheet" href="/new-year-countdown.css?v=3">
-  <script src="/new-year-celebration.js?v=1" defer></script>
-  <script src="/new-year-countdown.js?v=4" defer></script>
+  <link rel="stylesheet" href="/new-year-countdown.css?v=4">
+  <script src="/new-year-celebration.js?v=2" defer></script>
+  <script src="/new-year-countdown.js?v=5" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "年越しカウントダウンタイマー",
     "url": "https://timertrain.com/new-year-countdown",
-    "description": "日本時間の年越しまでの残り日数・時間・分・秒をリングと数字で表示する無料のWebタイマー。",
+    "description": "年越し（1月1日午前0時）までの残り日数・時間・分・秒をリングと数字で表示する無料のWebタイマー。",
     "inLanguage": "ja",
     "applicationCategory": "UtilityApplication",
     "operatingSystem": "Any",
@@ -49,7 +53,8 @@
   <main>
     <section class="countdown" aria-labelledby="page-title">
       <h1 id="page-title">年越しカウントダウン</h1>
-      <p class="target">日本時間 <time id="new-year-target">1月1日 午前0時</time>まで</p>
+      <p class="target" id="new-year-target-line">1月1日 午前0時まで</p>
+      <button type="button" class="tz-btn" id="tz-btn" hidden></button>
 
       <div class="dial" id="new-year-dial">
         <div class="time-left">
@@ -89,15 +94,15 @@
 
     <section class="about" aria-labelledby="about-title">
       <h2 id="about-title">新年まであと何日？</h2>
-      <p>大晦日の終わり、日本時間の1月1日午前0時までの残り時間を、日・時間・分・秒で表示します。ページを開くと、カウントダウンが自動で更新されます。</p>
+      <p>大晦日の終わり、1月1日午前0時までの残り時間を、日・時間・分・秒で表示します。ページを開くと、カウントダウンが自動で更新されます。</p>
       <h3>リングはいつから減り始めますか？</h3>
       <p>2026年の年越しまでは12月1日を起点に、年明けからは毎年1月1日を起点に、12月31日の終わりまでの残りの割合を表示します。年が明けると、次の年越しへ自動で切り替わります。</p>
       <h3>2027年まであと何日ですか？</h3>
-      <p>このページの上部に、2027年1月1日午前0時（日本時間）までの残り日数・時間・分・秒がリアルタイムで表示されます。年が明けると、次は2028年までの残りに自動で切り替わります。</p>
+      <p>このページの上部に、2027年1月1日午前0時までの残り日数・時間・分・秒がリアルタイムで表示されます。年が明けると、次は2028年までの残りに自動で切り替わります。</p>
       <h3>大晦日にテレビやPCの画面で大きく映せますか？</h3>
       <p>はい。リングの下の「集中モード」を押すと、残り時間だけを画面いっぱいに大きく表示します（PCでは F キーでも切り替えられ、Esc キーで元に戻ります）。集中モードの間はスマホやタブレットの画面が自動で消えにくくなります。テレビにつないだPCやタブレットで開いておけば、家族や友だちと一緒に年越しの瞬間を待てます。年が明けると「Happy New Year !!」のお祝いアニメーションが流れます。</p>
-      <h3>海外にいても日本の年越しまでの時間が分かりますか？</h3>
-      <p>はい。お使いの端末の時刻設定にかかわらず、日本時間の1月1日午前0時までを数えます。海外から日本の家族と一緒に年越しを迎えたいときにも使えます。</p>
+      <h3>海外にいるときは、どの時間で数えますか？</h3>
+      <p>お使いの端末の時刻に合わせて、いまいる場所の1月1日午前0時までを数えます。海外から日本の家族と一緒に年越しを迎えたいときは、カウントダウンの下の「日本時間で見る」を押すと、日本時間の年越しまでに切り替わります（日本国内では表示されません）。英語版（<a href="/en-new-year-countdown" hreflang="en">New Year Countdown</a>）とスペイン語版（<a href="/es-new-year-countdown" hreflang="es">Cuenta regresiva de Año Nuevo</a>）もあります。</p>
     </section>
   </main>
 
@@ -114,6 +119,6 @@
     <p class="share-status" role="status"></p>
   </dialog>
 
-  <footer>© 2026 TimerTrain · <a href="/">TimerTrain</a> · <a href="/donut/">ドーナツタイマー</a> · <a href="/privacy">プライバシー</a> · <a href="/terms">利用規約</a> · <a href="/about">運営者情報</a></footer>
+  <footer>© 2026 TimerTrain · <a href="/en-new-year-countdown" hreflang="en">English</a> · <a href="/es-new-year-countdown" hreflang="es">Español</a> · <a href="/">TimerTrain</a> · <a href="/donut/">ドーナツタイマー</a> · <a href="/privacy">プライバシー</a> · <a href="/terms">利用規約</a> · <a href="/about">運営者情報</a></footer>
 </body>
 </html>

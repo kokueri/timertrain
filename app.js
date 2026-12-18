@@ -3276,11 +3276,11 @@ if (!sessionStorage.getItem('tt-visit')) { visits++; localStorage.setItem('tt-vi
 if (visits >= 2) (function () {
 var header = document.querySelector('.app .header');
 if (!header) return;
-var jst = new Date(Date.now() + 9 * 60 * 60 * 1000);
-var month = jst.getUTCMonth();
-var january = month === 0 && jst.getUTCDate() <= 3;
+var today = new Date(); /* この端末の時刻で判定（各地の年越しに合わせる） */
+var month = today.getMonth();
+var january = month === 0 && today.getDate() <= 3;
 if (month !== 11 && !january) return;
-var year = jst.getUTCFullYear() + (january ? 0 : 1);
+var year = today.getFullYear() + (january ? 0 : 1);
 var key = 'tt-new-year-notice-seen';
 var phase = year + (january ? '-celebration' : '-countdown');
 try { if (localStorage.getItem(key) === phase) return; } catch (e) { return; }
@@ -3295,13 +3295,14 @@ css.rel = 'stylesheet'; css.href = '/new-year-notice.css?v=1'; document.head.app
 var notice = document.createElement('aside');
 notice.className = 'tt-new-year-notice'; notice.setAttribute('aria-label', labels.notice);
 var link = document.createElement('a');
-link.href = january ? '/new-year-countdown?celebrate=' + year : '/new-year-countdown';
-link.hreflang = 'ja'; link.textContent = (january ? labels.celebration : labels.countdown) + ' →';
+var nyPath = { ja: '/new-year-countdown', en: '/en-new-year-countdown', es: '/es-new-year-countdown' }[l];
+link.href = january ? nyPath + '?celebrate=' + year : nyPath;
+link.hreflang = l; link.textContent = (january ? labels.celebration : labels.countdown) + ' →';
 var close = document.createElement('button');
 close.type = 'button'; close.textContent = '×'; close.setAttribute('aria-label', labels.close);
 function mark() { try { localStorage.setItem(key, phase); } catch (e) {} }
 var nyPhase = january ? 'celebration' : 'countdown';
-function nyTrack(name) { try { if (window.gtag) gtag('event', name, { phase: nyPhase, year: year }); } catch (e) {} }
+function nyTrack(name) { try { if (window.gtag) gtag('event', name, { phase: nyPhase, year: year, lang: l }); } catch (e) {} }
 link.addEventListener('click', function () { mark(); nyTrack('ny_notice_click'); });
 close.addEventListener('click', function () { mark(); nyTrack('ny_notice_close'); notice.remove(); });
 notice.appendChild(link); notice.appendChild(close);
