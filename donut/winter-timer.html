@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GSFVNEDCGN"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-GSFVNEDCGN', (function(){try{var m=/[?&]tt_internal=([01])/.exec(location.search);if(m){if(m[1]==='1')localStorage.setItem('tt-internal','1');else localStorage.removeItem('tt-internal');}if(localStorage.getItem('tt-internal')==='1')return {traffic_type:'internal'};}catch(e){}return {};})());
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>寒い日の作業・勉強タイマー｜冬の25分集中＋5分休憩 - DonutTimer</title>
+<meta name="description" content="寒い日に家で勉強や仕事をするための無料Webタイマー。作業25分と休憩5分が自動で切り替わります。短い作業10分や、読書30分にも使えます。">
+<link rel="canonical" href="https://timertrain.com/donut/winter-timer">
+<meta property="og:title" content="寒い日の作業・勉強タイマー｜冬の25分集中＋5分休憩 - DonutTimer">
+<meta property="og:description" content="寒い日に家で勉強や仕事をするための無料Webタイマー。作業25分と休憩5分が自動で切り替わります。短い作業10分や、読書30分にも使えます。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://timertrain.com/donut/winter-timer">
+<meta property="og:image" content="https://timertrain.com/donut/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://timertrain.com/donut/ogp.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "寒い日の作業・勉強タイマー（DonutTimer）",
+  "url": "https://timertrain.com/donut/winter-timer",
+  "image": "https://timertrain.com/donut/ogp.png",
+  "applicationCategory": "UtilityApplication",
+  "operatingSystem": "Any",
+  "inLanguage": "ja",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+  },
+  "isAccessibleForFree": true,
+  "description": "寒い日に家で勉強や仕事をするための無料Webタイマー。作業25分と休憩5分が自動で切り替わります。短い作業10分や、読書30分にも使えます。",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "TimerTrain",
+    "url": "https://timertrain.com/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "無料で流せる作業用BGMはありますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "はい。「背景・BGM」の「カフェジャズ」はログインなしで使えます。「冬の午後」はプレミアムのBGMで、無料でも60秒ためせます。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "休憩の時間を変えられますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "はい。タイマー設定で「あったか休憩」の時間を押すと変更できます。10分の休憩にしたり、休憩のあとに別の作業を足したりできます。"
+      }
+    }
+  ]
+}
+</script>
+<meta name="theme-color" content="#FFF9EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A1614" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" sizes="32x32" href="/donut/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/donut/favicon-48.png">
+<link rel="manifest" href="/donut/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/donut/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DonutTimer">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&text=DonutTimer&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700&family=Nunito:wght@800&display=swap">
+<link rel="stylesheet" href="/style.css?v=71">
+<link rel="stylesheet" href="/donut.css?v=8">
+</head>
+<body>
+
+<main class="app">
+  <header class="header" data-sibling-path="/">
+    <a class="logo" href="/donut/">DonutTimer</a>
+    <h1 class="tagline page-title">寒い日の作業・勉強タイマー</h1>
+    <nav class="nav" aria-label="用途別タイマー">
+      <a href="/donut/pomodoro">ポモドーロ</a>
+      <a href="/donut/interval-timer">インターバル</a>
+      <a href="/donut/tabata">タバタ</a>
+      <a href="/donut/hiit">HIIT</a>
+      <a href="/donut/study">勉強</a>
+      <a href="/donut/kitchen">キッチン</a>
+    </nav>
+  </header>
+
+  <!-- タイマー（常時表示） -->
+  <section id="run" class="run-inline" aria-label="タイマー">
+    <p id="run-cycle" class="run-cycle"></p>
+    <div class="ring-wrap">
+      <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+        <circle class="ring-bg" cx="50" cy="50" r="46"></circle>
+        <circle id="ring-fg" class="ring-fg" cx="50" cy="50" r="46"></circle>
+      </svg>
+      <div class="ring-inner">
+        <p id="run-name" class="run-name">作業</p>
+        <p id="run-time" class="run-time">25:00</p>
+      </div>
+    </div>
+    <div id="stations" class="stations" aria-hidden="true"></div>
+    <div class="run-controls">
+      <button id="reset-btn" type="button" aria-label="リセット"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg></button>
+      <button id="pause-btn" type="button" aria-label="開始・一時停止"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+      <button id="skip-btn" type="button" aria-label="スキップ"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 6l8.5 6L6 18V6zM16 6h2v12h-2z"/></svg></button>
+    </div>
+  </section>
+
+  <div id="tt-quick" class="tt-quick" role="group" aria-label="すぐ始めるタイマー">
+    <span class="tt-quick-label">すぐ始める</span>
+    <a class="tt-chip tt-quick-chip" data-q="winter_focus" href="/donut/winter-timer?t=gray.1500.%E4%BD%9C%E6%A5%AD,orange.300.%E3%81%82%E3%81%A3%E3%81%9F%E3%81%8B%E4%BC%91%E6%86%A9&amp;r=1"><span aria-hidden="true">▶</span> 作業25分＋休憩5分</a>
+    <a class="tt-chip tt-quick-chip" data-q="winter_start" href="/donut/winter-timer?t=gray.600.%E3%81%BE%E3%81%9A%E3%81%AF10%E5%88%86&amp;r=1"><span aria-hidden="true">▶</span> まずは10分</a>
+    <a class="tt-chip tt-quick-chip" data-q="winter_read" href="/donut/winter-timer?t=orange.1800.%E8%AA%AD%E6%9B%B8&amp;r=1"><span aria-hidden="true">▶</span> 読書 30分</a>
+  </div>
+
+  <!-- 設定（編成リスト） -->
+  <section id="setup" aria-label="タイマー設定">
+    <ul id="timer-list" class="timer-list"></ul>
+
+    <button id="add-btn" class="add-btn" type="button">＋ タイマーを追加</button>
+
+    <div class="repeat-row">
+      <span class="repeat-label">くり返し</span>
+      <div class="repeat-ctrl">
+        <button id="rep-minus" type="button" aria-label="くり返しを減らす">−</button>
+        <span id="rep-count">1回</span>
+        <button id="rep-plus" type="button" aria-label="くり返しを増やす">＋</button>
+        <button id="rep-inf" type="button" aria-label="無限にくり返す">∞</button>
+      </div>
+    </div>
+
+    <div class="total-row"><span id="total-label"></span></div>
+
+    <div class="action-row">
+      <button id="share-btn" class="share-btn wide" type="button">共有リンク</button>
+    </div>
+  </section>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <!-- SEO テキスト -->
+  <article class="about">
+    <h2>寒い朝は、目の前の作業を10分だけ</h2>
+    <p>机に向かうのがおっくうな朝は、単語を5つ見直す、メールを1通書くなど、小さな作業を一つ選びます。「まずは10分」で始めて、続けられそうなら次の25分へ。</p>
+    <h2>25分集中したら、温かい飲み物で5分休憩</h2>
+    <p>勉強や在宅ワークを始めるなら「作業25分＋休憩5分」。作業の終了音を合図に席を立ち、温かい飲み物を用意して一息つけます。もう一度集中したい日は、タイマー設定でくり返し回数を増やせます。夜に本を読むなら「読書30分」も選べます。</p>
+    <h2>よくある質問</h2>
+    <p style="margin-top:10px"><strong>無料で流せる作業用BGMはありますか？</strong><br>はい。「背景・BGM」の「カフェジャズ」はログインなしで使えます。「冬の午後」はプレミアムのBGMで、無料でも60秒ためせます。</p>
+    <p style="margin-top:10px"><strong>休憩の時間を変えられますか？</strong><br>はい。タイマー設定で「あったか休憩」の時間を押すと変更できます。10分の休憩にしたり、休憩のあとに別の作業を足したりできます。</p>
+    <h2>関連タイマー</h2>
+    <p><a href="/donut/pomodoro">ポモドーロタイマー</a> · <a href="/donut/study">50分勉強＋10分休憩</a> · <a href="/donut/christmas-timer">クリスマスタイマー</a> · <a href="/donut/new-year-timer">年末年始の大掃除・片付けタイマー</a></p>
+<section id="tt-perks" class="about-perks" aria-labelledby="tt-perks-h">
+<h2 id="tt-perks-h">無料ログインでできること</h2>
+<p class="about-perks-lead">タイマーはログインしなくても全部無料で使えます。Googleで無料ログインすると、さらにこんなことができます。</p>
+<ul class="acct-checklist"><li><span class="acct-check" aria-hidden="true">✓</span><div><p class="acct-perk-t">マイタイマー</p><p class="acct-perk-d">よく使う編成に名前を付けて保存（2つまで）。スマホでもPCでも、ワンタップで呼び出せます</p></div></li><li><span class="acct-check" aria-hidden="true">✓</span><div><p class="acct-perk-t">30日間のデータ（グラフ）</p><p class="acct-perk-d">使った時間を自動で記録して、ずっと保存。直近30日をグラフで振り返れます</p></div></li><li><span class="acct-check" aria-hidden="true">✓</span><div><p class="acct-perk-t">連続日数 🔥</p><p class="acct-perk-d">何日続けて使っているかが分かります</p></div></li><li><span class="acct-check" aria-hidden="true">✓</span><div><p class="acct-perk-t">マイプロジェクト</p><p class="acct-perk-d">「勉強」「仕事」などに分けて、区切りごとの時間を集計できます（1つまで）</p></div></li></ul>
+<p class="about-perks-cta"><a class="about-perks-btn" href="/account?l=ja&amp;from=donut">Googleで無料ログイン</a></p>
+<p class="about-perks-note">パスワードは扱いません。いつでも退会できます。</p>
+</section>
+  </article>
+
+  <footer class="footer">© 2026 DonutTimer · <a href="/donut/en" class="lang-link">English</a> · <a href="/donut/es" class="lang-link">Español</a> · <a href="/privacy">プライバシー</a> · <a href="/terms">利用規約</a> · <a href="/pricing">料金</a> · <a href="/legal">特定商取引法に基づく表記</a> · <a href="/about">運営者情報</a></footer>
+</main>
+
+<script>window.TT_PRESET = {"timers":[{"name":"作業","secs":1500,"color":"gray"},{"name":"あったか休憩","secs":300,"color":"orange"}],"repeat":1};</script>
+<script src="/donut.js?v=7"></script>
+<script src="/app.js?v=90d-season2"></script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
+</body>
+</html>
