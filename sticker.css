@@ -37,4 +37,4 @@ body.focus-mode .tt-stk { display: none; }
 .tt-hs-ap.a1 { background-position: 0 0, 0 0; }
 .tt-hs-ap.a2 { background-position: 0 0, 50% 0; }
 .tt-hs-ap.a3 { background-position: 0 0, 100% 0; }
-.tt-hs-akogare .tt-stk-go { background: #1A1A1A; }
+.tt-hs-akogare .tt-stk-go { background: #1A1A1A; box-shadow: 0 0 0 1px rgba(255,255,255,.45); }
