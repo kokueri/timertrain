@@ -3555,11 +3555,54 @@ ev('promo_view', { slot: 'old', days: o.days });
 }
 window.__ttOldRecords = addOld;
 
-/* 5) 作者のLINEスタンプ（11/23）。日本語・スマホ・プレミアム以外。今日のログの下（なければタイマーの下）に1行
+/* 5) 作者のもの（LINEスタンプ・おさえる家計簿・Akogare）を1つだけ（11/23、12/22 に3つに）。日本語・スマホ・プレミアム以外。今日のログの下（なければタイマーの下）
+ * どれが出るかはページを開くたびにランダム（同じものは続けて出さない）。GA の slot は sticker / kakeibo / akogare。
+ * 子どものページ（/donut/kids）には出さない
  * A/B: 端末ごとにランダムで A=1回目から / B=3回目から。組は GA のユーザー プロパティ stk_ab とイベントの ab に入れる
  * ×で14日出さない。フォーカス画面・タイマー動作中は隠す。画像は自前（/sticker-line.png をCSSで切り抜き）、外部スクリプトなし */
 var STK_URL = 'https://line.me/S/sticker/37536745/?lang=ja&utm_source=timertrain&utm_medium=house&utm_campaign=sticker';
 var STK_HIDE = 14 * 864e5;
+/* iPhone は App Store、Android は Google Play、そのほかは Web。Akogare の Android 版は審査中なので Web 版へ（公開されたら Google Play に変える） */
+function houseUrl(id) {
+var ua = navigator.userAgent || '', ios = /iPhone|iPod|iPad/.test(ua), and = /Android/.test(ua);
+if (id === 'kakeibo') return ios ? 'https://apps.apple.com/jp/app/id6830928309'
+: and ? 'https://play.google.com/store/apps/details?id=app.osaeru.kakeibo&referrer=utm_source%3Dtimertrain%26utm_medium%3Dhouse%26utm_campaign%3Dkakeibo'
+: 'https://osaeru.app/?utm_source=timertrain&utm_medium=house&utm_campaign=kakeibo';
+if (id === 'akogare') return ios ? 'https://apps.apple.com/jp/app/id6847885337'
+: 'https://wannado-4g4.pages.dev/?utm_source=timertrain&utm_medium=house&utm_campaign=akogare';
+return STK_URL;
+}
+var HOUSE = {
+sticker: { aria: '作者のLINEスタンプ', tag: 'PR ・ 作者のLINEスタンプ', t: 'ゆるいまる君がひたすら断るスタンプ', go: function () { return 'LINEストアで見る ›'; }, art: function () {
+var faces = el('span', 'tt-stk-faces'); faces.setAttribute('role', 'img');
+faces.setAttribute('aria-label', 'スタンプの例：今日はやめとく。／ムリ。／行けたら行く。／おかまいなく。／気分じゃないかも。');
+for (var fi = 1; fi <= 5; fi++) { var fs = el('span', 'tt-stk-f'); fs.appendChild(el('i', 'f' + fi)); faces.appendChild(fs); }
+return faces;
+} },
+kakeibo: { aria: '作者の家計簿アプリ', tag: 'PR ・ 作者の家計簿アプリ', t: '何に、あといくら使える？がすぐわかる', go: goLabel, art: function () {
+var k = el('span', 'tt-hs-kk'); k.setAttribute('role', 'img'); k.setAttribute('aria-label', 'おさえる家計簿の画面の例：今月あと使えるお金 29,640円');
+k.appendChild(el('i', 'tt-hs-poco'));
+var b = el('span', 'tt-hs-kb');
+b.appendChild(el('span', 'tt-hs-kn', 'おさえる家計簿'));
+b.appendChild(el('span', 'tt-hs-kl', '今月あと使えるお金（例）'));
+b.appendChild(el('span', 'tt-hs-kv', '¥29,640'));
+b.appendChild(el('span', 'tt-hs-bar'));
+k.appendChild(b); return k;
+} },
+akogare: { aria: '作者のやりたいことリストアプリ', tag: 'PR ・ 作者のやりたいことリストアプリ', t: 'Akogare 写真で叶えるやりたいことリスト', go: goLabel, art: function () {
+var p = el('span', 'tt-hs-ak');
+['オーロラを見る', '京都の朝を歩く', '雲海を見に行く'].forEach(function (w, i) { p.appendChild(el('span', 'tt-hs-ap a' + (i + 1), w)); });
+return p;
+} }
+};
+function goLabel(url) { return (url.indexOf('apps.apple.com') > 0 ? 'App Storeで見る' : url.indexOf('play.google.com') > 0 ? 'Google Playで見る' : 'アプリを見る') + ' ›'; }
+function pickHouse() {
+var last = null; try { last = localStorage.getItem('tt-house-last'); } catch (e) {}
+var ids = ['sticker', 'kakeibo', 'akogare'].filter(function (x) { return x !== last; }); // 初めての人は3つとも同じ確率
+var id = ids[Math.floor(Math.random() * ids.length)];
+try { localStorage.setItem('tt-house-last', id); } catch (e) {}
+return id;
+}
 function stkGroup() {
 var g = null;
 try { g = localStorage.getItem('tt-stk-ab'); } catch (e) {}
@@ -3576,32 +3619,32 @@ function stkSync() { var s = document.getElementById('tt-stk'); if (s) s.hidden 
 function removeSticker() { var s = document.getElementById('tt-stk'); if (s) s.remove(); }
 function addSticker() {
 if (l !== 'ja' || isPremium() || document.getElementById('tt-stk')) return;
+if (/^\/donut\/kids(\.html)?\/?$/.test(location.pathname)) return; // 子どものページには広告を出さない（12/22 えりなさん決定）
 var run = document.getElementById('run');
 if (!run || !window.matchMedia || !matchMedia('(max-width: 640px)').matches) return;
 var g = stkGroup();
 if (visits < (g === 'A' ? 1 : 3)) return;
 try { var x = Number(localStorage.getItem('tt-stk-x')) || 0; if (x && Date.now() - x < STK_HIDE) return; } catch (e) {}
-if (!document.getElementById('tt-stk-css')) { var lk = document.createElement('link'); lk.id = 'tt-stk-css'; lk.rel = 'stylesheet'; lk.href = '/sticker.css?v=1'; document.head.appendChild(lk); }
-var box = el('aside', 'tt-stk'); box.id = 'tt-stk'; box.setAttribute('aria-label', '作者のLINEスタンプ');
-var a = el('a', 'tt-stk-in'); a.href = STK_URL; a.target = '_blank'; a.rel = 'sponsored noopener';
-a.appendChild(el('span', 'tt-stk-tag', 'PR ・ 作者のLINEスタンプ'));
-a.appendChild(el('span', 'tt-stk-t', 'ゆるいまる君がひたすら断るスタンプ'));
-var faces = el('span', 'tt-stk-faces'); faces.setAttribute('role', 'img');
-faces.setAttribute('aria-label', 'スタンプの例：今日はやめとく。／ムリ。／行けたら行く。／おかまいなく。／気分じゃないかも。');
-for (var fi = 1; fi <= 5; fi++) { var fs = el('span', 'tt-stk-f'); fs.appendChild(el('i', 'f' + fi)); faces.appendChild(fs); }
-a.appendChild(faces);
-a.appendChild(el('span', 'tt-stk-go', 'LINEストアで見る ›'));
-a.addEventListener('click', function () { ev('promo_click', { slot: 'sticker', ab: g, visit: Math.min(visits, 9), signed: isSigned() ? 1 : 0 }); });
+if (!document.getElementById('tt-stk-css')) { var lk = document.createElement('link'); lk.id = 'tt-stk-css'; lk.rel = 'stylesheet'; lk.href = '/sticker.css?v=2'; document.head.appendChild(lk); }
+var id = pickHouse(), H = HOUSE[id], url = houseUrl(id);
+var box = el('aside', 'tt-stk tt-hs-' + id); box.id = 'tt-stk'; box.setAttribute('aria-label', H.aria);
+var a = el('a', 'tt-stk-in'); a.href = url; a.target = '_blank'; a.rel = 'sponsored noopener';
+a.appendChild(el('span', 'tt-stk-tag', H.tag));
+a.appendChild(el('span', 'tt-stk-t', H.t));
+a.appendChild(H.art());
+a.appendChild(el('span', 'tt-stk-go', H.go(url)));
+a.addEventListener('click', function () { ev('promo_click', { slot: id, ab: g, visit: Math.min(visits, 9), signed: isSigned() ? 1 : 0 }); });
 var xb = el('button', 'tt-stk-x', '×'); xb.type = 'button'; xb.setAttribute('aria-label', T.close);
-xb.addEventListener('click', function () { removeSticker(); try { localStorage.setItem('tt-stk-x', String(Date.now())); } catch (e) {} ev('promo_close', { slot: 'sticker', ab: g }); });
+xb.addEventListener('click', function () { removeSticker(); try { localStorage.setItem('tt-stk-x', String(Date.now())); } catch (e) {} ev('promo_close', { slot: id, ab: g }); });
 box.appendChild(a); box.appendChild(xb);
 var col = document.getElementById('tt-logcol');
 if (col) col.appendChild(box); else run.insertAdjacentElement('afterend', box);
 var pb = document.getElementById('pause-btn');
 if (pb && window.MutationObserver) new MutationObserver(stkSync).observe(pb, { childList: true });
 stkSync();
-var seen = false; try { seen = !!sessionStorage.getItem('tt-stk-seen'); } catch (e) {}
-if (!seen) { try { sessionStorage.setItem('tt-stk-seen', '1'); } catch (e) {} ev('promo_view', { slot: 'sticker', ab: g, visit: Math.min(visits, 9), signed: isSigned() ? 1 : 0 }); }
+var sk = 'tt-stk-seen' + (id === 'sticker' ? '' : '-' + id); // 表示の計測は、1回の訪問で1種類につき1回
+var seen = false; try { seen = !!sessionStorage.getItem(sk); } catch (e) {}
+if (!seen) { try { sessionStorage.setItem(sk, '1'); } catch (e) {} ev('promo_view', { slot: id, ab: g, visit: Math.min(visits, 9), signed: isSigned() ? 1 : 0 }); }
 }
 
 /* sync.js / account.js がプランを確認したら呼ぶ */
