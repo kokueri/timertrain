@@ -3557,7 +3557,7 @@ window.__ttOldRecords = addOld;
 
 /* 5) 作者のもの（LINEスタンプ・おさえる家計簿・Akogare）を1つだけ（11/23、12/22 に3つに）。日本語・スマホ・プレミアム以外。今日のログの下（なければタイマーの下）
  * どれが出るかはページを開くたびにランダム（同じものは続けて出さない）。GA の slot は sticker / kakeibo / akogare。
- * 子どものページ（/donut/kids）は LINEスタンプだけ
+ * 子どものページ（/donut/kids）には出さない
  * A/B: 端末ごとにランダムで A=1回目から / B=3回目から。組は GA のユーザー プロパティ stk_ab とイベントの ab に入れる
  * ×で14日出さない。フォーカス画面・タイマー動作中は隠す。画像は自前（/sticker-line.png をCSSで切り抜き）、外部スクリプトなし */
 var STK_URL = 'https://line.me/S/sticker/37536745/?lang=ja&utm_source=timertrain&utm_medium=house&utm_campaign=sticker';
@@ -3597,7 +3597,6 @@ return p;
 };
 function goLabel(url) { return (url.indexOf('apps.apple.com') > 0 ? 'App Storeで見る' : url.indexOf('play.google.com') > 0 ? 'Google Playで見る' : 'アプリを見る') + ' ›'; }
 function pickHouse() {
-if (/^\/donut\/kids(\.html)?\/?$/.test(location.pathname)) return 'sticker';
 var last = null; try { last = localStorage.getItem('tt-house-last'); } catch (e) {}
 var ids = ['sticker', 'kakeibo', 'akogare'].filter(function (x) { return x !== last; }); // 初めての人は3つとも同じ確率
 var id = ids[Math.floor(Math.random() * ids.length)];
@@ -3620,6 +3619,7 @@ function stkSync() { var s = document.getElementById('tt-stk'); if (s) s.hidden 
 function removeSticker() { var s = document.getElementById('tt-stk'); if (s) s.remove(); }
 function addSticker() {
 if (l !== 'ja' || isPremium() || document.getElementById('tt-stk')) return;
+if (/^\/donut\/kids(\.html)?\/?$/.test(location.pathname)) return; // 子どものページには広告を出さない（12/22 えりなさん決定）
 var run = document.getElementById('run');
 if (!run || !window.matchMedia || !matchMedia('(max-width: 640px)').matches) return;
 var g = stkGroup();
