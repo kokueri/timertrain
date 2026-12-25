@@ -111,6 +111,7 @@ body.focus-mode .tz-btn { display: none; }
 body.focus-mode { overflow: hidden; }
 body.focus-mode .site-header,
 body.focus-mode .about,
+body.focus-mode .maker-apps,
 body.focus-mode footer,
 body.focus-mode .range,
 body.focus-mode .timer-links,
@@ -185,6 +186,15 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
 #celebration-canvas { display: block; width: 100%; height: auto; border-radius: 0.5rem; }
 .dialog-actions { margin-top: 0.55rem; }
 .dialog-actions button { padding: 0.5rem 0.8rem; min-height: 2.75rem; }
+
+.maker-apps { max-width: 46rem; margin-inline: auto; padding: 1.35rem 1rem; border-top: 1px solid var(--track); }
+.maker-apps h2 { margin: 0; font-size: 1.25rem; }
+.maker-tag { margin: 0.35rem 0 0.9rem; color: var(--muted); font-size: 0.8rem; }
+.maker-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 0.65rem; }
+.maker-list a { display: block; padding: 0.85rem 1rem; background: #222d40; border: 1px solid var(--track); border-radius: 0.65rem; text-decoration: none; }
+.maker-list a:hover b { text-decoration: underline; }
+.maker-list b { display: block; color: var(--gold); }
+.maker-list span { font-size: 0.88rem; color: var(--text); line-height: 1.6; }
 
 .about, footer { max-width: 46rem; margin-inline: auto; padding: 1.35rem 1rem; }
 .about { border-top: 1px solid var(--track); }

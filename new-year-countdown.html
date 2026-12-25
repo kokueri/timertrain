@@ -26,7 +26,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#141b2b">
   <link rel="icon" href="/icon-192.png">
-  <link rel="stylesheet" href="/new-year-countdown.css?v=4">
+  <link rel="stylesheet" href="/new-year-countdown.css?v=5">
   <script src="/new-year-celebration.js?v=2" defer></script>
   <script src="/new-year-countdown.js?v=5" defer></script>
   <script type="application/ld+json">
@@ -91,6 +91,33 @@
         </div>
       </div>
     </section>
+
+    <section class="maker-apps" aria-labelledby="apps-title">
+      <h2 id="apps-title">新しい年に、始めてみませんか</h2>
+      <p class="maker-tag">PR ・ TimerTrain の作者が作ったアプリ（無料ではじめられます）</p>
+      <div class="maker-list">
+        <a href="https://osaeru.app/lp?utm_source=timertrain&amp;utm_medium=house&amp;utm_campaign=newyear" data-app="kakeibo" target="_blank" rel="noopener">
+          <b>おさえる家計簿</b><span>何に、あといくら使える？がすぐわかる家計簿</span>
+        </a>
+        <a href="https://wannado-4g4.pages.dev/?utm_source=timertrain&amp;utm_medium=house&amp;utm_campaign=newyear" data-app="akogare" target="_blank" rel="noopener">
+          <b>Akogare</b><span>写真で叶える、やりたいことリスト</span>
+        </a>
+      </div>
+    </section>
+    <script>
+    (function () {
+      var ua = navigator.userAgent || '', ios = /iPhone|iPod|iPad/.test(ua), and = /Android/.test(ua);
+      var store = {
+        kakeibo: ios ? 'https://apps.apple.com/jp/app/id6830928309' : and ? 'https://play.google.com/store/apps/details?id=app.osaeru.kakeibo&referrer=utm_source%3Dtimertrain%26utm_medium%3Dhouse%26utm_campaign%3Dnewyear' : '',
+        akogare: ios ? 'https://apps.apple.com/jp/app/id6847885337' : ''
+      };
+      document.querySelectorAll('.maker-list a').forEach(function (a) {
+        var id = a.getAttribute('data-app');
+        if (store[id]) a.href = store[id];
+        a.addEventListener('click', function () { try { gtag('event', 'promo_click', { slot: id, place: 'newyear' }); } catch (e) {} });
+      });
+    })();
+    </script>
 
     <section class="about" aria-labelledby="about-title">
       <h2 id="about-title">年越し・年明けまであと何日？</h2>
