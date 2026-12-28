@@ -109,7 +109,7 @@
       var ua = navigator.userAgent || '', ios = /iPhone|iPod|iPad/.test(ua), and = /Android/.test(ua);
       var store = {
         kakeibo: ios ? 'https://apps.apple.com/jp/app/id6830928309' : and ? 'https://play.google.com/store/apps/details?id=app.osaeru.kakeibo&referrer=utm_source%3Dtimertrain%26utm_medium%3Dhouse%26utm_campaign%3Dnewyear' : '',
-        akogare: ios ? 'https://apps.apple.com/jp/app/id6847885337' : ''
+        akogare: ios ? 'https://apps.apple.com/jp/app/id6847885337' : and ? 'https://play.google.com/store/apps/details?id=app.millimagine.akogare&referrer=utm_source%3Dtimertrain%26utm_medium%3Dhouse%26utm_campaign%3Dnewyear' : ''
       };
       document.querySelectorAll('.maker-list a').forEach(function (a) {
         var id = a.getAttribute('data-app');

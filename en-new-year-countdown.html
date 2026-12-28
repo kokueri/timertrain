@@ -91,6 +91,29 @@
       </div>
     </section>
 
+    <section class="maker-apps" aria-labelledby="apps-title">
+      <h2 id="apps-title">What do you want to do in 2027?</h2>
+      <p class="maker-tag">Ad · A free app from the maker of TimerTrain</p>
+      <div class="maker-list">
+        <a href="https://wannado-4g4.pages.dev/?utm_source=timertrain&amp;utm_medium=house&amp;utm_campaign=newyear_en" data-app="akogare" target="_blank" rel="noopener">
+          <b>Akogare</b><span>A photo bucket list that looks like a magazine</span>
+        </a>
+      </div>
+    </section>
+    <script>
+    (function () {
+      var ua = navigator.userAgent || '', ios = /iPhone|iPod|iPad/.test(ua), and = /Android/.test(ua);
+      var store = {
+        akogare: ios ? 'https://apps.apple.com/app/id6847885337' : and ? 'https://play.google.com/store/apps/details?id=app.millimagine.akogare&referrer=utm_source%3Dtimertrain%26utm_medium%3Dhouse%26utm_campaign%3Dnewyear_en' : ''
+      };
+      document.querySelectorAll('.maker-list a').forEach(function (a) {
+        var id = a.getAttribute('data-app');
+        if (store[id]) a.href = store[id];
+        a.addEventListener('click', function () { try { gtag('event', 'promo_click', { slot: id, place: 'newyear' }); } catch (e) {} });
+      });
+    })();
+    </script>
+
     <section class="about" aria-labelledby="about-title">
       <h2 id="about-title">How long until New Year?</h2>
       <p>This page shows the days, hours, minutes and seconds left until midnight on January 1. It updates live while the page is open, and switches to the next New Year on its own once the year turns.</p>

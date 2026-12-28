@@ -3562,13 +3562,14 @@ window.__ttOldRecords = addOld;
  * ×で14日出さない。フォーカス画面・タイマー動作中は隠す。画像は自前（/sticker-line.png をCSSで切り抜き）、外部スクリプトなし */
 var STK_URL = 'https://line.me/S/sticker/37536745/?lang=ja&utm_source=timertrain&utm_medium=house&utm_campaign=sticker';
 var STK_HIDE = 14 * 864e5;
-/* iPhone は App Store、Android は Google Play、そのほかは Web。Akogare の Android 版は審査中なので Web 版へ（公開されたら Google Play に変える） */
+/* iPhone は App Store、Android は Google Play、そのほかは Web。*/
 function houseUrl(id) {
 var ua = navigator.userAgent || '', ios = /iPhone|iPod|iPad/.test(ua), and = /Android/.test(ua);
 if (id === 'kakeibo') return ios ? 'https://apps.apple.com/jp/app/id6830928309'
 : and ? 'https://play.google.com/store/apps/details?id=app.osaeru.kakeibo&referrer=utm_source%3Dtimertrain%26utm_medium%3Dhouse%26utm_campaign%3Dkakeibo'
 : 'https://osaeru.app/?utm_source=timertrain&utm_medium=house&utm_campaign=kakeibo';
 if (id === 'akogare') return ios ? 'https://apps.apple.com/jp/app/id6847885337'
+: and ? 'https://play.google.com/store/apps/details?id=app.millimagine.akogare&referrer=utm_source%3Dtimertrain%26utm_medium%3Dhouse%26utm_campaign%3Dakogare'
 : 'https://wannado-4g4.pages.dev/?utm_source=timertrain&utm_medium=house&utm_campaign=akogare';
 return STK_URL;
 }
