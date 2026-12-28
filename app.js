@@ -1,5 +1,5 @@
 'use strict';
-window.__ttHash0 = location.hash; // 11/23: URL を整える前の # を覚えておく（#wrap など）
+window.__ttHash0 = location.hash; window.__ttSearch0 = location.search; // 11/23: URL を整える前の # を覚えておく（#wrap など）
 /* ===== TimerTrain core =====
 * 設計メモ:
 * - 時刻はタイムスタンプ差分で計算（バックグラウンドタブでも正確）
@@ -3619,14 +3619,14 @@ function stkRunning() { var b = document.getElementById('pause-btn'); return !!(
 function stkSync() { var s = document.getElementById('tt-stk'); if (s) s.hidden = stkRunning(); }
 function removeSticker() { var s = document.getElementById('tt-stk'); if (s) s.remove(); }
 function addSticker() {
-if (l !== 'ja' || isPremium() || document.getElementById('tt-stk')) return;
+if (l !== 'ja' || isPremium() || document.getElementById('tt-stk') || document.getElementById('tt-appq')) return;
 if (/^\/donut\/kids(\.html)?\/?$/.test(location.pathname)) return; // 子どものページには広告を出さない（12/22 えりなさん決定）
 var run = document.getElementById('run');
 if (!run || !window.matchMedia || !matchMedia('(max-width: 640px)').matches) return;
 var g = stkGroup();
 if (visits < (g === 'A' ? 1 : 3)) return;
 try { var x = Number(localStorage.getItem('tt-stk-x')) || 0; if (x && Date.now() - x < STK_HIDE) return; } catch (e) {}
-if (!document.getElementById('tt-stk-css')) { var lk = document.createElement('link'); lk.id = 'tt-stk-css'; lk.rel = 'stylesheet'; lk.href = '/sticker.css?v=2'; document.head.appendChild(lk); }
+if (!document.getElementById('tt-stk-css')) { var lk = document.createElement('link'); lk.id = 'tt-stk-css'; lk.rel = 'stylesheet'; lk.href = '/sticker.css?v=3'; document.head.appendChild(lk); }
 var id = pickHouse(), H = HOUSE[id], url = houseUrl(id);
 var box = el('aside', 'tt-stk tt-hs-' + id); box.id = 'tt-stk'; box.setAttribute('aria-label', H.aria);
 var a = el('a', 'tt-stk-in'); a.href = url; a.target = '_blank'; a.rel = 'sponsored noopener';
@@ -3648,6 +3648,63 @@ var seen = false; try { seen = !!sessionStorage.getItem(sk); } catch (e) {}
 if (!seen) { try { sessionStorage.setItem(sk, '1'); } catch (e) {} ev('promo_view', { slot: id, ab: g, visit: Math.min(visits, 9), signed: isSigned() ? 1 : 0 }); }
 }
 
+/* 6) アプリ版がほしいかのアンケート（12/29）。日本語・iPhone だけ。一度でもタイマーを使った人に、作者の案内の代わりに出す（プレミアムの人にも）
+ * 2回押すだけ（ほしい → 買い切り1,000円なら？）。答えるか×で、その端末にはもう出さない。1/31 で自動で終わる
+ * 送るのは選んだ答えだけ。名前やメールは聞かない。子どものページには出さない
+ * 見た目の確認: どの端末でも ?tt_appq=1 で出る（このときは GA に送らない・答えても覚えない） */
+var ASK_KEY = 'tt-appq', ASK_END = new Date(2027, 1, 1).getTime();
+var askTest = /[?&]tt_appq=1(&|$)/.test(window.__ttSearch0 || location.search);
+function askEv(name, p) { if (!askTest) ev(name, p); }
+function askOk() {
+if (l !== 'ja' || /^\/donut\/kids(\.html)?\/?$/.test(location.pathname)) return false;
+if (askTest) return true;
+if (!/iPhone|iPod/.test(navigator.userAgent || '') || Date.now() >= ASK_END) return false;
+try { return !localStorage.getItem(ASK_KEY) && JSON.parse(localStorage.getItem('tt-recents') || '[]').length > 0; } catch (e) { return false; }
+}
+function askDone() { if (!askTest) { try { localStorage.setItem(ASK_KEY, '1'); } catch (e) {} } }
+var askWait = 0;
+function askSync() {
+var s = document.getElementById('tt-appq');
+if (s) { s.hidden = stkRunning(); return; }
+clearTimeout(askWait); askWait = setTimeout(addAsk, 600); // 開始の瞬間はボタンが一度▶に戻るので、少し待ってから止まっているかを見る
+}
+var askGone = false;
+function addAsk() {
+var run = document.getElementById('run');
+if (askGone || !run || document.getElementById('tt-ask') || /* マナーモードの質問が出ている間は重ねない */ document.getElementById('tt-appq') || stkRunning() || !askOk()) return;
+removeSticker();
+if (!document.getElementById('tt-stk-css')) { var lk = document.createElement('link'); lk.id = 'tt-stk-css'; lk.rel = 'stylesheet'; lk.href = '/sticker.css?v=3'; document.head.appendChild(lk); }
+var box = el('aside', 'tt-stk tt-appq'); box.id = 'tt-appq'; box.setAttribute('aria-label', 'アプリ版についてのアンケート');
+var live = el('div', 'tt-appq-in'); live.setAttribute('aria-live', 'polite');
+function show(tag, title, note, btns) {
+live.textContent = '';
+if (tag) live.appendChild(el('span', 'tt-stk-tag', tag));
+live.appendChild(el('p', 'tt-appq-t', title));
+if (note) live.appendChild(el('p', 'tt-appq-n', note));
+if (!btns) return;
+var row = el('div', 'tt-appq-row');
+btns.forEach(function (b) { var x = el('button', 'tt-appq-b', b[0]); x.type = 'button'; x.addEventListener('click', b[1]); row.appendChild(x); });
+live.appendChild(row);
+}
+function thanks() { askGone = true; show('', 'ありがとうございます。参考にします。', ''); }
+show('アンケート ・ 2回タップで終わり', '画面を閉じても鳴る、iPhoneアプリ版がほしいですか？', 'ほかのアプリを使っている間も鳴って、次のタイマーの名前を声で読み上げる案です。作るかどうかは、まだ決めていません。', [
+['ほしい', function () {
+askDone(); askEv('app_ask_want', { answer: 'yes' });
+show('あと1つ', '買い切り1,000円なら、どうしますか？', '連続タイマーは無料、画面を閉じても読み上げる機能などが有料、という案です。', [
+['買って使いたい', function () { askEv('app_ask_pay', { answer: 'buy' }); thanks(); }],
+['無料の分だけ使う', function () { askEv('app_ask_pay', { answer: 'free' }); thanks(); }]]);
+}],
+['今のままでいい', function () { askDone(); askEv('app_ask_want', { answer: 'no' }); thanks(); }]]);
+var xb = el('button', 'tt-stk-x', '×'); xb.type = 'button'; xb.setAttribute('aria-label', T.close);
+xb.addEventListener('click', function () { askGone = true; askDone(); box.remove(); askEv('app_ask_close'); });
+box.appendChild(live); box.appendChild(xb);
+var col = document.getElementById('tt-logcol');
+if (col) col.appendChild(box); else run.insertAdjacentElement('afterend', box);
+var seen = false; try { seen = !!sessionStorage.getItem('tt-appq-seen'); sessionStorage.setItem('tt-appq-seen', '1'); } catch (e) {}
+if (!seen) askEv('app_ask_view', { visit: Math.min(visits, 9) });
+}
+if (l === 'ja') { var askPb = document.getElementById('pause-btn'); if (askPb && window.MutationObserver) new MutationObserver(askSync).observe(askPb, { childList: true }); }
+
 /* sync.js / account.js がプランを確認したら呼ぶ */
 window.__ttSetPlan = function (p) {
 try { if (p) localStorage.setItem('tt-plan', p); else localStorage.removeItem('tt-plan'); } catch (e) {}
@@ -3661,6 +3718,7 @@ paintHeader();
 };
 
 addBanner();
+addAsk();
 addSticker();
 paintHeader();
 if (window.__ttOld) addOld(window.__ttOld);
