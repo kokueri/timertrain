@@ -87,6 +87,23 @@ body.focus-mode .tz-btn { display: none; }
   line-height: 1.15;
 }
 
+/* 年越しのお祝いの案内 */
+.together {
+  width: 100%;
+  max-width: 27rem;
+  margin: 1.4rem auto 0;
+  padding: 0.95rem 1rem 1rem;
+  background: #f2cf8817;
+  border: 1.5px solid var(--gold);
+  border-radius: 0.9rem;
+}
+.together[hidden] { display: none; }
+.together p { margin: 0; line-height: 1.65; text-wrap: balance; word-break: auto-phrase; }
+.together-lead span, .together-note span { display: inline-block; }
+.together .together-title { color: var(--gold); font-size: clamp(1.15rem, 5vw, 1.4rem); font-weight: 800; }
+.together .together-lead { margin-top: 0.25rem; font-size: 0.98rem; font-weight: 600; }
+.together .together-note { margin-top: 0.3rem; color: var(--muted); font-size: 0.82rem; }
+
 .range { margin: 0.95rem 0 0; font-size: 0.85rem; }
 
 /* 集中モード：残り時間だけを画面いっぱいに */
@@ -114,6 +131,7 @@ body.focus-mode .about,
 body.focus-mode .maker-apps,
 body.focus-mode footer,
 body.focus-mode .range,
+body.focus-mode .together,
 body.focus-mode .timer-links,
 body.focus-mode .share-feedback,
 body.focus-mode .share-status { display: none; }
@@ -142,6 +160,7 @@ body.focus-mode .focus-btn {
 body.focus-mode .celebration-links { margin-top: 2vmin; }
 .timer-links { margin-top: 1.4rem; }
 .timer-links p { font-size: 0.91rem; margin: 0 0 0.75rem; }
+.timer-links p a { color: var(--gold); font-weight: 700; }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.65rem; }
 .actions a, .actions button {
   display: inline-flex;
@@ -172,8 +191,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
 .share-feedback input { width: min(100%, 23rem); padding: 0.4rem; color: var(--text); background: #141b2b; border: 1px solid var(--track); border-radius: 0.35rem; }
 
 #celebration-dialog {
+  width: calc(100% - 1rem);
+  max-width: 70rem;
+  width: min(calc(100% - 1rem), 70rem, calc((100vh - 6rem) * 1.6));
   width: min(calc(100% - 1rem), 70rem, calc((100dvh - 6rem) * 1.6));
-  max-width: none;
+  max-height: calc(100vh - 1rem);
   max-height: calc(100dvh - 1rem);
   color: var(--text);
   background: #13192a;
@@ -182,6 +204,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
   padding: 0.4rem 0.4rem 0.65rem;
   text-align: center;
 }
+/* <dialog> に対応していない古いブラウザ用 */
+#celebration-dialog.no-modal { position: fixed; z-index: 10; top: 0.5rem; left: 0; right: 0; margin: auto; overflow: auto; box-shadow: 0 0 0 100vmax #080b17e8; }
+#celebration-dialog.no-modal:not([open]), dialog:not([open]) { display: none; }
 #celebration-dialog::backdrop { background: #080b17e8; }
 #celebration-canvas { display: block; width: 100%; height: auto; border-radius: 0.5rem; }
 .dialog-actions { margin-top: 0.55rem; }
@@ -209,5 +234,21 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
 }
 
 @media (max-width: 640px) and (orientation: portrait) {
-  #celebration-dialog { width: min(calc(100% - 0.75rem), calc((100dvh - 6rem) * 0.854)); }
+  #celebration-dialog { width: min(calc(100% - 0.75rem), calc((100vh - 6rem) * 0.854)); width: min(calc(100% - 0.75rem), calc((100dvh - 6rem) * 0.854)); }
+}
+
+/* スマホ横向きの集中モード：年明けのボタンまで画面に収める */
+@media (max-height: 500px) and (orientation: landscape) {
+  body.focus-mode h1 { display: none; }
+  body.focus-mode .dial { width: 66vh; width: 66dvh; margin-top: 0; }
+  body.focus-mode .celebration-links { margin-top: 0.5rem; }
+  body.focus-mode .celebration-links .actions { flex-direction: row; max-width: none; }
+  body.focus-mode .new-year-greeting { margin-bottom: 0.35rem; }
+}
+
+/* 円の形を保てない古いブラウザ用 */
+@supports not (aspect-ratio: 1) {
+  .dial { height: 20.5rem; }
+  .dial::before { top: 8px; right: 8px; bottom: 8px; left: 8px; }
+  body.focus-mode .dial { width: 72vmin; height: 72vmin; }
 }
