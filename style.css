@@ -1091,7 +1091,7 @@ background: var(--pm-btn); color: #fff; border-radius: 999px; padding: 10px 22px
 .tt-promo-k1n { font-size: 30px; }
 .tt-promo-num { font-size: 46px; }
 .tt-promo-band { flex: 1; flex-direction: row; align-items: center; gap: 20px; clip-path: polygon(34px 0, 100% 0, 100% 100%, 0 100%); padding: 12px 12px 12px 58px; }
-.tt-promo-list { flex: 1; display: flex; justify-content: space-between; gap: 16px; font-size: 14px; white-space: nowrap; }
+.tt-promo-list { flex: 1; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-evenly; gap: 10px 16px; font-size: 14px; line-height: 1.35; white-space: nowrap; }
 .tt-promo-ic { width: 24px; height: 24px; }
 .tt-promo-cta { flex-shrink: 0; min-width: 168px; min-height: 92px; padding: 10px 24px; }
 .tt-promo-big { font-size: 19px; }
