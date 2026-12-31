@@ -3375,7 +3375,7 @@ nyTrack('ny_notice_view');
 var T = {
 ja: {
 label: 'プレミアムのご案内', cta: '7日間無料で試す', k1: ['第1期 先着', '10', '名'], k2: '創設メンバー価格', pre: 'ずっと', price: ['月', '200', '円'], brand: 'TimerTrain プレミアム', go: ['', '7日間無料', 'で試す'], fmCard: ['今なら、ずっとこの価格。', '第1期（先着10名）は、契約が続くかぎり月200円（年1,500円）のまま。11人目からは10人ごとに上がります。最初の7日間は無料です。', '7日間無料で試す'], close: '閉じる',
-items: [['広告なし'], ['全期間の', '記録グラフ'], ['マイタイマー・', 'マイプロジェクト\u200b無制限'], ['記録を', 'CSVで保存']],
+items: [['広告なし'], ['スマホ⇄PCで', '続きから'], ['全期間の', '記録グラフ'], ['マイタイマー・', 'マイプロジェクト\u200b無制限'], ['背景・BGMが', '使い放題'], ['記録を', 'CSVで保存']],
 head: '広告なし・先着10名はずっと月200円', headShort: 'ずっと月200円', headAria: 'プレミアム：広告なし。第1期の先着10名は、ずっと月200円', crown: 'プレミアム',
 guest: [
 ['このタイマー、保存しておきませんか？', '無料ログインで、次からワンタップで呼び出せます。', '無料でログインして保存'],
@@ -3388,7 +3388,7 @@ free: [
 },
 en: {
 label: 'About Premium', cta: 'Try 7 days free', k1: ['First ', '10', ''], k2: 'Founding member price', pre: 'For good:', price: ['US$', '1.49', '/mo'], brand: 'TimerTrain Premium', go: ['Try', '7 days free', ''], fmCard: ['Lock in today’s price.', 'The first 10 subscribers keep US$1.49/month (US$11.99/year) for as long as they stay subscribed. After that, the price rises every 10 members. The first 7 days are free.', 'Try 7 days free'], close: 'Close',
-items: [['No ads'], ['Full history', '& charts'], ['Unlimited timers', '& projects'], ['Export', 'to CSV']],
+items: [['No ads'], ['Continue on', 'any device'], ['Full history', '& charts'], ['Unlimited timers', '& projects'], ['All backgrounds', '& music'], ['Export', 'to CSV']],
 head: 'No ads · first 10 keep US$1.49/mo', headShort: 'US$1.49/mo for good', headAria: 'Premium: no ads. The first 10 subscribers keep US$1.49/month for good', crown: 'Premium',
 guest: [
 ['Save this timer?', 'Sign in free and bring it back with one tap next time.', 'Sign in free to save'],
@@ -3401,7 +3401,7 @@ free: [
 },
 es: {
 label: 'Sobre Premium', cta: 'Prueba 7 días gratis', k1: ['Primeros ', '10', ''], k2: 'Precio fundador', pre: 'Siempre:', price: ['MXN ', '22', '/mes'], brand: 'TimerTrain Premium', go: ['Prueba', '7 días gratis', ''], fmCard: ['Asegura el precio de hoy.', 'Las primeras 10 personas mantienen MXN 22 al mes (MXN 179 al año) mientras sigan con la suscripción. Después, el precio sube cada 10 personas. Los primeros 7 días son gratis.', 'Prueba 7 días gratis'], close: 'Cerrar',
-items: [['Sin anuncios'], ['Historial', 'y gráficos'], ['Temporizadores y', 'proyectos ilimitados'], ['Exportar', 'a CSV']],
+items: [['Sin anuncios'], ['Continúa en', 'otro dispositivo'], ['Historial', 'y gráficos'], ['Temporizadores y', 'proyectos ilimitados'], ['Todos los fondos', 'y música'], ['Exportar', 'a CSV']],
 head: 'Sin anuncios · primeros 10: MXN 22/mes', headShort: 'MXN 22/mes siempre', headAria: 'Premium: sin anuncios. Las primeras 10 personas mantienen MXN 22 al mes para siempre', crown: 'Premium',
 guest: [
 ['¿Guardar este temporizador?', 'Inicia sesión gratis y recupéralo con un toque la próxima vez.', 'Iniciar sesión y guardar'],
@@ -3468,8 +3468,10 @@ return s;
 var CROWN = [['path', { d: 'M3 8l4.5 4 4.5-7 4.5 7L21 8l-2 11H5z' }]];
 var ICONS = [
 { c: '#7C5CD6', d: [['circle', { cx: 12, cy: 12, r: 9 }], ['path', { d: 'M5.6 5.6l12.8 12.8' }]] },
+{ c: '#D9780F', d: [['path', { d: 'M11.5 14.5H4.3a1.8 1.8 0 0 1-1.8-1.8V5.8A1.8 1.8 0 0 1 4.3 4h10.9A1.8 1.8 0 0 1 17 5.8v.7M6.5 18.5h5' }], ['rect', { x: 15, y: 10, width: 6.5, height: 10.5, rx: 1.6 }]] },
 { c: '#4A8FE7', d: [['path', { d: 'M5 20V11M12 20V5M19 20v-6' }]] },
 { c: '#FF6B6B', d: [['path', { d: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' }]] },
+{ c: '#D6529A', d: [['path', { d: 'M9 18V6l10-2v12' }], ['circle', { cx: 6.5, cy: 18, r: 2.5 }], ['circle', { cx: 16.5, cy: 16, r: 2.5 }]] },
 { c: '#2BA89A', d: [['path', { d: 'M12 4v11M7 10l5 5 5-5M5 20h14' }]] }
 ];
 
@@ -3569,7 +3571,7 @@ var fp = el('span', 'tt-pc-fm-price'); fp.appendChild(el('span', 'tt-pc-fm-u', T
 fm.appendChild(fw); fm.appendChild(fp); c.appendChild(fm);
 // 白い部分は特典4つ（アイコン＋短い説明を2×2。スマホのバナーと同じ）
 var fl = el('span', 'tt-pc-list');
-T.items.forEach(function (lines, k) {
+T.items.slice(0, 4).forEach(function (lines, k) { // 12/31: バナーは6つ、こちらは画面をふさがないよう先頭の4つ
 var it = el('span', 'tt-pc-item');
 var ic = svg(ICONS[k].d, { cls: 'tt-promo-ic' }); ic.style.stroke = ICONS[k].c; it.appendChild(ic);
 var tx = el('span', 'tt-promo-tx'); lines.forEach(function (ln) { tx.appendChild(el('span', 'tt-promo-ln', ln)); });
