@@ -1949,3 +1949,17 @@ html.tt-in .tt-q6 { display: none; }
 .tt-goal-pji .tt-goal-u { padding-top: 8px; white-space: nowrap; }
 .tt-goal-wk { font-size: 11px; font-weight: 700; color: var(--text2); }
 .tt-goal-pl { display: block; margin-top: 2px; font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--text2); overflow-wrap: anywhere; white-space: normal; }
+
+/* 2027/1/1: ラベル・プロジェクトのアーカイブ */
+.lbl-arc { margin-top: 4px; padding: 4px 10px 6px; border-top: 1px solid var(--line); }
+.lbl-arc summary { min-height: 40px; display: flex; align-items: center; font-size: 13px; font-weight: 700; color: var(--text2); cursor: pointer; }
+.lbl-arc summary::before { content: '▸'; margin-right: 6px; }
+.lbl-arc[open] summary::before { content: '▾'; }
+.lbl-arc summary::-webkit-details-marker { display: none; }
+.lbl-arc .lbl-row { justify-content: space-between; gap: 10px; min-height: 48px; font-size: 14px; color: var(--text2); }
+.lbl-arc .lbl-btn { flex-shrink: 0; padding: 0 14px; font-size: 13px; }
+.lbl-pjm { align-self: flex-start; font-size: 12px; color: var(--text2); }
+.acct-pj-arc { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 12px; background: var(--bg); }
+.acct-pj-arcs { margin-top: 14px; }
+.acct-pj-arcs summary { min-height: 40px; display: list-item; line-height: 40px; font-size: 13px; font-weight: 700; color: var(--text2); cursor: pointer; }
+#acct-projects { scroll-margin-top: 16px; }

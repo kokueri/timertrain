@@ -768,9 +768,9 @@ function colorPicker(sel, onPick, autoOk) {
   w.select = i => { sel = i; if (i >= LP_BASE) tab = Math.floor((i - LP_BASE) / LP_N); draw(); };
   return w;
 }
-const LBL = LANG === 'en' ? { open: 'Choose a label', edit: l => 'Edit ' + l, none: 'No labels yet. Labels you use with a timer or button appear here.', name: 'Name', note: 'Renaming also renames this label in your past records.', brk: 'Treat as a break (not counted in totals)', pj: 'Project', save: 'Save', cancel: 'Cancel', hide: 'Remove from this list (records are kept)', hideSure: 'Tap again to remove', err: 'Could not save. Please try again.' }
-: LANG === 'es' ? { open: 'Elegir etiqueta', edit: l => 'Editar ' + l, none: 'Aún no hay etiquetas. Aquí aparecen las que uses en temporizadores o botones.', name: 'Nombre', note: 'Al cambiar el nombre, también cambia en tus registros anteriores.', brk: 'Tratar como descanso (no suma al total)', pj: 'Proyecto', save: 'Guardar', cancel: 'Cancelar', hide: 'Quitar de esta lista (los registros se conservan)', hideSure: 'Toca otra vez para quitar', err: 'No se pudo guardar. Inténtalo de nuevo.' }
-: { open: 'ラベルを選ぶ', edit: l => l + 'を編集', none: 'まだラベルはありません。タイマーやボタンで使った名前がここに並びます。', name: 'なまえ', note: '変えると、これまでの記録もこの名前で集計されます。', brk: '休憩として扱う（合計に入れない）', pj: 'プロジェクト', save: '保存', cancel: 'キャンセル', hide: '選択肢から消す（記録は残ります）', hideSure: 'もう一度押すと消します', err: '保存できませんでした。もう一度お試しください。' };
+const LBL = LANG === 'en' ? { open: 'Choose a label', edit: l => 'Edit ' + l, none: 'No labels yet. Labels you use with a timer or button appear here.', name: 'Name', note: 'Renaming also renames this label in your past records.', brk: 'Treat as a break (not counted in totals)', pj: 'Project', save: 'Save', cancel: 'Cancel', hide: 'Archive (records are kept, restore anytime)', hideSure: 'Tap again to archive', arc: n => 'Archived (' + n + ')', arcN: 'Hidden from lists, home buttons and goals. Your records are kept.', back: 'Restore', backL: l => 'Restore ' + l, pjm: 'Rename or archive projects', err: 'Could not save. Please try again.' }
+: LANG === 'es' ? { open: 'Elegir etiqueta', edit: l => 'Editar ' + l, none: 'Aún no hay etiquetas. Aquí aparecen las que uses en temporizadores o botones.', name: 'Nombre', note: 'Al cambiar el nombre, también cambia en tus registros anteriores.', brk: 'Tratar como descanso (no suma al total)', pj: 'Proyecto', save: 'Guardar', cancel: 'Cancelar', hide: 'Archivar (los registros se conservan y puedes restaurarla)', hideSure: 'Toca otra vez para archivar', arc: n => 'Archivadas (' + n + ')', arcN: 'No salen en listas, botones ni metas. Tus registros se conservan.', back: 'Restaurar', backL: l => 'Restaurar ' + l, pjm: 'Renombrar o archivar proyectos', err: 'No se pudo guardar. Inténtalo de nuevo.' }
+: { open: 'ラベルを選ぶ', edit: l => l + 'を編集', none: 'まだラベルはありません。タイマーやボタンで使った名前がここに並びます。', name: 'なまえ', note: '変えると、これまでの記録もこの名前で集計されます。', brk: '休憩として扱う（合計に入れない）', pj: 'プロジェクト', save: '保存', cancel: 'キャンセル', hide: 'アーカイブする（記録は残り、いつでも戻せます）', hideSure: 'もう一度押すとアーカイブします', arc: n => 'アーカイブ（' + n + '）', arcN: '選択肢・ホームのボタン・目標に出ません。記録はそのまま残っています。', back: '戻す', backL: l => l + 'を戻す', pjm: 'プロジェクトの名前変更・アーカイブ', err: '保存できませんでした。もう一度お試しください。' };
 const PENCIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
 function lblEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function lblKey(e) { if (e.key === 'Escape') { const p = document.querySelector('.lbl-pop'); const b = p && p.__dd; closeLabelPop(); if (b) b.focus(); } }
@@ -798,7 +798,7 @@ function renderLabelList(pop, t, name) {
 const L = window.__ttLabels;
 pop.textContent = '';
 const labels = L.list();
-if (!labels.length) { pop.appendChild(lblEl('p', 'lbl-empty', LBL.none)); return; }
+if (!labels.length) { pop.appendChild(lblEl('p', 'lbl-empty', LBL.none)); archiveBox(pop, t, name); return; }
 const ul = lblEl('ul', 'lbl-list');
 ul.setAttribute('aria-label', LBL.open);
 labels.forEach(l => {
@@ -816,6 +816,26 @@ row.append(pick, ed);
 ul.appendChild(row);
 });
 pop.appendChild(ul);
+archiveBox(pop, t, name);
+}
+// 2027/1/1: アーカイブしたラベル。ここから戻せる
+function archiveBox(pop, t, name, open) {
+const L = window.__ttLabels, hid = L.hidden ? L.hidden() : [];
+if (!hid.length) return;
+const d = lblEl('details', 'lbl-arc'); d.open = !!open;
+d.appendChild(lblEl('summary', '', LBL.arc(hid.length)));
+d.appendChild(lblEl('p', 'lbl-note', LBL.arcN));
+const ul = lblEl('ul', 'lbl-list');
+hid.forEach(l => {
+const row = lblEl('li', 'lbl-row'), b = lblEl('button', 'lbl-btn', LBL.back); b.type = 'button'; b.setAttribute('aria-label', LBL.backL(l));
+b.addEventListener('click', async e => {
+e.stopPropagation(); b.disabled = true;
+if (!(await L.save({ show: l }))) { b.disabled = false; if (typeof toast === 'function') toast(LBL.err); return; }
+if (pop.isConnected) { renderLabelList(pop, t, name); const n = pop.querySelector('.lbl-arc'); if (n) n.open = true; }
+});
+row.append(lblEl('span', 'lbl-name', l), b); ul.appendChild(row);
+});
+d.appendChild(ul); pop.appendChild(d);
 }
 function renderLabelEdit(pop, t, name, l) {
 const L = window.__ttLabels;
@@ -869,7 +889,7 @@ renderLabelList(pop, t, name);
 inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); ok.click(); } });
 acts.append(ok, cancel);
 f.append(lab, inp, note, lblEl('span', 'lbl-l', LCOL_L.t), colW);
-if (pjW) { const pl = lblEl('label', 'lbl-pj'); pl.append(lblEl('span', 'lbl-l', LBL.pj), pjW); f.append(pl); }
+if (pjW) { const pl = lblEl('label', 'lbl-pj'); pl.append(lblEl('span', 'lbl-l', LBL.pj), pjW); f.append(pl); if (L.acct) { const m = lblEl('a', 'lbl-pjm', LBL.pjm); m.href = L.acct(); f.append(m); } }
 f.append(cbl, acts, hide, msg);
 pop.appendChild(f);
 setTimeout(() => { inp.focus(); inp.select(); }, 0);
@@ -2035,7 +2055,7 @@ var dataLoading = null;
 function openData(src) {
 if (window.__ttData) { window.__ttData.open(src); return; }
 if (dataLoading) return;
-dataLoading = document.createElement('script'); dataLoading.src = '/data.js?v=24';
+dataLoading = document.createElement('script'); dataLoading.src = '/data.js?v=25';
 dataLoading.onload = function () { if (window.__ttData) window.__ttData.open(src); };
 dataLoading.onerror = function () { dataLoading = null; };
 document.body.appendChild(dataLoading);
@@ -2085,7 +2105,7 @@ if (signed) { var perks = document.getElementById('tt-perks'); if (perks) perks.
 // ログイン中だけ、同期用のライブラリとマイタイマーを読み込む（未ログインの人には何も増えない）
 if (signed && document.getElementById('setup')) {
 var s1 = document.createElement('script'); s1.src = '/vendor/supabase-2.116.0.js';
-s1.onload = function () { var s2 = document.createElement('script'); s2.src = '/sync.js?v=34'; s2.onload = function () { var s3 = document.createElement('script'); s3.src = '/mailask.js?v=1'; document.body.appendChild(s3); }; document.body.appendChild(s2); }; // mailask.js: お知らせメールの確認（11/25）
+s1.onload = function () { var s2 = document.createElement('script'); s2.src = '/sync.js?v=35'; s2.onload = function () { var s3 = document.createElement('script'); s3.src = '/mailask.js?v=1'; document.body.appendChild(s3); }; document.body.appendChild(s2); }; // mailask.js: お知らせメールの確認（11/25）
 document.body.appendChild(s1);
 }
 /* ログイン中のホーム（11/13 v2）: 説明文と用途別リンクの代わりに「マイタイマー＋すぐ始める」を1行で。
@@ -2404,6 +2424,7 @@ if (g.labels && typeof g.labels === 'object') Object.keys(g.labels).slice(0, 20)
 return o;
 }
 function readGoal() { try { return cleanGoal(JSON.parse(localStorage.getItem(GOAL_KEY) || 'null')); } catch (e) { return cleanGoal(null); } }
+function lblHid(l) { return !!(window.__ttLabels && window.__ttLabels.isHidden && window.__ttLabels.isHidden(l)); }
 function goalPrem() { try { return !!localStorage.getItem('sb-arsfocfjfwtlykfdkiea-auth-token') && localStorage.getItem('tt-plan') === 'premium'; } catch (e) { return false; } }
 function rerenderGoal() { var c = document.getElementById('tt-today'); if (c && lastTodaySt && !c.classList.contains('sample')) renderGoal(c, lastTodaySt); }
 // ほかの端末で変えた目標（sync.js が設定を読んだとき）
@@ -2427,6 +2448,7 @@ if (goalPrev !== null && goalPrev < gs && todaySec >= gs) { if (typeof toast ===
 goalPrev = todaySec;
 }
 if (prem) Object.keys(g.labels).forEach(function (l) {
+if (lblHid(l)) return;
 var ls = g.labels[l] * 60, v = per[l] || 0;
 if (goalPrevL[l] != null && goalPrevL[l] < ls && v >= ls) { if (typeof toast === 'function') toast(GL.hit(l)); goalEv('goal_hit', { min: g.labels[l], kind: 'label' }); }
 goalPrevL[l] = v;
@@ -2441,7 +2463,7 @@ paintGoalRow(box, g, prem, todaySec, per);
 function paintGoalRow(box, g, prem, todaySec, per) {
 var row = box.querySelector('.tt-goal-row'); row.textContent = '';
 var PJ = prem && window.__ttPj, pg = (PJ && PJ.goals()) || {}, pjs = PJ ? PJ.list().filter(function (p) { return pg[p.id]; }) : [];
-if (!(g.all > 0) && !(prem && Object.keys(g.labels).length) && !pjs.length) {
+if (!(g.all > 0) && !(prem && Object.keys(g.labels).some(function (l) { return !lblHid(l); })) && !pjs.length) {
 var sb = mk('button', 'tt-goal-set', GL.set); sb.type = 'button'; sb.addEventListener('click', function () { openGoalEd(box); }); row.appendChild(sb);
 } else {
 if (g.all > 0) {
@@ -2457,7 +2479,7 @@ row.appendChild(tx);
 var eb = mk('button', 'tt-goal-edit tt-goal-chg', '✎ ' + GL.chg); eb.type = 'button'; eb.setAttribute('aria-label', GL.edit); eb.title = GL.edit; eb.addEventListener('click', function () { openGoalEd(box); }); row.appendChild(eb);
 }
 [].forEach.call(box.querySelectorAll('.tt-goal-labs'), function (o) { o.remove(); });
-var ls = prem ? Object.keys(g.labels) : [];
+var ls = prem ? Object.keys(g.labels).filter(function (l) { return !lblHid(l); }) : [];
 if (ls.length) {
 var ul = mk('div', 'tt-goal-labs');
 ls.forEach(function (l) {
@@ -2514,6 +2536,7 @@ var list = mk('div', 'tt-goal-llist');
 function paintL() {
 list.textContent = '';
 Object.keys(draft.labels).forEach(function (l) {
+if (lblHid(l)) return; // アーカイブ中（目標は消さない）
 var it = mk('div', 'tt-goal-li');
 var dot = mk('span', 'tt-goal-dot'); dot.style.background = labelColor(l); it.appendChild(dot);
 it.appendChild(mk('span', 'tt-goal-ln', l));
@@ -2564,7 +2587,7 @@ sv.addEventListener('click', function () {
 var ng = cleanGoal(prem ? draft : { all: draft.all, labels: g.labels });
 try { localStorage.setItem(GOAL_KEY, JSON.stringify(ng)); } catch (e) {}
 var np2 = null;
-if (pjIn.length) { np2 = {}; pjIn.forEach(function (x) { var v = Number(String(x[1].value).replace(',', '.')); if (v > 0) np2[x[0]] = Math.min(10080, Math.max(1, Math.round(v * 60))); }); }
+if (pjIn.length) { np2 = {}; pjIn.forEach(function (x) { var v = Number(String(x[1].value).replace(',', '.')); if (v > 0) np2[x[0]] = Math.min(10080, Math.max(1, Math.round(v * 60))); }); window.__ttPj.keep(np2); }
 var pjWas = np2 ? JSON.stringify(window.__ttPj.goals()) : '';
 if (window.__ttSaveGoal) { try { window.__ttSaveGoal(ng, np2).then(function (ok) { if (ok === false && typeof toast === 'function') toast(GL.err); else if (np2 && JSON.stringify(window.__ttPj.goals()) !== pjWas) goalEv('pj_goal_set', { n: Object.keys(np2).length, from: 'home' }); }, function () {}); } catch (e) {} }
 goalEv('goal_set', { min: ng.all, labels: Object.keys(ng.labels).length });
