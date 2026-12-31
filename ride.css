@@ -1,0 +1,37 @@
+/* みんなの地図（2026-12-31）。今日のログの下 */
+.tt-ride { width: 100%; max-width: 460px; box-sizing: border-box; margin: 14px auto 0; padding: 14px 16px 12px;
+  border-radius: var(--radius, 16px); border: 1px solid var(--line); background: var(--card); box-shadow: var(--shadow); color: var(--text); text-align: left; }
+.tt-ride[hidden] { display: none; }
+body.focus-mode .tt-ride { display: none; }
+.tt-ride-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.tt-ride-top, .tt-ride-demo { font-size: 13px; line-height: 1.4; color: var(--text2); }
+.tt-ride-big { font-family: var(--font-round); font-size: 18px; font-weight: 700; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.tt-ride-map { display: block; width: 100%; height: auto; margin: 8px 0 6px; overflow: visible; }
+.tt-ride-map { cursor: pointer; }
+.tt-ride-map .tr-land { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; }
+.tt-ride-map .tr-day { stroke-opacity: .15; }
+.tt-ride-map .tr-night { stroke-opacity: .36; }
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .tt-ride-map .tr-day { stroke-opacity: .42; }
+  :root:where(:not([data-theme="light"])) .tt-ride-map .tr-night { stroke-opacity: .16; }
+}
+:root[data-theme="dark"] .tt-ride-map .tr-day { stroke-opacity: .42; }
+:root[data-theme="dark"] .tt-ride-map .tr-night { stroke-opacity: .16; }
+.tt-ride-map .tr-pick { fill: none; stroke: var(--text); stroke-width: 2; }
+.tt-ride-map .tr-past { fill: var(--card); stroke: var(--text2); stroke-width: 1.8; }
+.tt-ride-map .tr-on { fill: #FF6B6B; stroke: var(--card); stroke-width: 1.4; }
+.tt-ride-map .tr-glow { fill: #FF6B6B; opacity: .25; transform-box: fill-box; transform-origin: center; transform: scale(1.7); }
+.tt-ride-map .tr-glow.tr-me { animation: tt-ride-in 1.6s ease-out 3; }
+@keyframes tt-ride-in { from { transform: scale(1); opacity: .6; } to { transform: scale(3.2); opacity: 0; } }
+.tt-ride-info { min-height: 3em; font-size: 13px; line-height: 1.5; color: var(--text); }
+.tt-ride-list { position: relative; display: flex; gap: 6px; margin: 4px -16px 0; padding: 4px 16px; overflow-x: auto; scrollbar-width: thin; }
+.tt-ride-chip { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(127,127,127,.08);
+  color: var(--text); font-size: 13px; white-space: nowrap; }
+.tt-ride-chip i { width: 9px; height: 9px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--text2); }
+.tt-ride-chip i.on { border-color: #FF6B6B; background: #FF6B6B; }
+.tt-ride-chip[aria-pressed="true"] { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); font-weight: 700; }
+.tt-ride-chip:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+.tt-ride-foot { margin-top: 6px; font-size: 14px; line-height: 1.5; font-weight: 700; color: var(--text); }
+.tt-ride-foot[hidden] { display: none; }
+@media (min-width: 1200px) { html.tt-has-log .tt-ride { max-width: none; } }
+@media (prefers-reduced-motion: reduce) { .tt-ride-map .tr-glow.tr-me { animation: none; } }
