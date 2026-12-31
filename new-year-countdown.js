@@ -1,6 +1,6 @@
 (() => {
   const second = 1000;
-  const day = 86_400 * second;
+  const day = 86400 * second;
   const jstOffset = 9 * 3600 * second;
   const lang = ['en', 'es'].includes(document.documentElement.lang) ? document.documentElement.lang : 'ja';
   const T = {
@@ -51,6 +51,7 @@
   const minutes = document.getElementById('minutes');
   const seconds = document.getElementById('seconds');
   const celebrationLinks = document.getElementById('new-year-celebration-links');
+  const together = document.getElementById('new-year-together');
   const greeting = document.getElementById('new-year-greeting');
   const dialog = document.getElementById('celebration-dialog');
   const canvas = document.getElementById('celebration-canvas');
@@ -65,6 +66,7 @@
   let animation;
   let animationYear;
   let automaticallyPlayedYear;
+  let pendingYear; // 画面を見ていない間に年が明けたら、戻ってきたときに再生する
   let shownKey;
   let displayedYear;
   let timeout;
@@ -84,11 +86,21 @@
 
   function showCelebration(year, from) {
     track('ny_celebration_play', {from, year, lang, tz: mode});
-    animation ??= createNewYearCelebration(canvas, {label: T.canvasLabel, aria: T.canvasAria});
+    if (!animation) animation = createNewYearCelebration(canvas, {label: T.canvasLabel, aria: T.canvasAria});
     animationYear = year;
     dialog.setAttribute('aria-label', T.dialog(year));
-    if (!dialog.open) dialog.showModal();
+    openDialog();
     animation.play(year);
+  }
+
+  // <dialog> に対応していない古いブラウザ・テレビでも開けるようにする
+  function openDialog() {
+    if (typeof dialog.showModal === 'function') {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.setAttribute('open', '');
+      dialog.classList.add('no-modal');
+    }
   }
 
   async function shareCelebration(year, area, from) {
@@ -128,7 +140,9 @@
     time.textContent = words[1];
     if (mode === 'jst') time.dateTime = `${year + 1}-01-01T00:00:00+09:00`;
     else time.dateTime = `${year + 1}-01-01T00:00:00`;
-    targetLine.replaceChildren(words[0], time, words[2]);
+    targetLine.textContent = words[0];
+    targetLine.appendChild(time);
+    targetLine.appendChild(document.createTextNode(words[2]));
   }
 
   function paintTz() {
@@ -150,6 +164,8 @@
     const elapsedShare = (Math.max(0, now - start) / (end - start)) * 100;
 
     const key = year + mode;
+    // このページを開いたまま年が明けた（別のタブを見ていた・画面が消えていた間も含む）
+    const crossed = displayedYear !== undefined && shownKey === (year - 1) + mode;
     if (shownKey !== key) {
       paintTarget(year);
       range.textContent = T.range(startMonth === 11);
@@ -165,11 +181,19 @@
     dial.style.setProperty('--elapsed', `${elapsedShare}%`);
     const timeSinceNewYear = now - yearStart;
     celebrationLinks.hidden = year < 2027 || timeSinceNewYear >= 3 * day;
-    if (!sharedYear && !celebrationLinks.hidden && timeSinceNewYear < 30 * second && automaticallyPlayedYear !== year) {
-      automaticallyPlayedYear = year;
-      showCelebration(year, 'auto');
-    }
+    if (together) together.hidden = !celebrationLinks.hidden;
     timeout = setTimeout(update, second - (now % second));
+    if (celebrationLinks.hidden) {
+      pendingYear = undefined;
+    } else if (automaticallyPlayedYear !== year && (crossed || (!sharedYear && timeSinceNewYear < 30 * second))) {
+      automaticallyPlayedYear = year;
+      pendingYear = year;
+    }
+    if (pendingYear && !document.hidden) {
+      const playYear = pendingYear;
+      pendingYear = undefined;
+      showCelebration(playYear, 'auto');
+    }
   }
 
   if (tzBtn) {
@@ -185,7 +209,13 @@
   document.getElementById('replay-celebration').addEventListener('click', () => showCelebration(animationYear, 'replay'));
   document.getElementById('share-celebration').addEventListener('click', () => shareCelebration(displayedYear, celebrationLinks.closest('section'), 'page'));
   document.getElementById('share-dialog-celebration').addEventListener('click', () => shareCelebration(animationYear, dialog, 'dialog'));
-  dialog.addEventListener('close', () => animation?.stop());
+  dialog.addEventListener('close', () => { if (animation) animation.stop(); });
+  dialog.querySelector('form').addEventListener('submit', (event) => {
+    if (typeof dialog.showModal === 'function') return;
+    event.preventDefault();
+    dialog.removeAttribute('open');
+    if (animation) animation.stop();
+  });
 
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) update();
