@@ -53,7 +53,7 @@
       pjTitle: 'プロジェクト（この7日間）', pjNew: '＋ プロジェクトを作る', pjNamePh: 'プロジェクト名（例: 勉強）', pjOk: '作る', pjNone: 'プロジェクトなし',
       pjEmpty: 'ラベル（区切りの名前）ごとにプロジェクトを決めると、プロジェクトごと・ラベルごとの時間が見られます。',
       pjOther: 'マイタイマー以外', pjByTimer: 'マイタイマーごと: ', pjNoSeg: '（区切りの記録なし）', pjNoLabel: '（名前なし）', pjBreak: '休憩（合計に入れない）',
-      pjToBreak: '休憩にする', pjToWork: '合計に入れる', pjRename: '名前を変更', pjDel: '削除', pjDelQ: '削除する？（マイタイマーは残ります）', pjSave: '保存',
+      pjToBreak: '休憩にする', pjToWork: '合計に入れる', pjArc: 'アーカイブ', pjArcQ: 'アーカイブすると、選択肢と目標に出なくなります。記録は残ります。', pjArcP: 'プロジェクトだけ', pjArcL: 'ラベルもいっしょに', pjArcT: 'アーカイブしたプロジェクト', pjBack: '戻す', pjBackL: 'ラベルも戻す', pjArcFree: 'アーカイブしたプロジェクトも、無料プランの1つに数えます。', pjRename: '名前を変更', pjDel: '削除', pjDelQ: '削除する？（マイタイマーは残ります）', pjSave: '保存',
       pjSel: 'プロジェクト', pjNewOpt: '＋ 新しいプロジェクト…', pjTotal: '合計', pjNote: '「休憩」「Break」などの名前は自動で休憩として合計から外します。違うときは「合計に入れる」を押してください。区切りごとの記録は 2026/10/25 から始まりました。',
       pjErr: '保存できませんでした。時間をおいてもう一度お試しください。',
       pjFull: '無料プランで作れるプロジェクトは1つまでです。名前を変えて使うか、削除してから作り直せます。プレミアムでは無制限になります。',
@@ -91,7 +91,7 @@
       pjTitle: 'Projects (last 7 days)', pjNew: '+ New project', pjNamePh: 'Project name (e.g. Study)', pjOk: 'Create', pjNone: 'No project',
       pjEmpty: 'Choose a project for each label (segment name) to see time per project and per label.',
       pjOther: 'Not a saved timer', pjByTimer: 'Per saved timer: ', pjNoSeg: '(no segment data)', pjNoLabel: '(no name)', pjBreak: 'Breaks (not counted)',
-      pjToBreak: 'Mark as break', pjToWork: 'Count it', pjRename: 'Rename', pjDel: 'Delete', pjDelQ: 'Delete? (Timers are kept)', pjSave: 'Save',
+      pjToBreak: 'Mark as break', pjToWork: 'Count it', pjArc: 'Archive', pjArcQ: 'Archived projects are hidden from lists and goals. Your records are kept.', pjArcP: 'Project only', pjArcL: 'With its labels', pjArcT: 'Archived projects', pjBack: 'Restore', pjBackL: 'Restore with labels', pjArcFree: 'Archived projects also count toward the 1 project on the free plan.', pjRename: 'Rename', pjDel: 'Delete', pjDelQ: 'Delete? (Timers are kept)', pjSave: 'Save',
       pjSel: 'Project', pjNewOpt: '+ New project…', pjTotal: 'Total', pjNote: 'Names like "Break" or "Rest" are treated as breaks and left out of the totals. If that is wrong, press "Count it". Segment data started on 2026-10-25.',
       pjErr: 'Could not save. Please try again later.',
       pjFull: 'The free plan has 1 project. Rename it, or delete it and make a new one. Unlimited with Premium.',
@@ -129,7 +129,7 @@
       pjTitle: 'Proyectos (últimos 7 días)', pjNew: '+ Nuevo proyecto', pjNamePh: 'Nombre del proyecto (p. ej. Estudio)', pjOk: 'Crear', pjNone: 'Sin proyecto',
       pjEmpty: 'Elige un proyecto para cada etiqueta (nombre del tramo) y verás el tiempo por proyecto y por etiqueta.',
       pjOther: 'No es un temporizador guardado', pjByTimer: 'Por temporizador: ', pjNoSeg: '(sin datos por etapa)', pjNoLabel: '(sin nombre)', pjBreak: 'Descansos (no cuentan)',
-      pjToBreak: 'Marcar como descanso', pjToWork: 'Contarlo', pjRename: 'Renombrar', pjDel: 'Eliminar', pjDelQ: '¿Eliminar? (los temporizadores se conservan)', pjSave: 'Guardar',
+      pjToBreak: 'Marcar como descanso', pjToWork: 'Contarlo', pjArc: 'Archivar', pjArcQ: 'Los proyectos archivados no salen en listas ni metas. Tus registros se conservan.', pjArcP: 'Solo el proyecto', pjArcL: 'También sus etiquetas', pjArcT: 'Proyectos archivados', pjBack: 'Restaurar', pjBackL: 'Restaurar con etiquetas', pjArcFree: 'Los proyectos archivados también cuentan para el proyecto del plan gratis.', pjRename: 'Renombrar', pjDel: 'Eliminar', pjDelQ: '¿Eliminar? (los temporizadores se conservan)', pjSave: 'Guardar',
       pjSel: 'Proyecto', pjNewOpt: '+ Nuevo proyecto…', pjTotal: 'Total', pjNote: 'Los nombres como «Descanso» o «Break» se toman como descansos y no cuentan en el total. Si no es así, pulsa «Contarlo». Los datos por etapa empezaron el 25/10/2026.',
       pjErr: 'No se pudo guardar. Inténtalo más tarde.',
       pjFull: 'El plan gratis tiene 1 proyecto. Cámbiale el nombre o elimínalo y crea otro. Ilimitados con Premium.',
@@ -802,6 +802,28 @@
     if (w.error) return false;
     DATA.breaks = b; return true;
   }
+  /* 2027/1/1: アーカイブ。settings.data の pjHide [プロジェクトのID]・labelHide [ラベル]・countBtns の off。記録は変えない */
+  function setArch(sd) { DATA.labelMap = (sd.labelMap && typeof sd.labelMap === 'object') ? sd.labelMap : {}; DATA.pjHide = Array.isArray(sd.pjHide) ? sd.pjHide.filter(function (x) { return typeof x === 'string'; }) : []; DATA.labelHide = Array.isArray(sd.labelHide) ? sd.labelHide.filter(function (x) { return typeof x === 'string'; }) : []; }
+  async function saveArch(id, on, labels) {
+    try {
+      var r = await sb.from('settings').select('data').eq('product', 'timertrain').maybeSingle();
+      if (r.error) return false;
+      var base = (r.data && r.data.data && typeof r.data.data === 'object') ? r.data.data : {};
+      var ph = (Array.isArray(base.pjHide) ? base.pjHide : []).filter(function (x) { return typeof x === 'string' && x !== id; }).slice(-199);
+      if (on) ph.push(id);
+      var data = Object.assign({}, base, { pjHide: ph });
+      if (labels.length) {
+        var lh = (Array.isArray(base.labelHide) ? base.labelHide : []).filter(function (x) { return typeof x === 'string' && labels.indexOf(x) < 0; });
+        data.labelHide = on ? lh.concat(labels).slice(0, 300) : lh;
+        if (Array.isArray(base.countBtns)) data.countBtns = base.countBtns.map(function (b) { if (!b || labels.indexOf(b.label) < 0) return b; b = Object.assign({}, b); if (on) b.off = 1; else delete b.off; return b; });
+      }
+      if (JSON.stringify(data).length > 15000) return false;
+      var w = await sb.from('settings').upsert({ product: 'timertrain', data: data }, { onConflict: 'user_id,product' });
+      if (w.error) return false;
+      setArch(data); ev('project_archive', { on: on ? 1 : 0, labels: labels.length });
+      return true;
+    } catch (e) { return false; }
+  }
   async function loadAll(pjBox, mineBox) {
     var r1 = await sb.from('timers').select('id,name,config,updated_at,project_id').eq('product', 'timertrain')
       .order('updated_at', { ascending: false }).limit(100);
@@ -812,8 +834,11 @@
     var sd = (!r3.error && r3.data && r3.data.data) || {};
     DATA.breaks = (sd.breaks && typeof sd.breaks === 'object') ? sd.breaks : {};
     DATA.labelProject = (sd.labelProject && typeof sd.labelProject === 'object') ? sd.labelProject : {}; // 11/18〜 プロジェクトはラベルで決める
+    setArch(sd);
     renderMine(mineBox, r1.error);
     loadProjects(pjBox, mineBox, r2.error);
+    pjBox.id = 'acct-projects';
+    if (location.hash === '#acct-projects') setTimeout(function () { pjBox.scrollIntoView({ block: 'start' }); }, 50);
   }
   function projectSelect(cur, onPick) {
     var s = el('select', { cls: 'acct-select', 'aria-label': T.pjSel });
@@ -879,11 +904,13 @@
     if (err) { box.appendChild(msg(T.errLogin, 'err')); return; }
     if (!anyProject) box.appendChild(el('p', { cls: 'acct-small', text: D2.pjEmpty }));
     var list = el('div', { cls: 'acct-pj-list' });
+    var arcList = el('div', { cls: 'acct-pj-list' }), nArc = 0;
     DATA.projects.forEach(function (p) {
+      var off = (DATA.pjHide || []).indexOf(p.id) >= 0;
       var card = el('div', { cls: 'acct-pj' });
       card.appendChild(el('div', { cls: 'acct-pj-head' }, [el('p', { cls: 'acct-pj-name', text: p.name })]));
       var lp = DATA.labelProject || {};
-      var names = Object.keys(lp).filter(function (k) { return lp[k] === p.id; });
+      var names = Object.keys(lp).filter(function (k) { return lp[k] === p.id && !(DATA.labelMap || {})[k]; });
       card.appendChild(el('p', { cls: 'acct-pj-timers' }, names.length ? [el('span', { cls: 'acct-pj-timers-k', text: D2.pjTimers }), names.join(lang === 'ja' ? '・' : ', ')] : [D2.pjNoTimers]));
       var acts = el('div', { cls: 'acct-pj-acts' });
       var rn = el('button', { type: 'button', cls: 'acct-pj-tog', text: T.pjRename });
@@ -907,13 +934,32 @@
         });
         acts.appendChild(yes);
       });
-      acts.appendChild(rn); acts.appendChild(del);
+      // アーカイブ／戻す（ラベルもいっしょに選べる）
+      var hid = DATA.labelHide || [], tgt = names.filter(function (l) { return off ? hid.indexOf(l) >= 0 : hid.indexOf(l) < 0; });
+      var arc = el('button', { type: 'button', cls: 'acct-pj-tog', text: off ? T.pjBack : T.pjArc });
+      async function doArc(btns, labels) {
+        btns.forEach(function (b) { b.disabled = true; });
+        if (await saveArch(p.id, !off, labels)) { refresh(); return; }
+        btns.forEach(function (b) { b.disabled = false; });
+        card.appendChild(msg(T.pjErr, 'err'));
+      }
+      arc.addEventListener('click', function () {
+        if (off && !tgt.length) { doArc([arc], []); return; }
+        var was = card.querySelector('.acct-pj-arc'); if (was) { was.remove(); return; }
+        var b1 = el('button', { type: 'button', cls: 'acct-btn acct-btn-sm', text: off ? T.pjBack : tgt.length ? T.pjArcP : T.pjArc }), bs = [b1];
+        b1.addEventListener('click', function () { doArc(bs, []); });
+        if (tgt.length) { var b2 = el('button', { type: 'button', cls: 'acct-btn acct-btn-sm acct-btn-primary', text: off ? T.pjBackL : T.pjArcL }); bs.push(b2); b2.addEventListener('click', function () { doArc(bs, tgt); }); }
+        card.appendChild(el('div', { cls: 'acct-pj-arc' }, (off ? [] : [el('p', { cls: 'acct-small', text: T.pjArcQ })]).concat([el('div', { cls: 'acct-pj-acts' }, bs)])));
+      });
+      if (!off) acts.appendChild(rn);
+      acts.appendChild(arc); acts.appendChild(del);
       card.appendChild(acts);
-      list.appendChild(card);
+      if (off) { nArc++; arcList.appendChild(card); } else list.appendChild(card);
     });
     box.appendChild(list);
+    if (nArc) box.appendChild(el('details', { cls: 'acct-pj-arcs' }, [el('summary', { text: T.pjArcT + (lang === 'ja' ? '（' + nArc + '）' : ' (' + nArc + ')') }), arcList]));
     var full = DATA.projects.length >= PJ_FREE;
-    if (full) box.appendChild(el('p', { cls: 'acct-small acct-quota', text: T.pjFull }));
+    if (full) box.appendChild(el('p', { cls: 'acct-small acct-quota', text: T.pjFull + (nArc && !isPrem(ENT) ? ' ' + T.pjArcFree : '') }));
     else {
       var add = el('button', { type: 'button', cls: 'acct-btn acct-btn-sm', text: T.pjNew });
       add.addEventListener('click', function () {

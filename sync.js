@@ -113,13 +113,14 @@
   if (runSec) runSec.insertBefore(badge, runSec.firstChild);
 
   var items = [];
-  var projects = [];
+  var projects = [], PJHIDE = {}; // PJHIDE: アーカイブしたプロジェクト（settings.data.pjHide [ID]。2027/1/1）
+  function cleanPjHide(a) { var o = {}; if (Array.isArray(a)) a.slice(0, 200).forEach(function (x) { if (typeof x === 'string' && PJ_ID_RE.test(x)) o[x] = 1; }); return o; }
   function projName(id) { for (var i = 0; i < projects.length; i++) if (projects[i].id === id) return projects[i].name; return ''; }
   // プロジェクトの選択（なし／既存／＋新しく作る）。選んだら onPick(id or null)
   function projPicker(cur, onPick, from) {
     var s = el('select', { cls: 'tt-my-proj', 'aria-label': T.proj });
     s.appendChild(el('option', { value: '', text: T.projNone }));
-    projects.forEach(function (p) { var o = el('option', { value: p.id, text: p.name }); if (p.id === cur) o.selected = true; s.appendChild(o); });
+    projects.forEach(function (p) { if (PJHIDE[p.id] && p.id !== cur) return; var o = el('option', { value: p.id, text: p.name }); if (p.id === cur) o.selected = true; s.appendChild(o); });
     if (projects.length < PJ_FREE) s.appendChild(el('option', { value: '__new', text: T.projNew }));
     s.addEventListener('change', async function () {
       if (s.value !== '__new') { onPick(s.value || null); return; }
@@ -628,8 +629,10 @@
   }
   function setPjg(g) { var n = cleanPjg(g), was = JSON.stringify(PJG); PJG = n; if (JSON.stringify(n) !== was) pjRepaint(); loadPjWeek(false); }
   window.__ttPj = {
-    list: function () { return projects.map(function (p) { return { id: p.id, name: String(p.name || '') }; }); },
+    list: function () { return projects.filter(function (p) { return !PJHIDE[p.id]; }).map(function (p) { return { id: p.id, name: String(p.name || '') }; }); },
     goals: function () { return PJG; },
+    // アーカイブ中のプロジェクトの目標（画面には出さないが、保存で消さないために足す）
+    keep: function (g) { Object.keys(PJG || {}).forEach(function (id) { if (PJHIDE[id] && !g[id]) g[id] = PJG[id]; }); return g; },
     set: setPjg,
     labels: function (id) { return Object.keys(LPJ).filter(function (l) { return LPJ[l] === id && !LHIDE[l]; }); },
     // 今日の分（ラベルごとの秒）を渡すと、今週のプロジェクトごとの秒を返す。まだ読めていないときは null
@@ -644,12 +647,13 @@
   var recentLabels = []; // 最近使ったラベル（新しい順。カウントアップのボタン作成でも候補に出す）
   // 11/17: ボタンで作っただけでまだ使っていないラベルも、タイマーの選択肢に出す
   function labelList() {
-    var out = recentLabels.slice(), seen = {};
+    var out = recentLabels.filter(function (l) { return !LHIDE[l]; }), seen = {};
     out.forEach(function (l) { seen[l] = 1; });
     (typeof cBtns !== 'undefined' ? cBtns : []).forEach(function (b) { var l = String(b.label || '').slice(0, 30); if (l && !seen[l] && !LHIDE[l]) { seen[l] = 1; out.push(l); } });
     return out;
   }
-  /* ラベルの編集（選択肢の鉛筆から）。patch: { rename: [古い, 新しい], brk: 0/1, hide: 名前 } */
+  /* ラベルの編集（選択肢の鉛筆から）。patch: { rename: [古い, 新しい], brk: 0/1, hide: 名前（アーカイブ）, show: 名前（戻す） }
+   * アーカイブすると、選択肢とホームのボタン（countBtns の off: 1）と目標に出なくなる。記録はそのまま */
   async function saveLabelMeta(patch) {
     try {
       var cur = await sb.from('settings').select('data').eq('product', PRODUCT).maybeSingle();
@@ -673,7 +677,12 @@
         name = n;
       }
       if (name && (patch.brk === 0 || patch.brk === 1)) brk[name] = patch.brk;
-      if (patch.hide) hide[String(patch.hide).slice(0, 30)] = 1;
+      var arc = patch.hide || patch.show, rawBtns = Array.isArray(base.countBtns) ? base.countBtns : null, nb = null;
+      if (arc) {
+        arc = String(arc).slice(0, 30);
+        if (patch.hide) hide[arc] = 1; else delete hide[arc];
+        if (rawBtns) nb = cleanBtns(rawBtns).map(function (b) { if (b.label === arc) { if (patch.hide) b.off = 1; else delete b.off; } return b; });
+      }
       if (name && typeof patch.color === 'number' && patch.color >= 0 && patch.color <= 87) col[String(name).slice(0, 30)] = Math.floor(patch.color);
       if (name && patch.color === -1) delete col[String(name).slice(0, 30)]; // おまかせに戻す
       if (name && Object.prototype.hasOwnProperty.call(patch, 'project')) {
@@ -681,10 +690,13 @@
         if (patch.project && PJ_ID_RE.test(patch.project) && projects.some(function (p) { return p.id === patch.project; })) lpj[pk] = patch.project; else delete lpj[pk];
       }
       var data = Object.assign({}, base, { labelMap: map, labelHide: Object.keys(hide), breaks: brk, labelColor: col, labelSlot: slot, labelProject: lpj });
+      if (nb) data.countBtns = nb;
       if (JSON.stringify(data).length > 15000) return false;
       var r = await sb.from('settings').upsert({ product: PRODUCT, data: data }, { onConflict: 'user_id,product' });
       if (r.error) return false;
       setLabelMeta(map, hide, col, slot); BREAKS = brk; LPJ = lpj;
+      if (nb) { cBtns = nb; try { localStorage.setItem(CB_KEY, JSON.stringify(nb)); } catch (e) {} }
+      if (arc) { ev('label_archive', { on: patch.hide ? 1 : 0 }); showStatsNow(); pjRepaint(); }
       ev('label_edit', { rename: patch.rename ? 1 : 0, hide: patch.hide ? 1 : 0, color: typeof patch.color === 'number' ? 1 : 0, project: Object.prototype.hasOwnProperty.call(patch, 'project') ? 1 : 0 });
       try { sessionStorage.removeItem(STATS_KEY); } catch (e) {}
       await loadLabels(); loadStreak(true);
@@ -718,7 +730,7 @@
     // 12/31: ホームのボタンどうしで自動の色が重なっていたら、後ろのほうを空いている色へ
     function clash(col, slot) {
       var t = {}, out = [];
-      (typeof cBtns !== 'undefined' ? cBtns : []).slice(0, 16).forEach(function (b) { var l = String(b.label || '').slice(0, 30); if (!l || own.call(col, l) || !own.call(slot, l) || out.indexOf(l) >= 0 || t['=' + l]) return; var s = slot[l] % 16; if (t[s]) out.push(l); else { t[s] = 1; t['=' + l] = 1; } });
+      (typeof cBtns !== 'undefined' ? cBtns : []).filter(function (b) { return !b.off; }).slice(0, 16).forEach(function (b) { var l = String(b.label || '').slice(0, 30); if (!l || own.call(col, l) || !own.call(slot, l) || out.indexOf(l) >= 0 || t['=' + l]) return; var s = slot[l] % 16; if (t[s]) out.push(l); else { t[s] = 1; t['=' + l] = 1; } });
       return { dup: out, taken: t };
     }
     if (!need && !clash(LCOL, LSLOT).dup.length) return;
@@ -951,7 +963,7 @@
     var rmap = cleanMap(remote.labelMap), rhide = cleanHide(remote.labelHide), rcol = cleanCol(remote.labelColor), rslot = cleanSlot(remote.labelSlot), rpal = cleanPal(remote.labelPal);
     // 11/27: 1日の目標（ほかの端末で変えたものを反映）
     if (remote.goal && typeof remote.goal === 'object' && window.__ttGoalRemote) { try { window.__ttGoalRemote(remote.goal); } catch (e) {} }
-    LPJ = cleanPj(remote.labelProject); setPjg(remote.pjGoal);
+    LPJ = cleanPj(remote.labelProject); PJHIDE = cleanPjHide(remote.pjHide); setPjg(remote.pjGoal); pjRepaint();
     if (JSON.stringify(rmap) !== JSON.stringify(LMAP) || JSON.stringify(Object.keys(rhide)) !== JSON.stringify(Object.keys(LHIDE))) {
       setLabelMeta(rmap, rhide, rcol, rslot, rpal); loadLabels(); loadStreak(true);
     } else if (JSON.stringify([rcol, rslot, rpal]) !== JSON.stringify([LCOL, LSLOT, LPAL])) setLabelMeta(rmap, rhide, rcol, rslot, rpal);
@@ -1003,7 +1015,9 @@
       if (!id || !label || seen[id]) return;
       seen[id] = 1;
       var ic = ICON_OLD[b.icon] || b.icon;
-      out.push({ id: id, label: label, icon: ICONS.indexOf(ic) >= 0 ? ic : 'person_walking' });
+      var nb = { id: id, label: label, icon: ICONS.indexOf(ic) >= 0 ? ic : 'person_walking' };
+      if (b.off === 1) nb.off = 1; // アーカイブしたラベルのボタン（ホームに出さない）
+      out.push(nb);
     });
     return out;
   }
@@ -1022,7 +1036,7 @@
     return L;
   }
   function cState() {
-    return { btns: cBtns.slice(), run: cRun ? { id: cRun.id, label: cRun.label, icon: cRun.icon, start: cRun.start } : null,
+    return { btns: cBtns.filter(function (b) { return !b.off; }), run: cRun ? { id: cRun.id, label: cRun.label, icon: cRun.icon, start: cRun.start } : null,
       max: PREMIUM ? CB_MAX : CB_FREE, premium: PREMIUM };
   }
   function cSaveRun() {
@@ -1133,7 +1147,11 @@
   }
   async function cSaveBtns(list) {
     list = cleanBtns(list);
-    if (!PREMIUM && list.length > Math.max(CB_FREE, cBtns.length)) return false;
+    if (!PREMIUM && list.length > Math.max(CB_FREE, cBtns.filter(function (b) { return !b.off; }).length)) return false;
+    // アーカイブ中のボタンは消さずに後ろへ。同じ名前のボタンを新しく作ったら、アーカイブから戻す
+    var nm = {}, back = false; list.forEach(function (b) { nm[b.label] = 1; });
+    list = cleanBtns(list.concat(cBtns.filter(function (b) { return b.off && !nm[b.label]; })));
+    var isNew = {}; list.forEach(function (b) { if (!b.off && LHIDE[b.label] && !cBtns.some(function (x) { return !x.off && x.label === b.label; })) { isNew[b.label] = 1; back = true; } });
     var before = cBtns;
     cBtns = list; try { localStorage.setItem(CB_KEY, JSON.stringify(list)); } catch (e) {}
     if (list.length > before.length) ev('count_button_create', { n: list.length });
@@ -1142,7 +1160,8 @@
       var cur = await sb.from('settings').select('data').eq('product', PRODUCT).maybeSingle();
       if (cur.error) return false;
       var base = (cur.data && cur.data.data && typeof cur.data.data === 'object') ? cur.data.data : {};
-      var r = await sb.from('settings').upsert({ product: PRODUCT, data: Object.assign({}, base, { countBtns: list }) }, { onConflict: 'user_id,product' });
+      var r = await sb.from('settings').upsert({ product: PRODUCT, data: Object.assign({}, base, { countBtns: list }, back ? { labelHide: Object.keys(cleanHide(base.labelHide)).filter(function (l) { return !isNew[l]; }) } : {}) }, { onConflict: 'user_id,product' });
+      if (!r.error && back) { var h2 = {}; Object.keys(LHIDE).forEach(function (l) { if (!isNew[l]) h2[l] = 1; }); setLabelMeta(LMAP, h2, LCOL); loadLabels(); pjRepaint(); }
       return !r.error;
     } catch (e) { return false; }
   }
@@ -1601,9 +1620,9 @@
     // 11/16: データの窓で時間を変えるとき、動いている記録は変えない
     window.__ttActiveLogs = function () { return [log && log.id, cRun && cRun.L && cRun.L.id].filter(Boolean); };
     window.__ttEndedHere = function () { return endedHere.slice(); };
-    window.__ttLabels = { list: labelList, isBreak: isBreak, save: saveLabelMeta, project: function (l) { return LPJ[alias(String(l || ''))] || ''; }, projectName: function (l) { var id = LPJ[alias(String(l || ''))]; var p = id && projects.filter(function (x) { return x.id === id; })[0]; return p ? String(p.name || '') : ''; }, picker: projPicker };
+    window.__ttLabels = { list: labelList, hidden: function () { return Object.keys(LHIDE); }, isHidden: function (l) { return !!LHIDE[alias(String(l || ''))]; }, acct: function () { return acctHref + '#acct-projects'; }, isBreak: isBreak, save: saveLabelMeta, project: function (l) { return LPJ[alias(String(l || ''))] || ''; }, projectName: function (l) { var id = LPJ[alias(String(l || ''))]; var p = id && projects.filter(function (x) { return x.id === id; })[0]; return p ? String(p.name || '') : ''; }, picker: projPicker };
     window.__ttCount = { start: cStart, stop: function () { cStop(false); }, stopAt: function (ms) { cStop(false, Number(ms)); }, cancel: cCancel, manual: cManual, save: cSaveBtns, icons: ICONS.slice(), state: cState, limitHit: function () { ev('count_limit', {}); },
-      labels: function () { return recentLabels.filter(function (l) { return !isBreak(l); }); } };
+      labels: function () { return recentLabels.filter(function (l) { return !isBreak(l) && !LHIDE[l]; }); } };
     cResume();
     if (window.__ttRerenderList) { try { window.__ttRerenderList(); } catch (e) {} }
     hookLogs();

@@ -411,6 +411,7 @@
     if (S.data.prev) S.data.list = S.data.list.filter(function (e) { return e.t >= st0; });
     S.data.start = st0;
     S.data.pjGoal = cleanPjGoal(sd.pjGoal);
+    S.data.pjHide = Array.isArray(sd.pjHide) ? sd.pjHide.slice(0, 200) : []; // 2027/1/1: アーカイブしたプロジェクト
     S.loadedFor = key;
     if (S.filter !== 'all' && S.filter !== '__none' && !S.data.pjNames[S.filter]) S.filter = 'all';
   }
@@ -595,9 +596,10 @@
       el('span', { cls: 'ttd-pg-bar', 'aria-hidden': 'true' }, [fill])
     ]);
   }
+  function pjHid(D, id) { return !!D.pjHide && D.pjHide.indexOf(id) >= 0; }
   function pjGoalSec(D, sample) {
     var G = T.pg, prem = !!window.__ttPremium || sample, sec = el('section', { cls: 'ttd-sec ttd-pg' }), goals = (!sample && window.__ttPj && window.__ttPj.goals()) || D.pjGoal || {};
-    var act = D.projects.filter(function (p) { return goals[p.id]; });
+    var pjsA = D.projects.filter(function (p) { return !pjHid(D, p.id); }), act = pjsA.filter(function (p) { return goals[p.id]; });
     var head = el('div', { cls: 'ttd-pg-h' }, [el('h3', { text: '🎯 ' + G.t })]);
     sec.appendChild(head);
     if (!prem) {
@@ -608,7 +610,7 @@
       sec.appendChild(el('p', { cls: 'ttd-pg-lock' }, [el('span', { text: '🔒 ' + G.lockT }), a]));
       return sec;
     }
-    if (!D.projects.length) {
+    if (!pjsA.length) {
       sec.appendChild(el('p', { cls: 'ttd-pg-l', text: G.none + ' ' + G.noPj }));
       sec.appendChild(el('a', { cls: 'ttd-csv ttd-pg-mk', href: ACCT, text: G.mk }));
       return sec;
@@ -626,7 +628,7 @@
       ev('pj_goal_open', { from: 'data' }); eb.setAttribute('aria-expanded', 'true');
       var ins = [];
       form = el('div', { cls: 'ttd-edit ttd-pg-f', role: 'group', 'aria-label': G.perW }, [el('b', { text: G.perW })]);
-      D.projects.forEach(function (p) {
+      pjsA.forEach(function (p) {
         var inp = el('input', { type: 'number', min: '0', max: '168', step: '0.5', inputmode: 'decimal', value: goals[p.id] ? String(Math.round(goals[p.id] / 60 * 100) / 100) : '', placeholder: '0', 'aria-label': p.name + ' ' + G.perW });
         ins.push([p.id, inp]);
         form.appendChild(el('label', { cls: 'ttd-pg-i' }, [el('span', { text: p.name }), inp]));
@@ -637,6 +639,7 @@
       cl.addEventListener('click', function () { eb.click(); eb.focus(); });
       sv.addEventListener('click', async function () {
         var ng = {}; ins.forEach(function (x) { var v = Number(x[1].value); if (v > 0) ng[x[0]] = Math.min(10080, Math.round(v * 60)); });
+        D.projects.forEach(function (p) { if (pjHid(D, p.id) && goals[p.id]) ng[p.id] = goals[p.id]; }); // アーカイブ中の目標は消さない
         ng = cleanPjGoal(ng); sv.disabled = true;
         var ok = await savePjGoal(ng);
         if (!ok) { sv.disabled = false; if (!form.querySelector('.err')) form.appendChild(el('p', { cls: 'ttd-msg err', role: 'alert', text: T.err })); return; }
@@ -720,8 +723,9 @@
     });
     bar.appendChild(tabs);
     var right = el('div', { cls: 'ttd-ctl-r' });
-    var keys = ['all'].concat(D.projects.map(function (p) { return p.id; }));
+    var keys = ['all'];
     var used = {}; D.list.forEach(function (e) { e.parts.forEach(function (p) { if (!isBreak(D, p.label)) used[p.pj] = 1; }); });
+    D.projects.forEach(function (p) { if (used[p.id] || p.id === S.filter || !pjHid(D, p.id)) keys.push(p.id); }); // アーカイブは、この期間に記録があるときだけ
     if (used.__none && D.projects.length) keys.push('__none');
     if (keys.length > 1) {
       var sel = el('select', { cls: 'ttd-sel', 'aria-label': T.filter });
