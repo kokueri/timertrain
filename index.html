@@ -166,13 +166,21 @@ gtag('config', 'G-GSFVNEDCGN', (function(){try{var m=/[?&]tt_internal=([01])/.ex
    "name": "1日の目標時間を決められますか？",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "できます（無料ログイン）。今日のログの「🎯 1日の目標を決める」から、1日の合計の目標を選ぶと、目標まであとどれくらいかがリングで見え、達成するとお知らせします。休憩は数えません。プレミアムなら「勉強1時間・運動30分」のように、ラベルごとの目標も決められます。"
+    "text": "できます（無料ログイン）。今日のログの「🎯 1日の目標を決める」から、1日の合計の目標を選ぶと、目標まであとどれくらいかがリングで見え、達成するとお知らせします。休憩は数えません。プレミアムなら「勉強1時間・運動30分」のように、ラベルごとの目標や、「英語 週5時間」のようなプロジェクトごとの週の目標も決められます。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "ラベルやグラフの色は変えられますか？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "変えられます（無料ログイン）。タイマー設定の名前の ▾ → 鉛筆から、ラベルごとに16色の中から選べます。プレミアムなら、データ画面の「🎨 色」で4つのパレット（全部で64色）からまとめて選べ、ラベルごとにも好きな色にできます。"
    }
   }
  ]
 }
 </script>
-<link rel="stylesheet" href="/style.css?v=71">
+<link rel="stylesheet" href="/style.css?v=73">
 </head>
 <body>
 
@@ -187,7 +195,17 @@ gtag('config', 'G-GSFVNEDCGN', (function(){try{var m=/[?&]tt_internal=([01])/.ex
 <a href="/hiit">HIIT</a>
 <a href="/study">勉強</a>
 <a href="/kitchen">キッチン</a>
+<a href="/study-log">勉強・作業の記録</a>
 </nav>
+<div id="tt-quick" class="tt-quick tt-q6" role="group" aria-label="すぐ始めるタイマー">
+<span class="tt-quick-label">押すと、すぐ始まります</span>
+<a class="tt-quick-chip" data-q="pomo" href="/?t=red.1500.%E4%BD%9C%E6%A5%AD,blue.300.%E4%BC%91%E6%86%A9&amp;r=4"><b>ポモドーロ</b><span>25分 / 5分 ×4</span></a>
+<a class="tt-quick-chip" data-q="study" href="/?t=red.3000.%E5%8B%89%E5%BC%B7,blue.600.%E4%BC%91%E6%86%A9&amp;r=2"><b>勉強</b><span>50分 / 10分 ×2</span></a>
+<a class="tt-quick-chip" data-q="workout" href="/?t=orange.40.%E9%81%8B%E5%8B%95,green.20.%E4%BC%91%E6%86%A9&amp;r=8"><b>運動</b><span>40秒 / 20秒 ×8</span></a>
+<a class="tt-quick-chip" data-q="tabata" href="/?t=orange.20.%E9%81%8B%E5%8B%95,green.10.%E4%BC%91%E6%86%A9&amp;r=8"><b>タバタ</b><span>20秒 / 10秒 ×8</span></a>
+<a class="tt-quick-chip" data-q="five" href="/?t=red.300.%E4%BD%9C%E6%A5%AD&amp;r=1"><b>5分だけ</b><span>まず5分やってみる</span></a>
+<button type="button" class="tt-quick-chip tt-q-make" data-make="1"><b><span aria-hidden="true">＋</span>自分で作る</b><span>つなげて自動で</span></button>
+</div>
 </header>
 
 <!-- タイマー（常時表示） -->
@@ -208,12 +226,6 @@ gtag('config', 'G-GSFVNEDCGN', (function(){try{var m=/[?&]tt_internal=([01])/.ex
 <button id="reset-btn" type="button" aria-label="リセット"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg></button>
 <button id="pause-btn" type="button" aria-label="開始・一時停止"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
 <button id="skip-btn" type="button" aria-label="スキップ"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 6l8.5 6L6 18V6zM16 6h2v12h-2z"/></svg></button>
-</div>
-<div id="tt-quick" class="tt-quick" role="group" aria-label="すぐ始めるタイマー">
-<span class="tt-quick-label">すぐ始める</span>
-<a class="tt-chip tt-quick-chip" data-q="pomo" href="/?t=red.1500.%E4%BD%9C%E6%A5%AD,blue.300.%E4%BC%91%E6%86%A9&amp;r=4"><span aria-hidden="true">▶</span> ポモドーロ 25分＋5分</a>
-<a class="tt-chip tt-quick-chip" data-q="workout" href="/?t=orange.40.%E9%81%8B%E5%8B%95,green.20.%E4%BC%91%E6%86%A9&amp;r=8"><span aria-hidden="true">▶</span> 運動40秒＋休憩20秒 ×8</a>
-<a class="tt-chip tt-quick-chip" data-q="chain" href="/?t=red.3000.%E5%8B%89%E5%BC%B7,blue.600.%E4%BC%91%E6%86%A9,purple.3000.%E5%8B%89%E5%BC%B7&amp;r=1"><span aria-hidden="true">▶</span> 3つ連続：勉強50→休憩10→勉強50</a>
 </div>
 </section>
 
@@ -276,7 +288,8 @@ gtag('config', 'G-GSFVNEDCGN', (function(){try{var m=/[?&]tt_internal=([01])/.ex
 <p style="margin-top:10px"><strong>タイマーの背景やBGMを変えられますか？</strong><br>できます。共有リンクの下の「🎨 背景・BGM」から、タイマーの後ろに動く背景と、タイマーが動いている間に流れる音楽を選べます。クリーム微炭酸の背景とカフェジャズは無料（ログインなしでも使えます）で、メロンクリームソーダ・ピーチソーダ・季節ものなどはプレミアムです。プレミアムのものも60秒ためせます。背景色（ミルクベージュ・ミントなど）も選べます。季節の色は、期間中はだれでも無料です。</p>
 <p style="margin-top:10px"><strong>タイマーが終わったあと、少しだけ延長できますか？</strong><br>できます。終わった画面の「もう少し続ける？」から +1分・+5分・+10分 で、最後のタイマーをそのまま続けられます。「終わる前に知らせる」をオンにしていれば、お知らせ（画面の表示や通知）の +1分・+5分 から、終わる前に延ばすこともできます。</p>
 <p style="margin-top:10px"><strong>文章でタイマーを作れますか？</strong><br>作れます。「タイマー設定」のボタンの中の「🎤 ことばで作る」に、「英単語25分、休憩5分を3回、最後に復習10分」のように名前と時間を書くと、その並びのタイマーができます。入れる前に中身を確かめられ、入れたあとも「元に戻す」で戻せます。文章はこの端末の中だけで読み取り、どこにも送りません。🎤 で声でも入れられます（ブラウザの音声入力を使います）。</p>
-<p style="margin-top:10px"><strong>1日の目標時間を決められますか？</strong><br>できます（無料ログイン）。今日のログの「🎯 1日の目標を決める」から、1日の合計の目標を選ぶと、目標まであとどれくらいかがリングで見え、達成するとお知らせします。休憩は数えません。プレミアムなら「勉強1時間・運動30分」のように、ラベルごとの目標も決められます。</p>
+<p style="margin-top:10px"><strong>1日の目標時間を決められますか？</strong><br>できます（無料ログイン）。今日のログの「🎯 1日の目標を決める」から、1日の合計の目標を選ぶと、目標まであとどれくらいかがリングで見え、達成するとお知らせします。休憩は数えません。プレミアムなら「勉強1時間・運動30分」のように、ラベルごとの目標や、「英語 週5時間」のようなプロジェクトごとの週の目標も決められます。</p>
+<p style="margin-top:10px"><strong>ラベルやグラフの色は変えられますか？</strong><br>変えられます（無料ログイン）。タイマー設定の名前の ▾ → 鉛筆から、ラベルごとに16色の中から選べます。プレミアムなら、データ画面の「🎨 色」で4つのパレット（全部で64色）からまとめて選べ、ラベルごとにも好きな色にできます。</p>
 <h2>用途別タイマー</h2>
 <p><a href="/pomodoro">ポモドーロタイマー</a> · <a href="/interval-timer">インターバルタイマー</a> · <a href="/tabata">タバタ式タイマー</a> · <a href="/hiit">HIITタイマー</a> · <a href="/study">勉強タイマー</a> · <a href="/kitchen">キッチンタイマー</a> · <a href="/multi-timer">複数タイマー</a> · <a href="/repeat-timer">繰り返しタイマー</a> · <a href="/interval-30-10">30秒＋10秒タイマー</a> · <a href="/repeat-30-seconds">30秒くり返しタイマー</a> · <a href="/boxing-timer">ボクシングタイマー</a> · <a href="/pomodoro-50-10">ポモドーロ50分＋10分</a> · <a href="/study-log">勉強記録タイマー</a> · <a href="/work-log">作業時間を記録</a> · <a href="/life-log">ライフログ（家事・育児も記録）</a> · <a href="/donut/">ドーナツタイマー（かわいい見た目）</a> · <a href="/donut/pomodoro">かわいいポモドーロタイマー</a></p>
 <h2>季節のタイマー</h2>
@@ -287,7 +300,7 @@ gtag('config', 'G-GSFVNEDCGN', (function(){try{var m=/[?&]tt_internal=([01])/.ex
 <footer class="footer">© 2026 TimerTrain · <a href="/en" class="lang-link">English</a> · <a href="/es" class="lang-link">Español</a> · <a href="/privacy">プライバシー</a> · <a href="/terms">利用規約</a> · <a href="/pricing">料金</a> · <a href="/legal">特定商取引法に基づく表記</a> · <a href="/about">運営者情報</a></footer>
 </main>
 
-<script src="/app.js?v=93"></script>
+<script src="/app.js?v=95"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
 </body>
 </html>

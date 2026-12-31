@@ -181,7 +181,15 @@ gtag('config', 'G-GSFVNEDCGN', (function(){try{var m=/[?&]tt_internal=([01])/.ex
    "name": "1日の目標時間を決められますか？",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "できます（無料ログイン）。今日のログの「🎯 1日の目標を決める」から、1日の合計の目標を選ぶと、目標まであとどれくらいかがリングで見え、達成するとお知らせします。休憩は数えません。プレミアムなら「勉強1時間・運動30分」のように、ラベルごとの目標も決められます。"
+    "text": "できます（無料ログイン）。今日のログの「🎯 1日の目標を決める」から、1日の合計の目標を選ぶと、目標まであとどれくらいかがリングで見え、達成するとお知らせします。休憩は数えません。プレミアムなら「勉強1時間・運動30分」のように、ラベルごとの目標や、「英語 週5時間」のようなプロジェクトごとの週の目標も決められます。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "ラベルやグラフの色は変えられますか？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "変えられます（無料ログイン）。タイマー設定の名前の ▾ → 鉛筆から、ラベルごとに16色の中から選べます。プレミアムなら、データ画面の「🎨 色」で4つのパレット（全部で64色）からまとめて選べ、ラベルごとにも好きな色にできます。"
    }
   }
  ]
@@ -201,7 +209,7 @@ gtag('config', 'G-GSFVNEDCGN', (function(){try{var m=/[?&]tt_internal=([01])/.ex
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&text=DonutTimer&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700&family=Nunito:wght@800&display=swap">
-<link rel="stylesheet" href="/style.css?v=71">
+<link rel="stylesheet" href="/style.css?v=73">
 <link rel="stylesheet" href="/donut.css?v=8">
 </head>
 <body>
@@ -217,6 +225,7 @@ gtag('config', 'G-GSFVNEDCGN', (function(){try{var m=/[?&]tt_internal=([01])/.ex
 <a href="/donut/hiit">HIIT</a>
 <a href="/donut/study">勉強</a>
 <a href="/donut/kitchen">キッチン</a>
+<a href="/donut/study-log">勉強・作業の記録</a>
 </nav>
 </header>
 
@@ -305,7 +314,8 @@ gtag('config', 'G-GSFVNEDCGN', (function(){try{var m=/[?&]tt_internal=([01])/.ex
 <p style="margin-top:10px"><strong>期間限定のドーナツはありますか？</strong><br>あります。タイマーの色ボタン（ミニドーナツ）から選べます。今は、オレンジとローズマリー・ベリーとリボン（1月末まで）と、クリスマスリース・粉雪と白いリース（12月末まで）の4つで、期間中はログインなしでも無料です。期間が終わるとプレミアム限定になり、プレミアムならずっと使えます。</p>
 <p style="margin-top:10px"><strong>タイマーが終わったあと、少しだけ延長できますか？</strong><br>できます。終わった画面の「もう少し続ける？」から +1分・+5分・+10分 で、最後のタイマーをそのまま続けられます。「終わる前に知らせる」をオンにしていれば、お知らせ（画面の表示や通知）の +1分・+5分 から、終わる前に延ばすこともできます。</p>
 <p style="margin-top:10px"><strong>文章でタイマーを作れますか？</strong><br>作れます。「タイマー設定」のボタンの中の「🎤 ことばで作る」に、「英単語25分、休憩5分を3回、最後に復習10分」のように名前と時間を書くと、その並びのタイマーができます。入れる前に中身を確かめられ、入れたあとも「元に戻す」で戻せます。文章はこの端末の中だけで読み取り、どこにも送りません。🎤 で声でも入れられます（ブラウザの音声入力を使います）。</p>
-<p style="margin-top:10px"><strong>1日の目標時間を決められますか？</strong><br>できます（無料ログイン）。今日のログの「🎯 1日の目標を決める」から、1日の合計の目標を選ぶと、目標まであとどれくらいかがリングで見え、達成するとお知らせします。休憩は数えません。プレミアムなら「勉強1時間・運動30分」のように、ラベルごとの目標も決められます。</p>
+<p style="margin-top:10px"><strong>1日の目標時間を決められますか？</strong><br>できます（無料ログイン）。今日のログの「🎯 1日の目標を決める」から、1日の合計の目標を選ぶと、目標まであとどれくらいかがリングで見え、達成するとお知らせします。休憩は数えません。プレミアムなら「勉強1時間・運動30分」のように、ラベルごとの目標や、「英語 週5時間」のようなプロジェクトごとの週の目標も決められます。</p>
+<p style="margin-top:10px"><strong>ラベルやグラフの色は変えられますか？</strong><br>変えられます（無料ログイン）。タイマー設定の名前の ▾ → 鉛筆から、ラベルごとに16色の中から選べます。プレミアムなら、データ画面の「🎨 色」で4つのパレット（全部で64色）からまとめて選べ、ラベルごとにも好きな色にできます。</p>
 <h2>用途別のドーナツタイマー</h2>
 <p><a href="/donut/">ドーナツタイマー（自由に作る）</a> · <a href="/donut/pomodoro">ポモドーロ</a> · <a href="/donut/pomodoro-50-10">ポモドーロ50分＋10分</a> · <a href="/donut/study">勉強</a> · <a href="/donut/interval-timer">インターバル</a> · <a href="/donut/tabata">タバタ</a> · <a href="/donut/hiit">HIIT</a> · <a href="/donut/kitchen">キッチン</a> · <a href="/donut/multi-timer">複数タイマー</a> · <a href="/donut/repeat-timer">繰り返し</a> · <a href="/donut/study-log">勉強記録</a> · <a href="/donut/work-log">作業記録</a> · <a href="/donut/life-log">ライフログ</a> · <a href="/donut/kids">子ども向け（お片付け・お支度）</a></p>
 <h2>季節のタイマー</h2>
@@ -316,7 +326,7 @@ gtag('config', 'G-GSFVNEDCGN', (function(){try{var m=/[?&]tt_internal=([01])/.ex
 </main>
 
 <script src="/donut.js?v=7"></script>
-<script src="/app.js?v=93d"></script>
+<script src="/app.js?v=95d"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
 </body>
 </html>

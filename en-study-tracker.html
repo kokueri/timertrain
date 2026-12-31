@@ -65,7 +65,7 @@ gtag('config', 'G-GSFVNEDCGN', (function(){try{var m=/[?&]tt_internal=([01])/.ex
    "name": "Can I track time per subject?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Yes. Each timer's name becomes a label, and the Data view shows totals and shares per label. Labels can be given one of 16 colours."
+    "text": "Yes. Each timer's name becomes a label, and the Data view shows totals and shares per label. Labels can be given one of 16 colours, or 64 across four palettes with Premium."
    }
   },
   {
@@ -112,7 +112,7 @@ gtag('config', 'G-GSFVNEDCGN', (function(){try{var m=/[?&]tt_internal=([01])/.ex
 .tl-steps{margin:6px 0 0 1.2em;font-size:14px;color:var(--text2)}
 .tl-steps li{margin:4px 0}
 </style>
-<link rel="stylesheet" href="/style.css?v=71">
+<link rel="stylesheet" href="/style.css?v=73">
 </head>
 <body>
 
@@ -127,6 +127,7 @@ gtag('config', 'G-GSFVNEDCGN', (function(){try{var m=/[?&]tt_internal=([01])/.ex
 <a href="/en-hiit">HIIT</a>
 <a href="/en-study">Study</a>
 <a href="/en-kitchen">Kitchen</a>
+<a href="/en-study-tracker" aria-current="page">Study log</a>
 </nav>
 </header>
 
@@ -192,17 +193,18 @@ gtag('config', 'G-GSFVNEDCGN', (function(){try{var m=/[?&]tt_internal=([01])/.ex
 <h2>Three ways to look back</h2>
 <ul class="tl-steps">
 <li><strong>Log</strong> — one bar per day, newest first. Tap a day to open its timeline: what you did, from when, for how long.</li>
-<li><strong>Calendar</strong> — a month at a glance, with circles or bars sized by how much you studied. Filter by subject to see, say, every day you practised Spanish this month.</li>
-<li><strong>Summary</strong> — totals for 7 or 30 days and a pie chart by subject.</li>
+<li><strong>Calendar</strong> — a month at a glance, with each day&#39;s subjects as colored labels (or pie charts, if you prefer). Tap a day to see its total, timeline and notes on the same screen. Filter by subject to see, say, every day you practised Spanish this month.</li>
+<li><strong>Summary</strong> — totals for 7 or 30 days and a pie chart by subject, plus how this week compares with the previous 7 days.</li>
 </ul>
+<figure class="tl-shot"><img src="/cal-study-en.webp" width="1104" height="883" loading="lazy" decoding="async" alt="Study calendar: each day of the month lists the subjects studied as colored labels, with the selected day&#39;s total and timeline on the right"><figcaption>The view on a computer. The records are sample data.</figcaption></figure>
 <p>When you stop the timer you can leave a one-line note ("100 vocabulary cards", "past paper 3"); it appears in the log and the calendar. Forgot to start the timer? Use "+ Add past time" for today or yesterday.</p>
 <h2>Why logging helps you keep going</h2>
 <p>A visible record of past effort is one of the strongest reasons to show up again. The home screen shows today's log and your streak 🔥, so even a ten-minute session keeps the chain alive and colours in the calendar. Aim for "no blank days" rather than long sessions, and let the calendar do the motivating.</p>
 <h2>Free and Premium</h2>
-<p>Records are kept for good, and the log, calendar, summary and notes are free; the Data view shows the last 30 days. Premium (US$1.49–1.99/month at the founding member price, rising in stages by sign-up order; 7-day free trial for new subscribers) unlocks your full history, the one-year calendar, adding past time up to a year back, CSV export and unlimited saved timers. The timer itself is free without an account.</p>
+<p>Records are kept for good, and the log, calendar, summary and notes are free; the Data view shows the last 30 days. Premium (US$1.49–1.99/month at the founding member price, rising in stages by sign-up order; 7-day free trial for new subscribers) unlocks your full history, the one-year calendar, adding past time up to a year back, CSV export unlimited saved timers and weekly goals for each project. The timer itself is free without an account.</p>
 <h2>FAQ</h2>
 <p style="margin-top:10px"><strong>Does it record my study time automatically?</strong><br>Yes. When you are signed in (free, with Google), the time the timer actually runs is logged automatically and kept for good. Paused time is not counted.</p>
-<p style="margin-top:10px"><strong>Can I track time per subject?</strong><br>Yes. Each timer&#x27;s name becomes a label, and the Data view shows totals and shares per label. Labels can be given one of 16 colours.</p>
+<p style="margin-top:10px"><strong>Can I track time per subject?</strong><br>Yes. Each timer&#x27;s name becomes a label, and the Data view shows totals and shares per label. Labels can be given one of 16 colours, or 64 across four palettes with Premium.</p>
 <p style="margin-top:10px"><strong>Do I need to install an app?</strong><br>No. It runs in any browser on phone, tablet or computer. Sign in with the same Google account and your log is the same on every device. You can also add it to your home screen.</p>
 <p style="margin-top:10px"><strong>Can anyone else see my log?</strong><br>No. Only your own account can read or write your records. A share link shares the timer setup (lengths and names), never your log.</p>
 <p style="margin-top:10px"><strong>Can I track on both my phone and my computer?</strong><br>Yes. Signed in with the same account, time from every device goes into the same log. A timer or tracking running on your other device shows at the top of the screen (free), and with Premium you can tap "Continue here" to carry on with the same time left and the same record.</p>
@@ -215,7 +217,7 @@ gtag('config', 'G-GSFVNEDCGN', (function(){try{var m=/[?&]tt_internal=([01])/.ex
 </main>
 
 <script>window.TT_PRESET = {"timers": [{"name": "Reading", "secs": 1500, "color": "purple"}, {"name": "Break", "secs": 300, "color": "blue"}, {"name": "Maths", "secs": 1500, "color": "green"}, {"name": "Break", "secs": 300, "color": "blue"}], "repeat": 2};</script>
-<script src="/app.js?v=93"></script>
+<script src="/app.js?v=95"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
 </body>
 </html>

@@ -87,7 +87,7 @@
  ]
 }
 </script>
-<link rel="stylesheet" href="/style.css?v=71">
+<link rel="stylesheet" href="/style.css?v=73">
 </head>
 <body>
 
@@ -102,6 +102,7 @@
       <a href="/hiit" aria-current="page">HIIT</a>
       <a href="/study">勉強</a>
       <a href="/kitchen">キッチン</a>
+      <a href="/study-log">勉強・作業の記録</a>
     </nav>
   </header>
 
@@ -167,6 +168,10 @@
     <p>40秒の運動と20秒の休憩が8セット分セットされています。バーピー、スクワット、マウンテンクライマーなど種目を順番に行う場合は、タイマーを種目の数だけ追加して名前と色を付ければ、画面を見るだけで次の種目が分かるサーキットタイマーになります。作ったメニューはURLで保存・共有できます。</p>
     <h2>メニュー例</h2>
     <p>初心者は「運動30秒＋休憩30秒×6セット」から。慣れてきたら運動時間を伸ばすかセット数を増やし、最後に1分のクールダウンタイマーを足すのがおすすめです。</p>
+    <h2>運動した日が、カレンダーに残る</h2>
+<p>無料でGoogleログインしてタイマーを動かすと、運動した時間が自動で記録され、カレンダーに「タバタ」「筋トレ」のような色つきのラベルで並びます。休憩の時間は合計に入れません。止めたあとに「プランク1分できた」のようなひとことメモも残せます。タイマーだけなら、ログインはいりません。</p>
+<figure class="tl-shot"><img src="/cal-workout.webp" width="1104" height="883" loading="lazy" decoding="async" alt="運動の記録カレンダー。1か月の各日にタバタ・ラン・筋トレなどが色つきで並び、右にその日の合計と流れが出ている画面"><figcaption>PCの画面です。記録は見本として作ったものです。</figcaption></figure>
+<p>タイマーの名前がそのまま記録のラベルになります。くわしくは<a href="/study-log">記録の見方</a>へ。</p>
     <h2>よくある質問</h2>
     <p style="margin-top:10px"><strong>HIITタイマーの秒数やセット数は変えられますか？</strong><br>変えられます。時間をタップして秒数を編集し、くり返しの＋−でセット数を調整します。30秒＋30秒、1分＋30秒、20秒＋10秒など、好きな比率にできます。</p>
     <p style="margin-top:10px"><strong>種目ごとにタイマーを分けられますか？</strong><br>分けられます。「＋タイマーを追加」で種目の数だけ並べ、名前と色を付けると、画面を見るだけで今の種目と次の種目が分かるサーキットタイマーになります。</p>
@@ -181,7 +186,7 @@
 </main>
 
 <script>window.TT_PRESET = {"timers": [{"name": "運動", "secs": 40, "color": "red"}, {"name": "休憩", "secs": 20, "color": "blue"}], "repeat": 8};</script>
-<script src="/app.js?v=93"></script>
+<script src="/app.js?v=95"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
 </body>
 </html>
