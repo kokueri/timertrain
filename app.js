@@ -685,16 +685,36 @@ updateHighlight();
 /* ---------- 11/15: ラベルの色（8色・濃いめで白い絵が読める）と、白抜きの絵（Fluent Emoji・MIT） ---------- */
 // 11/17: 16色に（前の8色はそのままの番号）。11/18: 明るい8色（16〜23）を追加。明るい色の上の絵・文字は濃い色にする（.lt）
 const LCOLORS = ['#2A6FC4', '#C4521C', '#12825C', '#A86F00', '#B8457A', '#6A4BC4', '#1E7A8C', '#7A5A40', '#C62828', '#5E7D14', '#2C3E8C', '#9C2D9C', '#5F6B7A', '#2E7D32', '#4E342E', '#C2405F',
-  '#F19DBA', '#8ED1BC', '#F6D365', '#BCA3DE', '#8FC8F0', '#F7B57A', '#B5D88A', '#DCC0A3'];
+  '#F19DBA', '#8ED1BC', '#F6D365', '#BCA3DE', '#8FC8F0', '#F7B57A', '#B5D88A', '#DCC0A3',
+  '#C0C5FE', '#F7BD8F', '#6ECBD6', '#F5D88C', '#B3E2FF', '#EFA59A', '#A4EDD3', '#97BDF4', '#C5D38F', '#C8ACE9', '#93CB9A', '#FECADF', '#D4B67A', '#E4A5C4', '#8FDABD', '#B3E3B1',
+  '#D1A1B5', '#DCC997', '#BB898F', '#D4C1EC', '#819ABF', '#A7D7C5', '#A9ADD9', '#7FA383', '#F1BCB4', '#69A4AA', '#A4D2EE', '#CFA88A', '#83BDC3', '#B39672', '#93BDA1', '#99D3D9',
+  '#FD8C7E', '#08C8D8', '#FEB579', '#DF77A7', '#64E2BB', '#D6AB19', '#8E93F3', '#FFADB9', '#24ABE8', '#5AB66B', '#D7B6FF', '#C0D270', '#DE8B3F', '#F38FC3', '#CB83D1', '#A0AEFD',
+  '#066D76', '#9F632B', '#55589A', '#2A856A', '#234982', '#93463E', '#237CA7', '#782D3D', '#6E7A36', '#583977', '#155927', '#A15779', '#07585E', '#7B5A02', '#723E04', '#0C7156'];
 const LC_LIGHT = 16;
-function labelLight(l) { return labelColorIdx(l) >= LC_LIGHT; }
+// 12/31: パレット4つ×16色（24〜87）。A は無料、B・C・D はプレミアム。前の24色は、もう選んでいる人のためにだけ残す（番号は変えない）
+const LPAL = [
+  { k: 'A', n: { ja: 'シャーベット', en: 'Sherbet', es: 'Sorbete' }, heat: '122, 131, 222' },
+  { k: 'B', n: { ja: 'くすみカフェ', en: 'Dusty café', es: 'Café suave' }, heat: '158, 98, 124' },
+  { k: 'C', n: { ja: 'フルーツソーダ', en: 'Fruit soda', es: 'Soda de frutas' }, heat: '243, 104, 88' },
+  { k: 'D', n: { ja: 'インク', en: 'Ink', es: 'Tinta' }, heat: '20, 125, 135', dark: true }];
+const LP_BASE = 24, LP_N = 16;
+function lcPrem() { return window.__ttPremium === true || (window.__ttPremium === undefined && typeof goalPrem === 'function' && goalPrem()); }
+// いま使うパレットの番号（お試し中 → 保存したもの → A）。プレミアムでなければ A
+function palIdx() {
+  const t = window.__ttPalTry; if (t >= 0 && t < LPAL.length) return t;
+  const i = LPAL.findIndex(p => p.k === window.__ttLP); return i > 0 && lcPrem() ? i : 0;
+}
+function colorLight(i) { return i >= LC_LIGHT && i < LP_BASE + 3 * LP_N; } // 明るい色（上の文字・絵は濃い色）
+function labelLight(l) { return colorLight(labelColorIdx(l)); }
 function labelColorIdx(l) {
   l = String(l == null ? '' : l);
-  const m = window.__ttLC || {};
-  if (Object.prototype.hasOwnProperty.call(m, l) && m[l] >= 0 && m[l] < LCOLORS.length) return m[l];
-  let h = 0; for (const ch of l) h = (h * 31 + ch.codePointAt(0)) >>> 0;
-  return h % LC_LIGHT; // 自動で決まる色は今までどおり濃い16色から
+  const m = window.__ttLC || {}, sl = window.__ttLS || {}, own = Object.prototype.hasOwnProperty;
+  if (own.call(m, l) && m[l] >= 0 && m[l] < LCOLORS.length) return m[l]; // 自分で選んだ色
+  let n = own.call(sl, l) ? sl[l] : -1; // 自動の順番（sync.js が決めて保存。パレットを替えても順番は同じ）
+  if (n < 0) { let h = 0; for (const ch of l) h = (h * 31 + ch.codePointAt(0)) >>> 0; n = h; }
+  return LP_BASE + palIdx() * LP_N + n % LP_N;
 }
+window.__ttPal = { list: LPAL.map((p, i) => ({ k: p.k, name: p.n[LANG] || p.n.ja, heat: p.heat, dark: !!p.dark, free: i === 0, colors: () => LCOLORS.slice(LP_BASE + i * LP_N, LP_BASE + (i + 1) * LP_N) })), cur: palIdx, light: colorLight };
 function labelColor(l) { return LCOLORS[labelColorIdx(l)]; }
 window.__ttLabelColor = labelColor;
 window.__ttLabelColorIdx = labelColorIdx;
@@ -706,19 +726,46 @@ function emojiIcon(slug, cls) {
   return s;
 }
 const LCOL_L = LANG === 'en' ? { t: 'Color', c: (i) => 'Color ' + (i + 1) } : LANG === 'es' ? { t: 'Color', c: (i) => 'Color ' + (i + 1) } : { t: '色', c: (i) => '色' + (i + 1) };
-function colorPicker(sel, onPick) {
-  const w = document.createElement('div'); w.className = 'tt-colors'; w.setAttribute('role', 'group'); w.setAttribute('aria-label', LCOL_L.t);
-  LCOLORS.forEach((c, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'tt-color' + (i === sel ? ' on' : '');
-    b.style.background = c; b.setAttribute('aria-label', LCOL_L.c(i)); b.setAttribute('aria-pressed', i === sel ? 'true' : 'false');
-    b.addEventListener('click', (e) => {
-      e.stopPropagation();
-      w.querySelectorAll('.tt-color').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-      onPick(i);
+const LCP = LANG === 'en' ? { auto: 'Auto', now: 'Current', lock: 'The other 3 palettes are Premium.', see: 'See plans', pal: 'Palette' } : LANG === 'es' ? { auto: 'Automático', now: 'Actual', lock: 'Las otras 3 paletas son de Premium.', see: 'Ver planes', pal: 'Paleta' } : { auto: 'おまかせ', now: 'いまの色', lock: 'ほかの3つのパレットはプレミアムで選べます。', see: 'プランを見る', pal: 'パレット' };
+// 色を選ぶところ: パレットごとのタブ＋16色。前の24色は、いま使っているときだけ「いまの色」として出す。autoOk のとき「おまかせ」（自動の色に戻す）も
+function colorPicker(sel, onPick, autoOk) {
+  const w = document.createElement('div'); w.className = 'tt-cpick'; w.setAttribute('role', 'group'); w.setAttribute('aria-label', LCOL_L.t);
+  const sel0 = sel; let tab = sel >= LP_BASE ? Math.floor((sel - LP_BASE) / LP_N) : palIdx();
+  function pick(i) { sel = i; onPick(i); draw(); }
+  function sw(i, name) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tt-color' + (i === sel ? ' on' : ''); b.style.background = LCOLORS[i];
+    b.setAttribute('aria-label', name); b.title = name; b.setAttribute('aria-pressed', i === sel ? 'true' : 'false');
+    return b;
+  }
+  function draw(focusTab) {
+    w.textContent = '';
+    const tabs = document.createElement('div'); tabs.className = 'tt-cpick-t'; tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', LCP.pal);
+    LPAL.forEach((p, i) => {
+      const lk = i > 0 && !lcPrem(), b = document.createElement('button'); b.type = 'button'; b.className = 'tt-cpick-b' + (i === tab ? ' on' : '');
+      b.setAttribute('aria-pressed', i === tab ? 'true' : 'false'); b.textContent = (lk ? '🔒 ' : '') + (p.n[LANG] || p.n.ja);
+      b.addEventListener('click', e => { e.stopPropagation(); tab = i; draw(true); });
+      tabs.appendChild(b); if (focusTab && i === tab) setTimeout(() => b.focus(), 0);
     });
-    w.appendChild(b);
-  });
-  w.select = (i) => w.querySelectorAll('.tt-color').forEach((x, j) => { x.classList.toggle('on', j === i); x.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+    const g = document.createElement('div'); g.className = 'tt-colors'; const locked = tab > 0 && !lcPrem();
+    if (sel0 >= 0 && sel0 < LP_BASE) { const b = sw(sel0, LCP.now); b.addEventListener('click', e => { e.stopPropagation(); pick(sel0); }); g.appendChild(b); }
+    for (let n = 0; n < LP_N; n++) {
+      const i = LP_BASE + tab * LP_N + n, b = sw(i, (LPAL[tab].n[LANG] || LPAL[tab].n.ja) + ' ' + (n + 1));
+      if (locked && i !== sel0) { b.disabled = true; b.classList.add('lk'); } else b.addEventListener('click', e => { e.stopPropagation(); pick(i); });
+      g.appendChild(b);
+    }
+    w.append(tabs, g);
+    if (locked) {
+      const p = document.createElement('p'); p.className = 'tt-cpick-l'; p.append('🔒 ' + LCP.lock + ' ');
+      const a = document.createElement('a'); a.href = (LANG === 'en' ? '/en-pricing' : LANG === 'es' ? '/es-pricing' : '/pricing') + '#buy'; a.textContent = LCP.see;
+      a.addEventListener('click', () => { if (window.gtag) gtag('event', 'pal_cta', { from: 'picker', pal: LPAL[tab].k }); });
+      p.appendChild(a); w.appendChild(p);
+    } else if (autoOk) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tt-cpick-a' + (sel < 0 ? ' on' : ''); b.setAttribute('aria-pressed', sel < 0 ? 'true' : 'false'); b.textContent = LCP.auto;
+      b.addEventListener('click', e => { e.stopPropagation(); pick(-1); }); w.appendChild(b);
+    }
+  }
+  draw();
+  w.select = i => { sel = i; if (i >= LP_BASE) tab = Math.floor((i - LP_BASE) / LP_N); draw(); };
   return w;
 }
 const LBL = LANG === 'en' ? { open: 'Choose a label', edit: l => 'Edit ' + l, none: 'No labels yet. Labels you use with a timer or button appear here.', name: 'Name', note: 'Renaming also renames this label in your past records.', brk: 'Treat as a break (not counted in totals)', pj: 'Project', save: 'Save', cancel: 'Cancel', hide: 'Remove from this list (records are kept)', hideSure: 'Tap again to remove', err: 'Could not save. Please try again.' }
@@ -780,8 +827,8 @@ const note = lblEl('p', 'lbl-note', LBL.note);
 const cbl = lblEl('label', 'lbl-chk');
 const cb = lblEl('input'); cb.type = 'checkbox'; cb.checked = L.isBreak(l);
 cbl.append(cb, lblEl('span', '', LBL.brk));
-const col0 = labelColorIdx(l); let colSel = col0;
-const colW = colorPicker(col0, i => { colSel = i; });
+const picked0 = Object.prototype.hasOwnProperty.call(window.__ttLC || {}, l), col0 = picked0 ? labelColorIdx(l) : -1; let colSel = col0; // -1 = おまかせ
+const colW = colorPicker(col0, i => { colSel = i; }, true);
 // 11/18: プロジェクトはラベルごと
 const pj0 = L.project ? L.project(l) : ''; let pjSel = pj0;
 const pjW = L.picker ? L.picker(pj0, id => { pjSel = id || ''; }, 'label') : null;
@@ -1988,7 +2035,7 @@ var dataLoading = null;
 function openData(src) {
 if (window.__ttData) { window.__ttData.open(src); return; }
 if (dataLoading) return;
-dataLoading = document.createElement('script'); dataLoading.src = '/data.js?v=22';
+dataLoading = document.createElement('script'); dataLoading.src = '/data.js?v=23';
 dataLoading.onload = function () { if (window.__ttData) window.__ttData.open(src); };
 dataLoading.onerror = function () { dataLoading = null; };
 document.body.appendChild(dataLoading);
@@ -2038,7 +2085,7 @@ if (signed) { var perks = document.getElementById('tt-perks'); if (perks) perks.
 // ログイン中だけ、同期用のライブラリとマイタイマーを読み込む（未ログインの人には何も増えない）
 if (signed && document.getElementById('setup')) {
 var s1 = document.createElement('script'); s1.src = '/vendor/supabase-2.116.0.js';
-s1.onload = function () { var s2 = document.createElement('script'); s2.src = '/sync.js?v=32'; s2.onload = function () { var s3 = document.createElement('script'); s3.src = '/mailask.js?v=1'; document.body.appendChild(s3); }; document.body.appendChild(s2); }; // mailask.js: お知らせメールの確認（11/25）
+s1.onload = function () { var s2 = document.createElement('script'); s2.src = '/sync.js?v=33'; s2.onload = function () { var s3 = document.createElement('script'); s3.src = '/mailask.js?v=1'; document.body.appendChild(s3); }; document.body.appendChild(s2); }; // mailask.js: お知らせメールの確認（11/25）
 document.body.appendChild(s1);
 }
 /* ログイン中のホーム（11/13 v2）: 説明文と用途別リンクの代わりに「マイタイマー＋すぐ始める」を1行で。
@@ -2730,7 +2777,7 @@ function renderCount(box, cs) {
 if (!cs || !cs.run) runBar(null);
 if (!cs || !window.__ttCount) { box.hidden = true; stopTicker(); return; }
 box.hidden = false;
-var key = JSON.stringify([cs.btns, cs.run && cs.run.id, cs.run && cs.run.start, cs.max, CU.editing, CU.form, window.__ttLC || null]);
+var key = JSON.stringify([cs.btns, cs.run && cs.run.id, cs.run && cs.run.start, cs.max, CU.editing, CU.form, window.__ttLC || null, window.__ttLS || null, palIdx()]);
 // 入力中は作り直さない（11/18: ただし「いま計っているもの」だけは差し替える＝編集中でも止められる）
 if (CU.form && box.querySelector('.tt-cform') && !CU.force) {
 var rk0 = JSON.stringify([cs.run && cs.run.id, cs.run && cs.run.start]);
@@ -3015,7 +3062,7 @@ f.appendChild(mk('span', 'tt-cform-l', TL.cIcon));
 var ics = mk('div', 'tt-cform-icw');
 var allIb = [];
 function paintIcons() {
-var c = curColor(), li = (CU.color != null ? CU.color : labelColorIdx(inp.value.trim())) >= LC_LIGHT;
+var c = curColor(), li = colorLight(CU.color != null ? CU.color : labelColorIdx(inp.value.trim()));
 allIb.forEach(function (x) { x.style.setProperty('--lc', c); x.classList.toggle('lt', li); });
 // 11/18: 上に並ぶボタンの丸も、選んだ色ですぐ見せる（保存前のプレビュー）
 if (cur) box.querySelectorAll('.tt-cbtn').forEach(function (x) { if (x.__id !== cur.id) return; var cc = x.querySelector('.tt-cbtn-c'); if (cc) { cc.style.background = c; cc.classList.toggle('lt', li); } x.classList.add('sel'); });

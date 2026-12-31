@@ -5,18 +5,18 @@
       "id": "pjgoal1",
       "ja": {
         "h": "データ画面が新しくなりました",
-        "p": "カレンダーに、その日にしたことが色つきのラベルで並びます。日を押すと、同じ画面でその日の記録が見られます。プレミアムなら「英語 週5時間」のように、プロジェクトごとの週の目標も決められます。",
-        "prem": "プレミアムでは、プロジェクトごとの週の目標も決められます。データ画面の「集計」にある「🎯 今週のプロジェクト目標」からどうぞ。"
+        "p": "カレンダーに、その日にしたことが色つきのラベルで並びます。日を押すと、同じ画面でその日の記録が見られます。色もやさしい組み合わせになりました（自分で選んだ色はそのままです）。プレミアムなら、ほかの3つのパレットと、プロジェクトごとの週の目標も使えます。",
+        "prem": "プレミアムでは、色のパレットを4つから選べます（データ画面の「🎨 色」）。プロジェクトごとの週の目標も、データ画面の「集計」から決められます。"
       },
       "en": {
         "h": "A new look for your data",
-        "p": "The calendar now shows what you did each day as colored labels. Tap a day to see its records on the same screen. With Premium you can also set weekly goals for each project, like \"Spanish, 5 hours a week\".",
-        "prem": "With Premium you can set weekly goals for each project. Open Data → Stats and look for \"🎯 Project goals this week\"."
+        "p": "The calendar now shows what you did each day as colored labels. Tap a day to see its records on the same screen. The colors are softer too (colors you picked yourself stay as they are). With Premium you also get three more palettes and weekly goals for each project.",
+        "prem": "With Premium you can choose from four color palettes (\"🎨 Colors\" in the Data view) and set weekly goals for each project (Data → Stats)."
       },
       "es": {
         "h": "Tus datos, con un nuevo aspecto",
-        "p": "El calendario ahora muestra lo que hiciste cada día con etiquetas de colores. Toca un día para ver sus registros en la misma pantalla. Con Premium también puedes poner metas semanales para cada proyecto, como «Inglés, 5 horas por semana».",
-        "prem": "Con Premium puedes poner metas semanales para cada proyecto. Abre Datos → Resumen y busca «🎯 Metas por proyecto esta semana»."
+        "p": "El calendario ahora muestra lo que hiciste cada día con etiquetas de colores. Toca un día para ver sus registros en la misma pantalla. Los colores también son más suaves (los que elegiste tú no cambian). Con Premium tienes tres paletas más y metas semanales para cada proyecto.",
+        "prem": "Con Premium puedes elegir entre cuatro paletas de colores («🎨 Colores» en Datos) y poner metas semanales para cada proyecto (Datos → Resumen)."
       }
     },
     {

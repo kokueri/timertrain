@@ -182,7 +182,9 @@
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   // 11/15: ラベルの色（タイマー画面と同じ。11/17 から16色）。クラス lc0〜lc15
   function lcOf(l) { return l === '\u0000' ? 'g' : 'lc' + (window.__ttLabelColorIdx ? window.__ttLabelColorIdx(l) : 0); }
-  function isLt(cls) { var m = /^lc(\d+)$/.exec(cls || ''); return !!m && Number(m[1]) >= 16; }
+  function isLt(cls) { var m = /^lc(\d+)$/.exec(cls || ''); return !!m ? Number(m[1]) >= 16 && Number(m[1]) < 72 : /^s[1-8]$/.test(cls || '') && !palNow().dark; }
+  // 12/31: いまのパレット（app.js の window.__ttPal）
+  function palNow() { var P = window.__ttPal; return P ? P.list[P.cur()] : { colors: function () { return []; }, heat: '122, 131, 222', dark: false }; }
   // 11/18: ドーナツ版（window.DT）では、円グラフを生地＋アイシング＋スプリンクルのドーナツにする
   var DTM = !!window.DT;
   var SPR = ['#A5DDEB', '#F8DE7E', '#FFFDF5', '#C6B0E8', '#F1A9BD'];
@@ -227,7 +229,10 @@
     box = el('div', { cls: 'ttd', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ttd-title' });
     var x = el('button', { type: 'button', cls: 'ttd-x', 'aria-label': T.close, text: '×' });
     x.addEventListener('click', close);
-    box.appendChild(el('div', { cls: 'ttd-head' }, [el('h2', { id: 'ttd-title', text: T.title }), x]));
+    palBtn = el('button', { type: 'button', cls: 'ttd-csv ttd-palb', 'aria-expanded': 'false', text: TC.btn }); palBtn.addEventListener('click', togglePal);
+    palBox = el('div', { cls: 'ttd-pal', hidden: '' });
+    box.appendChild(el('div', { cls: 'ttd-head' }, [el('h2', { id: 'ttd-title', text: T.title }), window.__ttPal ? palBtn : null, x]));
+    box.appendChild(palBox);
     body = el('div', { cls: 'ttd-body' });
     box.appendChild(body);
     back.appendChild(box);
@@ -244,8 +249,70 @@
     }, true);
     document.body.appendChild(back);
   }
+  var TC = { ja: { btn: '🎨 色', title: 'ラベルとグラフの色', use: '使っています', lock: 'プレミアム', keep: function (n) { return '自分で選んだ色（' + n + 'つ）は、そのまま残しています。'; }, all: '選んだ色も外して、このパレットにそろえる', sure: 'もう一度押すと、そろえます', tryT: function (n) { return '「' + n + '」をお試し中です'; }, tryL: '窓を閉じると元の色に戻ります。プレミアムならずっと使えて、色も1つずつ選べます。', back: '元の色に戻す' },
+    en: { btn: '🎨 Colors', title: 'Label and chart colors', use: 'In use', lock: 'Premium', keep: function (n) { return 'Colors you picked yourself (' + n + ') are kept as they are.'; }, all: 'Clear my picks and match this palette', sure: 'Tap again to match them all', tryT: function (n) { return 'Trying \u201c' + n + '\u201d'; }, tryL: 'It goes back when you close this window. With Premium you can keep it, and pick any of its colors one by one.', back: 'Go back' },
+    es: { btn: '🎨 Colores', title: 'Colores de etiquetas y gráficos', use: 'En uso', lock: 'Premium', keep: function (n) { return 'Los colores que elegiste (' + n + ') se mantienen.'; }, all: 'Quitar los que elegí e igualar a esta paleta', sure: 'Toca otra vez para igualarlos', tryT: function (n) { return 'Probando «' + n + '»'; }, tryL: 'Al cerrar esta ventana vuelve el color anterior. Con Premium puedes quedártela y elegir sus colores uno a uno.', back: 'Volver al anterior' } }[lang];
+  // パレットに合わせて、プロジェクトの色（s1〜s8）と1年カレンダーの濃淡も替える
+  function paintPal() {
+    var p = palNow(), c = p.colors();
+    for (var i = 0; i < 8; i++) if (c[i]) box.style.setProperty('--ttd-s' + (i + 1), c[i]);
+    box.style.setProperty('--heat', p.heat);
+  }
+  function redraw() {
+    paintPal(); drawPal();
+    if (!signedLocal() || !S.sb) { if (body.querySelector('.ttd-sample')) renderOut(false); return; }
+    keepScroll(function () { if (S.view === 'day') { if (S.ld) renderLog(); } else if (S.view === 'cal') { if (S.cd) renderCal(); } else if (S.data) render(false); });
+  }
+  var palBox = null, palBtn = null, palSure = false;
+  function togglePal() {
+    palSure = false; palBox.hidden = !palBox.hidden; palBtn.setAttribute('aria-expanded', palBox.hidden ? 'false' : 'true');
+    if (!palBox.hidden) { ev('pal_open', { member: member() }); drawPal(); }
+  }
+  function drawPal() {
+    var P = window.__ttPal; if (!P || palBox.hidden) return;
+    palBox.textContent = '';
+    palBox.appendChild(el('p', { cls: 'ttd-pal-h', text: TC.title }));
+    var cur = P.cur(), prem = !!window.__ttPremium, row = el('div', { cls: 'ttd-pal-g', role: 'group', 'aria-label': TC.title });
+    P.list.forEach(function (p, i) {
+      var lk = !p.free && !prem, b = el('button', { type: 'button', cls: 'ttd-pal-c' + (i === cur ? ' on' : ''), 'aria-pressed': i === cur ? 'true' : 'false' }, [
+        el('span', { cls: 'ttd-pal-n' }, [el('b', { text: p.name }), el('span', { text: i === cur && !(window.__ttPalTry >= 0) ? '✓ ' + TC.use : lk ? '🔒 ' + TC.lock : '' })]),
+        el('span', { cls: 'ttd-pal-d', 'aria-hidden': 'true' }, p.colors().map(function (c) { var d = el('i'); d.style.background = c; return d; }))
+      ]);
+      b.addEventListener('click', async function () {
+        palSure = false;
+        if (lk) { window.__ttPalTry = i; ev('pal_try', { pal: p.k, member: member() }); redraw(); }
+        else if (window.__ttPalTry >= 0 && !prem) { window.__ttPalTry = undefined; redraw(); }
+        else if (i !== cur && window.__ttPalSave) {
+          palBox.setAttribute('aria-busy', 'true');
+          var ok = await window.__ttPalSave(p.k, false); palBox.removeAttribute('aria-busy');
+          if (ok) { ev('pal_set', { pal: p.k }); redraw(); } else palBox.appendChild(el('p', { cls: 'ttd-msg err', role: 'alert', text: T.err }));
+        }
+        var f = palBox.querySelectorAll('.ttd-pal-c')[i]; if (f) f.focus({ preventScroll: true });
+      });
+      row.appendChild(b);
+    });
+    palBox.appendChild(row);
+    if (window.__ttPalTry >= 0) {
+      var bk = el('button', { type: 'button', cls: 'ttd-csv', text: TC.back }), a = el('a', { cls: 'ttd-btn', href: (lang === 'en' ? '/en-pricing' : lang === 'es' ? '/es-pricing' : '/pricing') + '#buy', text: T.plans });
+      bk.addEventListener('click', function () { window.__ttPalTry = undefined; redraw(); });
+      a.addEventListener('click', function () { ev('pal_cta', { from: 'data', pal: P.list[P.cur()].k }); ev('data_see_plans', { view: S.view, from: 'pal' }); });
+      palBox.appendChild(el('div', { cls: 'ttd-pal-try', role: 'status' }, [el('p', null, [el('b', { text: '👑 ' + TC.tryT(P.list[P.cur()].name) }), el('span', { text: TC.tryL })]), el('div', { cls: 'ttd-long-b' }, [a, bk])]));
+      return;
+    }
+    var n = Object.keys(window.__ttLC || {}).length;
+    if (n && signedLocal()) {
+      var al = el('button', { type: 'button', cls: 'ttd-csv', text: palSure ? TC.sure : TC.all });
+      al.addEventListener('click', async function () {
+        if (!palSure) { palSure = true; drawPal(); var f = palBox.querySelector('.ttd-pal-k .ttd-csv'); if (f) f.focus({ preventScroll: true }); return; }
+        al.disabled = true; var ok = await window.__ttPalSave(P.list[P.cur()].k, true); palSure = false;
+        if (ok) { ev('pal_all', { n: n }); redraw(); } else { al.disabled = false; palBox.appendChild(el('p', { cls: 'ttd-msg err', role: 'alert', text: T.err })); }
+      });
+      palBox.appendChild(el('div', { cls: 'ttd-pal-k' }, [el('span', { text: TC.keep(n) }), al]));
+    }
+  }
   function open(src) {
     if (!back) build();
+    window.__ttPalTry = undefined; paintPal();
     lastFocus = document.activeElement;
     back.hidden = false;
     document.documentElement.classList.add('ttd-open');
@@ -261,7 +328,9 @@
   function today0() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
   function close() {
     if (!back || back.hidden) return;
-    back.hidden = true;
+    back.hidden = true; palBox.hidden = true; palBtn.setAttribute('aria-expanded', 'false');
+    if (window.__ttPalTry >= 0) { window.__ttPalTry = undefined; }
+    if (window.__ttOnLabelColors) { try { window.__ttOnLabelColors(); } catch (e) {} }
     document.documentElement.classList.remove('ttd-open');
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
   }
@@ -1681,7 +1750,7 @@
     var t1 = mk('text', { x: 70, y: 66, 'text-anchor': 'middle', class: 'ttd-pie-c1' }); t1.textContent = T.total;
     var t2 = mk('text', { x: 70, y: 84, 'text-anchor': 'middle', class: 'ttd-pie-c2' }); t2.textContent = T.dur(sum);
     // ドーナツ版: 穴に収まるように「12時間 / 35分」の2行に
-    var m2 = DTM ? /^(.+?時間)(.+)$/.exec(T.dur(sum)) : null;
+    var m2 = /^(.+?(?:時間|h))\s*(\d.*)$/.exec(T.dur(sum)); // 12/31: どの版・どの言語でも2行に（輪にかからないように）
     if (m2) {
       t1.setAttribute('y', '60'); t2.textContent = ''; t2.setAttribute('y', '76');
       var a1 = mk('tspan', { x: 70 }); a1.textContent = m2[1]; var a2 = mk('tspan', { x: 70, dy: '16' }); a2.textContent = m2[2];
@@ -1697,7 +1766,7 @@
       var li = el('li', { cls: 'ttd-row' + (r.brk ? ' brk' : '') });
       var name = el('span', { cls: 'ttd-row-n' }, [r.cls ? el('span', { cls: 'ttd-sw ' + r.cls, 'aria-hidden': 'true' }) : null, el('span', { cls: 'ttd-row-t', text: r.name }), r.sub ? el('span', { cls: 'ttd-row-sub', text: r.sub }) : null]);
       var val = el('span', { cls: 'ttd-row-v', text: T.dur(r.secs) + (total && !r.brk ? '  ' + Math.round(r.secs / total * 100) + '%' : '') });
-      var bar = el('span', { cls: 'ttd-row-bar', 'aria-hidden': 'true' }); var fill = el('span'); fill.style.width = (max ? r.secs / max * 100 : 0) + '%'; bar.appendChild(fill);
+      var bar = el('span', { cls: 'ttd-row-bar', 'aria-hidden': 'true' }); var fill = el('span', r.cls && !r.brk ? { cls: r.cls + ' col' } : null); fill.style.width = (max ? r.secs / max * 100 : 0) + '%'; bar.appendChild(fill);
       li.appendChild(name); li.appendChild(val); li.appendChild(bar);
       if (!sample && typeof r.label === 'string' && r.label !== '\u0000' && S.sb) {
         var t = el('button', { type: 'button', cls: 'ttd-tog', text: r.brk ? T.toWork : T.toBreak });

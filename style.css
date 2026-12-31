@@ -1843,3 +1843,96 @@ html.tt-in .tt-q6 { display: none; }
 /* 12/31: ログイン前の見本は、何が見られるか分かるように、ぼかさない（「見本」の札はそのまま） */
 .ttd-sample { filter: none; opacity: 1; }
 .ttd-out .ttd-badge { font-size: 12px; }
+
+/* ================= 12/31: ラベルの色のパレット（A シャーベット／B くすみカフェ／C フルーツソーダ／D インク、各16色） ================= */
+.ttd .lc24, .tt-today .lc24 { background: #C0C5FE; } .ttd-pie-s.lc24 { stroke: #C0C5FE; }
+.ttd .lc25, .tt-today .lc25 { background: #F7BD8F; } .ttd-pie-s.lc25 { stroke: #F7BD8F; }
+.ttd .lc26, .tt-today .lc26 { background: #6ECBD6; } .ttd-pie-s.lc26 { stroke: #6ECBD6; }
+.ttd .lc27, .tt-today .lc27 { background: #F5D88C; } .ttd-pie-s.lc27 { stroke: #F5D88C; }
+.ttd .lc28, .tt-today .lc28 { background: #B3E2FF; } .ttd-pie-s.lc28 { stroke: #B3E2FF; }
+.ttd .lc29, .tt-today .lc29 { background: #EFA59A; } .ttd-pie-s.lc29 { stroke: #EFA59A; }
+.ttd .lc30, .tt-today .lc30 { background: #A4EDD3; } .ttd-pie-s.lc30 { stroke: #A4EDD3; }
+.ttd .lc31, .tt-today .lc31 { background: #97BDF4; } .ttd-pie-s.lc31 { stroke: #97BDF4; }
+.ttd .lc32, .tt-today .lc32 { background: #C5D38F; } .ttd-pie-s.lc32 { stroke: #C5D38F; }
+.ttd .lc33, .tt-today .lc33 { background: #C8ACE9; } .ttd-pie-s.lc33 { stroke: #C8ACE9; }
+.ttd .lc34, .tt-today .lc34 { background: #93CB9A; } .ttd-pie-s.lc34 { stroke: #93CB9A; }
+.ttd .lc35, .tt-today .lc35 { background: #FECADF; } .ttd-pie-s.lc35 { stroke: #FECADF; }
+.ttd .lc36, .tt-today .lc36 { background: #D4B67A; } .ttd-pie-s.lc36 { stroke: #D4B67A; }
+.ttd .lc37, .tt-today .lc37 { background: #E4A5C4; } .ttd-pie-s.lc37 { stroke: #E4A5C4; }
+.ttd .lc38, .tt-today .lc38 { background: #8FDABD; } .ttd-pie-s.lc38 { stroke: #8FDABD; }
+.ttd .lc39, .tt-today .lc39 { background: #B3E3B1; } .ttd-pie-s.lc39 { stroke: #B3E3B1; }
+.ttd .lc40, .tt-today .lc40 { background: #D1A1B5; } .ttd-pie-s.lc40 { stroke: #D1A1B5; }
+.ttd .lc41, .tt-today .lc41 { background: #DCC997; } .ttd-pie-s.lc41 { stroke: #DCC997; }
+.ttd .lc42, .tt-today .lc42 { background: #BB898F; } .ttd-pie-s.lc42 { stroke: #BB898F; }
+.ttd .lc43, .tt-today .lc43 { background: #D4C1EC; } .ttd-pie-s.lc43 { stroke: #D4C1EC; }
+.ttd .lc44, .tt-today .lc44 { background: #819ABF; } .ttd-pie-s.lc44 { stroke: #819ABF; }
+.ttd .lc45, .tt-today .lc45 { background: #A7D7C5; } .ttd-pie-s.lc45 { stroke: #A7D7C5; }
+.ttd .lc46, .tt-today .lc46 { background: #A9ADD9; } .ttd-pie-s.lc46 { stroke: #A9ADD9; }
+.ttd .lc47, .tt-today .lc47 { background: #7FA383; } .ttd-pie-s.lc47 { stroke: #7FA383; }
+.ttd .lc48, .tt-today .lc48 { background: #F1BCB4; } .ttd-pie-s.lc48 { stroke: #F1BCB4; }
+.ttd .lc49, .tt-today .lc49 { background: #69A4AA; } .ttd-pie-s.lc49 { stroke: #69A4AA; }
+.ttd .lc50, .tt-today .lc50 { background: #A4D2EE; } .ttd-pie-s.lc50 { stroke: #A4D2EE; }
+.ttd .lc51, .tt-today .lc51 { background: #CFA88A; } .ttd-pie-s.lc51 { stroke: #CFA88A; }
+.ttd .lc52, .tt-today .lc52 { background: #83BDC3; } .ttd-pie-s.lc52 { stroke: #83BDC3; }
+.ttd .lc53, .tt-today .lc53 { background: #B39672; } .ttd-pie-s.lc53 { stroke: #B39672; }
+.ttd .lc54, .tt-today .lc54 { background: #93BDA1; } .ttd-pie-s.lc54 { stroke: #93BDA1; }
+.ttd .lc55, .tt-today .lc55 { background: #99D3D9; } .ttd-pie-s.lc55 { stroke: #99D3D9; }
+.ttd .lc56, .tt-today .lc56 { background: #FD8C7E; } .ttd-pie-s.lc56 { stroke: #FD8C7E; }
+.ttd .lc57, .tt-today .lc57 { background: #08C8D8; } .ttd-pie-s.lc57 { stroke: #08C8D8; }
+.ttd .lc58, .tt-today .lc58 { background: #FEB579; } .ttd-pie-s.lc58 { stroke: #FEB579; }
+.ttd .lc59, .tt-today .lc59 { background: #DF77A7; } .ttd-pie-s.lc59 { stroke: #DF77A7; }
+.ttd .lc60, .tt-today .lc60 { background: #64E2BB; } .ttd-pie-s.lc60 { stroke: #64E2BB; }
+.ttd .lc61, .tt-today .lc61 { background: #D6AB19; } .ttd-pie-s.lc61 { stroke: #D6AB19; }
+.ttd .lc62, .tt-today .lc62 { background: #8E93F3; } .ttd-pie-s.lc62 { stroke: #8E93F3; }
+.ttd .lc63, .tt-today .lc63 { background: #FFADB9; } .ttd-pie-s.lc63 { stroke: #FFADB9; }
+.ttd .lc64, .tt-today .lc64 { background: #24ABE8; } .ttd-pie-s.lc64 { stroke: #24ABE8; }
+.ttd .lc65, .tt-today .lc65 { background: #5AB66B; } .ttd-pie-s.lc65 { stroke: #5AB66B; }
+.ttd .lc66, .tt-today .lc66 { background: #D7B6FF; } .ttd-pie-s.lc66 { stroke: #D7B6FF; }
+.ttd .lc67, .tt-today .lc67 { background: #C0D270; } .ttd-pie-s.lc67 { stroke: #C0D270; }
+.ttd .lc68, .tt-today .lc68 { background: #DE8B3F; } .ttd-pie-s.lc68 { stroke: #DE8B3F; }
+.ttd .lc69, .tt-today .lc69 { background: #F38FC3; } .ttd-pie-s.lc69 { stroke: #F38FC3; }
+.ttd .lc70, .tt-today .lc70 { background: #CB83D1; } .ttd-pie-s.lc70 { stroke: #CB83D1; }
+.ttd .lc71, .tt-today .lc71 { background: #A0AEFD; } .ttd-pie-s.lc71 { stroke: #A0AEFD; }
+.ttd .lc72, .tt-today .lc72 { background: #066D76; } .ttd-pie-s.lc72 { stroke: #066D76; }
+.ttd .lc73, .tt-today .lc73 { background: #9F632B; } .ttd-pie-s.lc73 { stroke: #9F632B; }
+.ttd .lc74, .tt-today .lc74 { background: #55589A; } .ttd-pie-s.lc74 { stroke: #55589A; }
+.ttd .lc75, .tt-today .lc75 { background: #2A856A; } .ttd-pie-s.lc75 { stroke: #2A856A; }
+.ttd .lc76, .tt-today .lc76 { background: #234982; } .ttd-pie-s.lc76 { stroke: #234982; }
+.ttd .lc77, .tt-today .lc77 { background: #93463E; } .ttd-pie-s.lc77 { stroke: #93463E; }
+.ttd .lc78, .tt-today .lc78 { background: #237CA7; } .ttd-pie-s.lc78 { stroke: #237CA7; }
+.ttd .lc79, .tt-today .lc79 { background: #782D3D; } .ttd-pie-s.lc79 { stroke: #782D3D; }
+.ttd .lc80, .tt-today .lc80 { background: #6E7A36; } .ttd-pie-s.lc80 { stroke: #6E7A36; }
+.ttd .lc81, .tt-today .lc81 { background: #583977; } .ttd-pie-s.lc81 { stroke: #583977; }
+.ttd .lc82, .tt-today .lc82 { background: #155927; } .ttd-pie-s.lc82 { stroke: #155927; }
+.ttd .lc83, .tt-today .lc83 { background: #A15779; } .ttd-pie-s.lc83 { stroke: #A15779; }
+.ttd .lc84, .tt-today .lc84 { background: #07585E; } .ttd-pie-s.lc84 { stroke: #07585E; }
+.ttd .lc85, .tt-today .lc85 { background: #7B5A02; } .ttd-pie-s.lc85 { stroke: #7B5A02; }
+.ttd .lc86, .tt-today .lc86 { background: #723E04; } .ttd-pie-s.lc86 { stroke: #723E04; }
+.ttd .lc87, .tt-today .lc87 { background: #0C7156; } .ttd-pie-s.lc87 { stroke: #0C7156; }
+.ttd, .tt-today, :root[data-theme="dark"] .tt-today { --ttd-s1: #C0C5FE; --ttd-s2: #F7BD8F; --ttd-s3: #6ECBD6; --ttd-s4: #F5D88C; --ttd-s5: #B3E2FF; --ttd-s6: #EFA59A; --ttd-s7: #A4EDD3; --ttd-s8: #97BDF4; }
+:root { --heat: 122, 131, 222; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --heat: 150, 158, 240; } } :root[data-theme="dark"] { --heat: 150, 158, 240; }
+.ttd-pie-pct { stroke: none; } .ttd-pie-pct.dk { fill: #1C1C1E; stroke: none; }
+.ttd-head { gap: 10px; } .ttd-head h2 { margin-right: auto !important; }
+.ttd-palb { min-height: 40px; border-radius: 999px; }
+.ttd-palb[aria-expanded="true"] { border-color: var(--text); }
+.ttd-pal { padding: 12px 16px 14px; border-bottom: 1px solid var(--line); background: var(--card); max-height: 60vh; overflow-y: auto; flex-shrink: 0; }
+.ttd-pal[hidden] { display: none; } .ttd-pal[aria-busy="true"] { opacity: .55; }
+.ttd-pal-h { margin: 0 0 8px; font-size: 13px; font-weight: 700; }
+.ttd-pal-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ttd-pal-c { display: flex; flex-direction: column; gap: 7px; padding: 10px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--bg); color: var(--text); font: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.ttd-pal-c:hover { border-color: var(--text2); } .ttd-pal-c.on { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+.ttd-pal-n { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 6px; font-size: 13px; line-height: 1.3; } .ttd-pal-n span { font-size: 11px; color: var(--text2); font-weight: 700; }
+.ttd-pal-d { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; } .ttd-pal-d i { display: block; aspect-ratio: 1 / 1; border-radius: 50%; max-width: 22px; width: 100%; }
+.ttd-pal-k { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 12px; color: var(--text2); }
+.ttd-pal-try { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #FFF1D6; color: #4A3200; } .ttd-pal-try p { margin: 0 0 8px; font-size: 12px; line-height: 1.6; } .ttd-pal-try b { display: block; font-size: 14px; }
+.ttd-pal-try .ttd-btn { background: #4A3200; color: #fff; } .ttd-pal-try .ttd-csv { min-height: 40px; border-radius: 999px; background: transparent; color: #4A3200; border-color: #B98222; }
+@media (min-width: 1000px) { .ttd-pal { padding: 14px 24px 16px; } .ttd-pal-g { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* 色を選ぶところ */
+.tt-cpick { margin: 2px 0 10px; } .tt-cpick-t { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.tt-cpick-b, .tt-cpick-a { min-height: 32px; padding: 0 10px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.tt-cpick-b.on, .tt-cpick-a.on { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+.tt-cpick .tt-colors { display: grid; grid-template-columns: repeat(8, 30px); gap: 8px; margin: 0 0 8px; } .tt-color.lk { opacity: .55; cursor: default; }
+.tt-cpick-l { margin: 0; font-size: 12px; line-height: 1.6; color: var(--text2); } .tt-cpick-l a { color: var(--text); font-weight: 700; }
+@media (max-width: 380px) { .tt-cpick .tt-colors { grid-template-columns: repeat(8, 26px); gap: 6px; } .tt-cpick .tt-color { width: 26px; height: 26px; } }
+@media (max-width: 999px) { .ttd-pal { max-height: 48vh; padding: 10px 14px 12px; } .ttd-pal-c { padding: 8px 9px; gap: 5px; } .ttd-pal-d i { max-width: 15px; } }
+.ttd-row-bar { height: 6px; border-radius: 3px; } .ttd-row-bar span { border-radius: 3px; } .ttd-row-bar span.col { opacity: 1; }

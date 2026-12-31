@@ -456,11 +456,31 @@
   function cleanCol(c) {
     var o = {};
     if (c && typeof c === 'object' && !Array.isArray(c)) Object.keys(c).slice(0, 300).forEach(function (k) {
-      var v = c[k]; if (typeof v === 'number' && v >= 0 && v <= 23 && Math.floor(v) === v && k) o[String(k).slice(0, 30)] = v;
+      var v = c[k]; if (typeof v === 'number' && v >= 0 && v <= 87 && Math.floor(v) === v && k) o[String(k).slice(0, 30)] = v;
     });
     return o;
   }
-  var LMAP = {}, LHIDE = {}, LCOL = {}, LPJ = {};
+  // 12/31: 自動の色は「順番」で持つ（settings.data.labelSlot {ラベル: 0〜}）。色＝いまのパレット（settings.data.labelPal 'A'〜'D'）のその順番の色。
+  // labelColor に残るのは、本人が選んだ色だけ
+  function cleanSlot(c) {
+    var o = {};
+    if (c && typeof c === 'object' && !Array.isArray(c)) Object.keys(c).slice(0, 300).forEach(function (k) { var v = c[k]; if (typeof v === 'number' && v >= 0 && v < 1000 && Math.floor(v) === v && k) o[String(k).slice(0, 30)] = v; });
+    return o;
+  }
+  function cleanPal(p) { return ['A', 'B', 'C', 'D'].indexOf(p) >= 0 ? p : 'A'; }
+  // 前のしくみで自動でついた色か（名前から決まる色か、重なりを避けて後ろへずらした色）。本人が選んだ印は残っていないので、この決まりに合うものだけを自動とみなす
+  function wasAuto(k, col, map) {
+    var v = col[k]; if (!(v >= 0 && v < 16)) return false;
+    return [k].concat(Object.keys(map).filter(function (o) { return map[o] === k; })).some(function (nm) {
+      var h = 0; for (var ch of nm) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+      for (var i = h % 16, n = 0; n < 16; i = (i + 1) % 16, n++) {
+        if (i === v) return true;
+        if (!Object.keys(col).some(function (x) { return x !== k && col[x] === i; })) return false;
+      }
+      return false;
+    });
+  }
+  var LMAP = {}, LHIDE = {}, LCOL = {}, LPJ = {}, LSLOT = {}, LPAL = 'A';
   // 11/18: ラベル → プロジェクト（settings.data.labelProject {ラベル: プロジェクトのID}）
   var PJ_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   function cleanPj(c) {
@@ -468,17 +488,17 @@
     if (c && typeof c === 'object' && !Array.isArray(c)) Object.keys(c).slice(0, 300).forEach(function (k) { var v = c[k]; if (k && typeof v === 'string' && PJ_ID_RE.test(v)) o[String(k).slice(0, 30)] = v; });
     return o;
   }
-  try { var lmc = JSON.parse(localStorage.getItem(LM_KEY) || 'null'); if (lmc) { LMAP = cleanMap(lmc.map); LHIDE = cleanHide(lmc.hide); LCOL = cleanCol(lmc.col); } } catch (e) {}
-  window.__ttLC = LCOL;
+  try { var lmc = JSON.parse(localStorage.getItem(LM_KEY) || 'null'); if (lmc) { LMAP = cleanMap(lmc.map); LHIDE = cleanHide(lmc.hide); LCOL = cleanCol(lmc.col); LSLOT = cleanSlot(lmc.slot); LPAL = cleanPal(lmc.pal); } } catch (e) {}
+  window.__ttLC = LCOL; window.__ttLS = LSLOT; window.__ttLP = LPAL;
   function alias(l) {
     l = String(l == null ? '' : l);
     for (var i = 0; i < 5 && Object.prototype.hasOwnProperty.call(LMAP, l); i++) l = LMAP[l];
     return l;
   }
-  function setLabelMeta(map, hide, col) {
-    LMAP = map; LHIDE = hide; if (col) LCOL = col;
-    window.__ttLC = LCOL;
-    try { localStorage.setItem(LM_KEY, JSON.stringify({ map: map, hide: Object.keys(hide), col: LCOL })); } catch (e) {}
+  function setLabelMeta(map, hide, col, slot, pal) {
+    LMAP = map; LHIDE = hide; if (col) LCOL = col; if (slot) LSLOT = slot; if (pal) LPAL = pal;
+    window.__ttLC = LCOL; window.__ttLS = LSLOT; window.__ttLP = LPAL;
+    try { localStorage.setItem(LM_KEY, JSON.stringify({ map: map, hide: Object.keys(hide), col: LCOL, slot: LSLOT, pal: LPAL })); } catch (e) {}
     if (window.__ttOnLabelColors) { try { window.__ttOnLabelColors(); } catch (e) {} }
   }
   function isBreak(label) {
@@ -594,7 +614,7 @@
       var cur = await sb.from('settings').select('data').eq('product', PRODUCT).maybeSingle();
       if (cur.error) return false;
       var base = (cur.data && cur.data.data && typeof cur.data.data === 'object') ? cur.data.data : {};
-      var map = cleanMap(base.labelMap), hide = cleanHide(base.labelHide), col = cleanCol(base.labelColor), lpj = cleanPj(base.labelProject);
+      var map = cleanMap(base.labelMap), hide = cleanHide(base.labelHide), col = cleanCol(base.labelColor), slot = cleanSlot(base.labelSlot), lpj = cleanPj(base.labelProject);
       var brk = (base.breaks && typeof base.breaks === 'object' && !Array.isArray(base.breaks)) ? Object.assign({}, base.breaks) : {};
       var name = patch.name;
       if (patch.rename) {
@@ -605,6 +625,7 @@
           map[o] = n; delete map[n];
           if (Object.prototype.hasOwnProperty.call(brk, o) && !Object.prototype.hasOwnProperty.call(brk, n)) brk[n] = brk[o];
           if (Object.prototype.hasOwnProperty.call(col, o) && !Object.prototype.hasOwnProperty.call(col, n)) col[n] = col[o];
+          if (Object.prototype.hasOwnProperty.call(slot, o) && !Object.prototype.hasOwnProperty.call(slot, n)) slot[n] = slot[o];
           if (Object.prototype.hasOwnProperty.call(lpj, o) && !Object.prototype.hasOwnProperty.call(lpj, n)) lpj[n] = lpj[o];
           delete hide[n];
         }
@@ -612,16 +633,17 @@
       }
       if (name && (patch.brk === 0 || patch.brk === 1)) brk[name] = patch.brk;
       if (patch.hide) hide[String(patch.hide).slice(0, 30)] = 1;
-      if (name && typeof patch.color === 'number' && patch.color >= 0 && patch.color <= 23) col[String(name).slice(0, 30)] = Math.floor(patch.color);
+      if (name && typeof patch.color === 'number' && patch.color >= 0 && patch.color <= 87) col[String(name).slice(0, 30)] = Math.floor(patch.color);
+      if (name && patch.color === -1) delete col[String(name).slice(0, 30)]; // おまかせに戻す
       if (name && Object.prototype.hasOwnProperty.call(patch, 'project')) {
         var pk = String(name).slice(0, 30);
         if (patch.project && PJ_ID_RE.test(patch.project) && projects.some(function (p) { return p.id === patch.project; })) lpj[pk] = patch.project; else delete lpj[pk];
       }
-      var data = Object.assign({}, base, { labelMap: map, labelHide: Object.keys(hide), breaks: brk, labelColor: col, labelProject: lpj });
+      var data = Object.assign({}, base, { labelMap: map, labelHide: Object.keys(hide), breaks: brk, labelColor: col, labelSlot: slot, labelProject: lpj });
       if (JSON.stringify(data).length > 15000) return false;
       var r = await sb.from('settings').upsert({ product: PRODUCT, data: data }, { onConflict: 'user_id,product' });
       if (r.error) return false;
-      setLabelMeta(map, hide, col); BREAKS = brk; LPJ = lpj;
+      setLabelMeta(map, hide, col, slot); BREAKS = brk; LPJ = lpj;
       ev('label_edit', { rename: patch.rename ? 1 : 0, hide: patch.hide ? 1 : 0, color: typeof patch.color === 'number' ? 1 : 0, project: Object.prototype.hasOwnProperty.call(patch, 'project') ? 1 : 0 });
       try { sessionStorage.removeItem(STATS_KEY); } catch (e) {}
       await loadLabels(); loadStreak(true);
@@ -645,36 +667,52 @@
       labelList().forEach(function (l) { var o = document.createElement('option'); o.value = l; dl.appendChild(o); });
     } catch (e) {}
   }
-  // 11/17: 色を選んでいないラベルに、なるべくほかと重ならない色を一度だけ決めて保存する
-  //（最初の候補はこれまでと同じ「名前から決まる色」。同じ色が使われていれば、使われていない色へ）
+  // 12/31: 色を選んでいないラベルに、自動の順番（となり同士が見分けやすい色の並び）をつけて保存する。
+  // 前のしくみの自動の色（labelColor に入っていたもの）は、ここで順番に置きかえる。本人が選んだ色は残す
   var autoColBusy = false;
   async function autoColors() {
     if (autoColBusy || !sb) return;
-    var labels = labelList().filter(function (l) { return !Object.prototype.hasOwnProperty.call(LCOL, l) && !isBreak(l); });
-    if (!labels.length) return;
+    var own = Object.prototype.hasOwnProperty;
+    var need = labelList().some(function (l) { return !own.call(LCOL, l) && !own.call(LSLOT, l) && !isBreak(l); }) || Object.keys(LCOL).some(function (k) { return wasAuto(k, LCOL, LMAP); });
+    if (!need) return;
     autoColBusy = true;
     try {
       var cur = await sb.from('settings').select('data').eq('product', PRODUCT).maybeSingle();
       if (cur.error) return;
       var base = (cur.data && cur.data.data && typeof cur.data.data === 'object') ? cur.data.data : {};
-      var col = cleanCol(base.labelColor), used = {}, n = 0;
-      labelList().forEach(function (l) { if (Object.prototype.hasOwnProperty.call(col, l)) used[col[l]] = (used[col[l]] || 0) + 1; });
-      labels.forEach(function (l) {
-        if (Object.prototype.hasOwnProperty.call(col, l) || Object.keys(col).length >= 300) return;
-        var h = 0; for (var ch of l) h = (h * 31 + ch.codePointAt(0)) >>> 0;
-        var best = h % 16, bc = 1e9;
-        for (var i = 0; i < 16; i++) { var c = (h + i) % 16, u = used[c] || 0; if (u < bc) { bc = u; best = c; } }
-        col[l] = best; used[best] = (used[best] || 0) + 1; n++;
+      var map = cleanMap(base.labelMap), col0 = cleanCol(base.labelColor), slot = cleanSlot(base.labelSlot), col = {}, moved = [];
+      Object.keys(col0).forEach(function (k) { if (wasAuto(k, col0, map)) moved.push(k); else col[k] = col0[k]; });
+      var used = {}; Object.keys(slot).forEach(function (k) { if (!own.call(col, k)) used[slot[k] % 16] = (used[slot[k] % 16] || 0) + 1; });
+      var n = moved.length;
+      labelList().concat(moved).forEach(function (l) {
+        if (own.call(col, l) || own.call(slot, l) || isBreak(l) || Object.keys(slot).length >= 300) return;
+        var best = 0, bc = 1e9; for (var i = 0; i < 16; i++) { var u = used[i] || 0; if (u < bc) { bc = u; best = i; } }
+        slot[l] = best; used[best] = (used[best] || 0) + 1; n++;
       });
       if (!n) return;
-      var data = Object.assign({}, base, { labelColor: col });
+      var data = Object.assign({}, base, { labelColor: col, labelSlot: slot });
       if (JSON.stringify(data).length > 15000) return;
       var r = await sb.from('settings').upsert({ product: PRODUCT, data: data }, { onConflict: 'user_id,product' });
       if (r.error) return;
-      setLabelMeta(cleanMap(base.labelMap), cleanHide(base.labelHide), col);
-      if (window.__ttOnLabelColors) try { window.__ttOnLabelColors(); } catch (e) {}
+      setLabelMeta(map, cleanHide(base.labelHide), col, slot, cleanPal(base.labelPal));
     } catch (e) {} finally { autoColBusy = false; }
   }
+  // パレットを替える（データの窓の「🎨 色」）。clear のときは、自分で選んだ色も外してそろえる
+  window.__ttPalSave = async function (k, clear) {
+    if (!sb || (k !== 'A' && !PREMIUM)) return false;
+    try {
+      var cur = await sb.from('settings').select('data').eq('product', PRODUCT).maybeSingle();
+      if (cur.error) return false;
+      var base = (cur.data && cur.data.data && typeof cur.data.data === 'object') ? cur.data.data : {};
+      var col = clear ? {} : cleanCol(base.labelColor), data = Object.assign({}, base, { labelPal: cleanPal(k), labelColor: col });
+      if (JSON.stringify(data).length > 15000) return false;
+      var r = await sb.from('settings').upsert({ product: PRODUCT, data: data }, { onConflict: 'user_id,product' });
+      if (r.error) return false;
+      setLabelMeta(LMAP, LHIDE, col, null, cleanPal(k));
+      if (clear) await autoColors();
+      return true;
+    } catch (e) { return false; }
+  };
   function persistLog(L, done) {
     L.chain = (L.chain || Promise.resolve()).then(async function () {
       var secs = Math.min(356400, Math.round(L.secs));
@@ -856,13 +894,13 @@
     var r = await sb.from('settings').select('data').eq('product', PRODUCT).maybeSingle();
     if (r.error) return;
     var remote = (r.data && r.data.data) || {};
-    var rmap = cleanMap(remote.labelMap), rhide = cleanHide(remote.labelHide), rcol = cleanCol(remote.labelColor);
+    var rmap = cleanMap(remote.labelMap), rhide = cleanHide(remote.labelHide), rcol = cleanCol(remote.labelColor), rslot = cleanSlot(remote.labelSlot), rpal = cleanPal(remote.labelPal);
     // 11/27: 1日の目標（ほかの端末で変えたものを反映）
     if (remote.goal && typeof remote.goal === 'object' && window.__ttGoalRemote) { try { window.__ttGoalRemote(remote.goal); } catch (e) {} }
     LPJ = cleanPj(remote.labelProject);
     if (JSON.stringify(rmap) !== JSON.stringify(LMAP) || JSON.stringify(Object.keys(rhide)) !== JSON.stringify(Object.keys(LHIDE))) {
-      setLabelMeta(rmap, rhide, rcol); loadLabels(); loadStreak(true);
-    } else if (JSON.stringify(rcol) !== JSON.stringify(LCOL)) setLabelMeta(rmap, rhide, rcol);
+      setLabelMeta(rmap, rhide, rcol, rslot, rpal); loadLabels(); loadStreak(true);
+    } else if (JSON.stringify([rcol, rslot, rpal]) !== JSON.stringify([LCOL, LSLOT, LPAL])) setLabelMeta(rmap, rhide, rcol, rslot, rpal);
     if (Array.isArray(remote.countBtns)) {
       var rb = cleanBtns(remote.countBtns);
       if (JSON.stringify(rb) !== JSON.stringify(cBtns)) { cBtns = rb; try { localStorage.setItem(CB_KEY, JSON.stringify(rb)); } catch (e) {} showStatsNow(); }
