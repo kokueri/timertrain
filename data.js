@@ -185,8 +185,8 @@
   function isLt(cls) { var m = /^lc(\d+)$/.exec(cls || ''); return !!m ? Number(m[1]) >= 16 && Number(m[1]) < 72 : /^s[1-8]$/.test(cls || '') && !palNow().dark; }
   // 12/31: いまのパレット（app.js の window.__ttPal）
   function palNow() { var P = window.__ttPal; return P ? P.list[P.cur()] : { colors: function () { return []; }, heat: '122, 131, 222', dark: false }; }
-  // 11/18: ドーナツ版（window.DT）では、円グラフを生地＋アイシング＋スプリンクルのドーナツにする
-  var DTM = !!window.DT;
+  // 12/31: データの画面はドーナツ版も TimerTrain と同じ見た目（ドーナツの生地は見にくいのでやめた・えりなさん）
+  var DTM = false;
   var SPR = ['#A5DDEB', '#F8DE7E', '#FFFDF5', '#C6B0E8', '#F1A9BD'];
   function svgN(tag, a) { var n = document.createElementNS('http://www.w3.org/2000/svg', tag); for (var k in a) n.setAttribute(k, a[k]); return n; }
   function dough(svg, cx, cy, r, w) { svg.appendChild(svgN('circle', { cx: cx, cy: cy, r: r, fill: 'none', 'stroke-width': w, class: 'ttd-dough' })); }
@@ -596,7 +596,7 @@
     ]);
   }
   function pjGoalSec(D, sample) {
-    var G = T.pg, prem = !!window.__ttPremium || sample, sec = el('section', { cls: 'ttd-sec ttd-pg' }), goals = D.pjGoal || {};
+    var G = T.pg, prem = !!window.__ttPremium || sample, sec = el('section', { cls: 'ttd-sec ttd-pg' }), goals = (!sample && window.__ttPj && window.__ttPj.goals()) || D.pjGoal || {};
     var act = D.projects.filter(function (p) { return goals[p.id]; });
     var head = el('div', { cls: 'ttd-pg-h' }, [el('h3', { text: '🎯 ' + G.t })]);
     sec.appendChild(head);
@@ -623,7 +623,7 @@
     var form = null;
     eb.addEventListener('click', function () {
       if (form) { form.remove(); form = null; eb.setAttribute('aria-expanded', 'false'); return; }
-      ev('pj_goal_open', {}); eb.setAttribute('aria-expanded', 'true');
+      ev('pj_goal_open', { from: 'data' }); eb.setAttribute('aria-expanded', 'true');
       var ins = [];
       form = el('div', { cls: 'ttd-edit ttd-pg-f', role: 'group', 'aria-label': G.perW }, [el('b', { text: G.perW })]);
       D.projects.forEach(function (p) {
@@ -640,7 +640,7 @@
         ng = cleanPjGoal(ng); sv.disabled = true;
         var ok = await savePjGoal(ng);
         if (!ok) { sv.disabled = false; if (!form.querySelector('.err')) form.appendChild(el('p', { cls: 'ttd-msg err', role: 'alert', text: T.err })); return; }
-        D.pjGoal = ng; ev('pj_goal_set', { n: Object.keys(ng).length });
+        D.pjGoal = ng; if (window.__ttPj) window.__ttPj.set(ng); ev('pj_goal_set', { n: Object.keys(ng).length, from: 'data' });
         keepScroll(function () { render(false); }); var f = body.querySelector('.ttd-pg-e'); if (f) f.focus({ preventScroll: true });
       });
       sec.appendChild(form); if (ins[0]) ins[0][1].focus({ preventScroll: true });

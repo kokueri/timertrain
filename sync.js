@@ -599,6 +599,47 @@
       lastShown = ''; showStats();
     } catch (e) {}
   }
+  /* ---------- 12/31: プロジェクトの週の目標をホームの「目標」にも出す（プレミアム） ----------
+   * 目標: settings.data.pjGoal {プロジェクトのID: 1週間の分}。今週の分は、きのうまでをここで足して、今日の分はホームの記録（動いている分も）から足す */
+  var PJG = null, PJW = null, pjwBusy = false;
+  function cleanPjg(g) {
+    var o = {};
+    if (g && typeof g === 'object' && !Array.isArray(g)) Object.keys(g).slice(0, 100).forEach(function (k) { var v = Math.round(Number(g[k])); if (PJ_ID_RE.test(k) && v > 0 && v <= 10080) o[k] = v; });
+    return o;
+  }
+  function pjWeek0() { var d = new Date(); d.setHours(0, 0, 0, 0); var w = d.getDay(); d.setDate(d.getDate() - (lang === 'es' ? (w + 6) % 7 : w)); return d; }
+  function pjRepaint() { if (window.__ttGoalRefresh) { try { window.__ttGoalRefresh(); } catch (e) {} } }
+  async function loadPjWeek(force) {
+    if (!PREMIUM || !PJG || !Object.keys(PJG).length || pjwBusy) return;
+    var key = dayKey(new Date());
+    if (!force && PJW && PJW.key === key && Date.now() - PJW.at < 600000) return;
+    pjwBusy = true;
+    try {
+      var t0 = new Date(); t0.setHours(0, 0, 0, 0); var w0 = pjWeek0(), by = {};
+      for (var from = 0; w0 < t0 && from < 5000; from += 1000) {
+        var r = await sb.from('usage_segments').select('label,secs').eq('product', PRODUCT).gte('started_at', w0.toISOString()).lt('started_at', t0.toISOString()).order('started_at').range(from, from + 999);
+        if (r.error) return;
+        (r.data || []).forEach(function (g) { var l = String(g.label || ''); if (!isBreak(l)) { l = alias(l); by[l] = (by[l] || 0) + Math.max(0, Number(g.secs) || 0); } });
+        if ((r.data || []).length < 1000) break;
+      }
+      PJW = { key: key, at: Date.now(), by: by };
+      pjRepaint();
+    } catch (e) {} finally { pjwBusy = false; }
+  }
+  function setPjg(g) { var n = cleanPjg(g), was = JSON.stringify(PJG); PJG = n; if (JSON.stringify(n) !== was) pjRepaint(); loadPjWeek(false); }
+  window.__ttPj = {
+    list: function () { return projects.map(function (p) { return { id: p.id, name: String(p.name || '') }; }); },
+    goals: function () { return PJG; },
+    set: setPjg,
+    labels: function (id) { return Object.keys(LPJ).filter(function (l) { return LPJ[l] === id && !LHIDE[l]; }); },
+    // 今日の分（ラベルごとの秒）を渡すと、今週のプロジェクトごとの秒を返す。まだ読めていないときは null
+    week: function (today) {
+      if (!PJW || PJW.key !== dayKey(new Date())) { loadPjWeek(false); return null; }
+      var o = {};
+      [PJW.by, today || {}].forEach(function (m) { Object.keys(m).forEach(function (l) { var id = LPJ[l]; if (id) o[id] = (o[id] || 0) + m[l]; }); });
+      return o;
+    }
+  };
   /* ---------- ラベルの候補（一度使った区切りの名前。タイマー名の入力欄に出す） ---------- */
   var recentLabels = []; // 最近使ったラベル（新しい順。カウントアップのボタン作成でも候補に出す）
   // 11/17: ボタンで作っただけでまだ使っていないラベルも、タイマーの選択肢に出す
@@ -674,7 +715,13 @@
     if (autoColBusy || !sb) return;
     var own = Object.prototype.hasOwnProperty;
     var need = labelList().some(function (l) { return !own.call(LCOL, l) && !own.call(LSLOT, l) && !isBreak(l); }) || Object.keys(LCOL).some(function (k) { return wasAuto(k, LCOL, LMAP); });
-    if (!need) return;
+    // 12/31: ホームのボタンどうしで自動の色が重なっていたら、後ろのほうを空いている色へ
+    function clash(col, slot) {
+      var t = {}, out = [];
+      (typeof cBtns !== 'undefined' ? cBtns : []).slice(0, 16).forEach(function (b) { var l = String(b.label || '').slice(0, 30); if (!l || own.call(col, l) || !own.call(slot, l) || out.indexOf(l) >= 0 || t['=' + l]) return; var s = slot[l] % 16; if (t[s]) out.push(l); else { t[s] = 1; t['=' + l] = 1; } });
+      return { dup: out, taken: t };
+    }
+    if (!need && !clash(LCOL, LSLOT).dup.length) return;
     autoColBusy = true;
     try {
       var cur = await sb.from('settings').select('data').eq('product', PRODUCT).maybeSingle();
@@ -682,8 +729,11 @@
       var base = (cur.data && cur.data.data && typeof cur.data.data === 'object') ? cur.data.data : {};
       var map = cleanMap(base.labelMap), col0 = cleanCol(base.labelColor), slot = cleanSlot(base.labelSlot), col = {}, moved = [];
       Object.keys(col0).forEach(function (k) { if (wasAuto(k, col0, map)) moved.push(k); else col[k] = col0[k]; });
-      var used = {}; Object.keys(slot).forEach(function (k) { if (!own.call(col, k)) used[slot[k] % 16] = (used[slot[k] % 16] || 0) + 1; });
-      var n = moved.length;
+      var used = {}, cl = clash(col, slot); cl.dup.forEach(function (l) { delete slot[l]; });
+      var hid = cleanHide(base.labelHide);
+      Object.keys(slot).forEach(function (k) { if (!own.call(col, k) && !hid[k]) used[slot[k] % 16] = (used[slot[k] % 16] || 0) + 1; });
+      var n = moved.length + cl.dup.length;
+      cl.dup.forEach(function (l) { var best = -1, bc = 1e9; for (var i = 0; i < 16; i++) { if (cl.taken[i]) continue; var u = used[i] || 0; if (u < bc) { bc = u; best = i; } } if (best < 0) best = 0; slot[l] = best; cl.taken[best] = 1; used[best] = (used[best] || 0) + 1; });
       labelList().concat(moved).forEach(function (l) {
         if (own.call(col, l) || own.call(slot, l) || isBreak(l) || Object.keys(slot).length >= 300) return;
         var best = 0, bc = 1e9; for (var i = 0; i < 16; i++) { var u = used[i] || 0; if (u < bc) { bc = u; best = i; } }
@@ -878,17 +928,21 @@
     var r = await sb.from('settings').upsert({ product: PRODUCT, data: full }, { onConflict: 'user_id,product' });
     if (!r.error) remoteData = data;
   }
-  // 11/27: 1日の目標を保存（ほかの項目は残して goal だけ入れ替える）
-  window.__ttSaveGoal = async function (g) {
-    if (!sb) return;
+  // 11/27: 1日の目標を保存（ほかの項目は残して goal だけ入れ替える）。12/31: プロジェクトの週の目標も一緒に（pj があるときだけ）
+  window.__ttSaveGoal = async function (g, pj) {
+    if (!sb) return false;
     try {
       var cur = await sb.from('settings').select('data').eq('product', PRODUCT).maybeSingle();
-      if (cur.error) return;
+      if (cur.error) return false;
       var base = (cur.data && cur.data.data && typeof cur.data.data === 'object') ? cur.data.data : {};
       var data = Object.assign({}, base, { goal: g });
-      if (JSON.stringify(data).length > 15000) return;
-      await sb.from('settings').upsert({ product: PRODUCT, data: data }, { onConflict: 'user_id,product' });
-    } catch (e) {}
+      if (pj && PREMIUM) data.pjGoal = cleanPjg(pj);
+      if (JSON.stringify(data).length > 15000) return false;
+      var w = await sb.from('settings').upsert({ product: PRODUCT, data: data }, { onConflict: 'user_id,product' });
+      if (w.error) return false;
+      if (data.pjGoal) setPjg(data.pjGoal);
+      return true;
+    } catch (e) { return false; }
   };
   async function syncSettings() {
     var r = await sb.from('settings').select('data').eq('product', PRODUCT).maybeSingle();
@@ -897,13 +951,14 @@
     var rmap = cleanMap(remote.labelMap), rhide = cleanHide(remote.labelHide), rcol = cleanCol(remote.labelColor), rslot = cleanSlot(remote.labelSlot), rpal = cleanPal(remote.labelPal);
     // 11/27: 1日の目標（ほかの端末で変えたものを反映）
     if (remote.goal && typeof remote.goal === 'object' && window.__ttGoalRemote) { try { window.__ttGoalRemote(remote.goal); } catch (e) {} }
-    LPJ = cleanPj(remote.labelProject);
+    LPJ = cleanPj(remote.labelProject); setPjg(remote.pjGoal);
     if (JSON.stringify(rmap) !== JSON.stringify(LMAP) || JSON.stringify(Object.keys(rhide)) !== JSON.stringify(Object.keys(LHIDE))) {
       setLabelMeta(rmap, rhide, rcol, rslot, rpal); loadLabels(); loadStreak(true);
     } else if (JSON.stringify([rcol, rslot, rpal]) !== JSON.stringify([LCOL, LSLOT, LPAL])) setLabelMeta(rmap, rhide, rcol, rslot, rpal);
     if (Array.isArray(remote.countBtns)) {
       var rb = cleanBtns(remote.countBtns);
       if (JSON.stringify(rb) !== JSON.stringify(cBtns)) { cBtns = rb; try { localStorage.setItem(CB_KEY, JSON.stringify(rb)); } catch (e) {} showStatsNow(); }
+      await autoColors(); // 12/31: ボタンどうしの色の重なりを直す
     }
     remoteData = { recents: cleanRecents(remote.recents), theme: (remote.theme === 'dark' || remote.theme === 'light') ? remote.theme : null, themeAt: Number(remote.themeAt) || 0 };
     var L = readLocal();

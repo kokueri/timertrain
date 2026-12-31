@@ -1824,7 +1824,8 @@ html.tt-in .tt-q6 { display: none; }
   .tt-q6 { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 860px; }
   .header:has(.tt-q6) { margin-bottom: 20px; }
   html:not(.tt-in) .app:has(.tt-q6) .ring-wrap { width: clamp(230px, calc(100vh - 480px), min(34vw, 420px)); }
-  html:not(.tt-in) .app:has(.tt-q6) .run-time { font-size: clamp(52px, min(6vw, calc((100vh - 480px) * 0.26)), 108px); }
+  html:not(.tt-in) body.dt .app:has(.tt-q6) .ring-wrap { width: clamp(230px, calc(100vh - 510px), min(34vw, 420px)); }
+  html:not(.tt-in) body:not(.dt) .app:has(.tt-q6) .run-time { font-size: clamp(52px, min(6vw, calc((100vh - 480px) * 0.26)), 108px); }
 }
 .ttd-tile-s.cmp { font-weight: 700; color: var(--text); opacity: 1; }
 @media (min-width: 1200px) {
@@ -1936,3 +1937,15 @@ html.tt-in .tt-q6 { display: none; }
 @media (max-width: 380px) { .tt-cpick .tt-colors { grid-template-columns: repeat(8, 26px); gap: 6px; } .tt-cpick .tt-color { width: 26px; height: 26px; } }
 @media (max-width: 999px) { .ttd-pal { max-height: 48vh; padding: 10px 14px 12px; } .ttd-pal-c { padding: 8px 9px; gap: 5px; } .ttd-pal-d i { max-width: 15px; } }
 .ttd-row-bar { height: 6px; border-radius: 3px; } .ttd-row-bar span { border-radius: 3px; } .ttd-row-bar span.col { opacity: 1; }
+
+/* 12/31: ホームの「目標」に、プロジェクトの週の目標 */
+.tt-goal-row > strong.tt-goal-t { font-size: 13px; }
+.tt-goal-edit.tt-goal-chg { width: auto; padding: 0 10px; font-size: 12px; font-weight: 700; white-space: nowrap; color: var(--text2); }
+.tt-goal-row .tt-goal-left { display: inline-block; }
+.tt-goal-pjs { margin-top: 10px; }
+.tt-goal-li.tt-goal-pji { flex-wrap: nowrap; align-items: flex-start; }
+.tt-goal-pji .tt-goal-ln { flex: 1 1 0; min-width: 0; white-space: normal; overflow-wrap: anywhere; padding-top: 6px; }
+.tt-goal-pji .tt-goal-num { flex: 0 0 4.6em; width: 4.6em; }
+.tt-goal-pji .tt-goal-u { padding-top: 8px; white-space: nowrap; }
+.tt-goal-wk { font-size: 11px; font-weight: 700; color: var(--text2); }
+.tt-goal-pl { display: block; margin-top: 2px; font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--text2); overflow-wrap: anywhere; white-space: normal; }
