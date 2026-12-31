@@ -1655,7 +1655,20 @@ $('pause-btn').addEventListener('click', () => { if (run.finished) resetAndGo();
 (function () {
 const box = document.getElementById('tt-quick');
 if (!box) return;
+// 12/31: 動いている間は、まちがえて押して切り替わらないように薄くして押せなくする（場所は動かさない）
+if (box.classList.contains('tt-q6')) {
+const lock = () => { const on = !!(run.active && !run.finished); if (box.classList.contains('busy') !== on) { box.classList.toggle('busy', on); box.inert = on; } };
+setInterval(lock, 400);
+}
 box.addEventListener('click', e => {
+// ＋自分で作る: 設定（タイマーの並び）を開いて、そこまで動かす
+if (e.target.closest && e.target.closest('[data-make]')) {
+const st = document.getElementById('setup'), tg = document.getElementById('setup-toggle');
+if (tg && tg.getAttribute('aria-expanded') !== 'true') tg.click();
+if (st && window.matchMedia('(max-width: 899px)').matches) st.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+if (window.gtag) gtag('event', 'quick_make', {});
+return;
+}
 const a = e.target.closest && e.target.closest('a[data-q]');
 if (!a) return;
 const href = a.getAttribute('href') || '';
@@ -1975,7 +1988,7 @@ var dataLoading = null;
 function openData(src) {
 if (window.__ttData) { window.__ttData.open(src); return; }
 if (dataLoading) return;
-dataLoading = document.createElement('script'); dataLoading.src = '/data.js?v=21';
+dataLoading = document.createElement('script'); dataLoading.src = '/data.js?v=22';
 dataLoading.onload = function () { if (window.__ttData) window.__ttData.open(src); };
 dataLoading.onerror = function () { dataLoading = null; };
 document.body.appendChild(dataLoading);
@@ -2090,14 +2103,16 @@ var moved = drag.moved; drag = null; sc.classList.remove('dragging');
 if (moved) { var stop = function (ev) { ev.preventDefault(); ev.stopPropagation(); }; sc.addEventListener('click', stop, { capture: true, once: true }); setTimeout(function () { sc.removeEventListener('click', stop, true); }, 50); }
 });
 hdr.insertAdjacentElement('afterend', row);
-// すぐ始める: 再生ボタンの下のチップ（#tt-quick）を短い名前でこの行に。押したら元のチップと同じ動き（その場で開始）
-var SHORT = { pomo: 'ポモドーロ', workout: '運動40/20', chain: '3つ連続' };
+// すぐ始める: ログイン前のボタン（#tt-quick）を、この行に「名前＋時間」で出す。押したら元のチップと同じ動き（その場で開始）
 var qd = sc.querySelector('.mr-quick');
 Array.prototype.forEach.call(document.querySelectorAll('#tt-quick a.tt-quick-chip'), function (a0) {
-var full = (a0.textContent || '').replace(/^\s*▶\s*/, '').trim();
+var nb = a0.querySelector('b'), ds = nb && nb.nextElementSibling; // 新しい形: <b>名前</b><span>25分 / 5分 ×4</span>
+var full = nb ? nb.textContent + (ds ? ' ' + ds.textContent : '') : (a0.textContent || '').replace(/^\s*▶\s*/, '').trim();
 var a = document.createElement('a'); a.className = 'tt-chip mr-chip mr-q'; a.href = a0.getAttribute('href'); a.title = full;
 var ic = document.createElement('span'); ic.className = 'mr-play'; ic.setAttribute('aria-hidden', 'true'); ic.textContent = '▶';
-a.appendChild(ic); a.appendChild(document.createTextNode((lang === 'ja' && SHORT[a0.dataset.q]) || full));
+a.appendChild(ic);
+if (nb) { var n1 = document.createElement('b'); n1.textContent = nb.textContent; a.appendChild(n1); if (ds && a0.dataset.q !== 'five') { var n2 = document.createElement('span'); n2.className = 'mr-d'; n2.textContent = ds.textContent.replace(/ \/ /g, '/'); a.appendChild(n2); } }
+else a.appendChild(document.createTextNode(full));
 a.setAttribute('aria-label', full);
 a.addEventListener('click', function (e) { e.preventDefault(); a0.click(); });
 qd.appendChild(a);

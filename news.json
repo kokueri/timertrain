@@ -2,6 +2,24 @@
   "note": "新しい有料機能のお知らせ（app.js の showNews が読む）。有料機能を足したら items の先頭に1つ足す。ログイン中の人に、id ごとに1回だけ出る。料金ページ・比較表の行も一緒に足すこと",
   "items": [
     {
+      "id": "pjgoal1",
+      "ja": {
+        "h": "データ画面が新しくなりました",
+        "p": "カレンダーに、その日にしたことが色つきのラベルで並びます。日を押すと、同じ画面でその日の記録が見られます。プレミアムなら「英語 週5時間」のように、プロジェクトごとの週の目標も決められます。",
+        "prem": "プレミアムでは、プロジェクトごとの週の目標も決められます。データ画面の「集計」にある「🎯 今週のプロジェクト目標」からどうぞ。"
+      },
+      "en": {
+        "h": "A new look for your data",
+        "p": "The calendar now shows what you did each day as colored labels. Tap a day to see its records on the same screen. With Premium you can also set weekly goals for each project, like \"Spanish, 5 hours a week\".",
+        "prem": "With Premium you can set weekly goals for each project. Open Data → Stats and look for \"🎯 Project goals this week\"."
+      },
+      "es": {
+        "h": "Tus datos, con un nuevo aspecto",
+        "p": "El calendario ahora muestra lo que hiciste cada día con etiquetas de colores. Toca un día para ver sus registros en la misma pantalla. Con Premium también puedes poner metas semanales para cada proyecto, como «Inglés, 5 horas por semana».",
+        "prem": "Con Premium puedes poner metas semanales para cada proyecto. Abre Datos → Resumen y busca «🎯 Metas por proyecto esta semana»."
+      }
+    },
+    {
       "id": "limited1",
       "ja": {
         "h": "期間限定ドーナツと背景色",

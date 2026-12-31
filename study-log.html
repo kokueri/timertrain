@@ -113,7 +113,7 @@
 .tl-steps{margin:6px 0 0 1.2em;font-size:14px;color:var(--text2)}
 .tl-steps li{margin:4px 0}
 </style>
-<link rel="stylesheet" href="/style.css?v=71">
+<link rel="stylesheet" href="/style.css?v=72">
 </head>
 <body>
 
@@ -128,6 +128,7 @@
       <a href="/hiit">HIIT</a>
       <a href="/study">勉強</a>
       <a href="/kitchen">キッチン</a>
+      <a href="/study-log" aria-current="page">勉強・作業の記録</a>
     </nav>
   </header>
 
@@ -194,10 +195,11 @@
 <p>画面の「データ」を開くと、3つの見方で振り返れます。</p>
 <ul class="tl-steps">
 <li><strong>ログ</strong>：新しい日から順に、1日の合計を棒で表示。押すと、その日に何時から何を何分やったかの流れが開きます。</li>
-<li><strong>カレンダー</strong>：1か月を、勉強した量が分かる円や帯で表示。科目（ラベル）でしぼり込めるので「今月、英語は何日やったか」もすぐ分かります。</li>
-<li><strong>集計</strong>：1週間・30日の合計と、科目ごとの割合を円グラフで。</li>
+<li><strong>カレンダー</strong>：1か月を、その日に勉強した科目の色つきラベルで表示（円グラフにも切り替えられます）。日を押すと、同じ画面でその日の合計・流れ・メモが見られます。科目（ラベル）でしぼり込めるので「今月、英語は何日やったか」もすぐ分かります。</li>
+<li><strong>集計</strong>：1週間・30日の合計と、科目ごとの割合を円グラフで。「前の7日より＋2時間」のように、前の週とのちがいも出ます。</li>
 </ul>
-<p><strong>1日の目標</strong>：今日のログで「🎯 1日の目標を決める」を押すと、目標まであとどれくらいかがリングで見え、達成するとお知らせします（休憩は数えません）。プレミアムなら「英語1時間・数学30分」のように科目ごとの目標も決められます。</p>
+<figure class="tl-shot"><img src="/cal-study.webp" width="1104" height="883" loading="lazy" decoding="async" alt="勉強記録のカレンダー。1か月の各日に英語・数学・理科などの科目が色つきで並び、右にその日の合計と流れが出ている画面"><figcaption>PCの画面です。記録は見本として作ったものです。</figcaption></figure>
+<p><strong>1日の目標</strong>：今日のログで「🎯 1日の目標を決める」を押すと、目標まであとどれくらいかがリングで見え、達成するとお知らせします（休憩は数えません）。プレミアムなら「英語1時間・数学30分」のように科目ごとの目標や、「英語 週5時間」のようなプロジェクトごとの週の目標も決められます。</p>
 <p>タイマーを止めたときには「ひとことメモ」を残せます。「単語100個」「過去問 第3回」のように書いておくと、ログとカレンダーにいっしょに並びます。タイマーをかけ忘れた日は「＋ あとから記録」で今日・昨日の分を足せます。</p>
 <h2>勉強記録を続けるコツ</h2>
 <p>記録は「見返したときに、がんばった跡が見える」ことが続ける力になります。ホーム画面には今日のログと連続日数🔥が出るので、短い日でも「タイマーを1回回す」だけで記録がつながります。10分でもカレンダーに色が付くので、0の日を作らないことを小さな目標にしてみてください。</p>
@@ -219,7 +221,7 @@
 </main>
 
 <script>window.TT_PRESET = {"timers": [{"name": "英語", "secs": 1500, "color": "purple"}, {"name": "休憩", "secs": 300, "color": "blue"}, {"name": "数学", "secs": 1500, "color": "green"}, {"name": "休憩", "secs": 300, "color": "blue"}], "repeat": 2};</script>
-<script src="/app.js?v=93"></script>
+<script src="/app.js?v=94"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
 </body>
 </html>

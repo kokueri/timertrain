@@ -30,6 +30,10 @@
       lockTitle: '始めた日からの記録をぜんぶ見返すなら、プレミアム',
       lockLead: BILLING_ON ? '無料プランは直近30日間を見られます。記録はそれより前の分もずっと残っているので、プレミアムにすると最初からさかのぼって見られます。' : '無料プランは直近30日間を見られます。それより前の記録も残っています（プレミアムは準備中です）。',
       plans: 'プランを見る', csv: 'CSVで保存', csvLock: 'CSVで保存（プレミアム）',
+      by: { t: '分け方', l: 'ラベル', p: 'プロジェクト' }, byHint: 'ラベルにプロジェクトを付けると、ここに分かれて出ます（タイマー設定の名前の ▾ → 鉛筆）。',
+      cmpUp: function (d) { return '前の7日より ＋' + d; }, cmpDn: function (d) { return '前の7日より −' + d; }, cmpEq: '前の7日と同じくらい',
+      longT: function (d, v) { return d + 'に' + v + 'の長い記録があります'; }, longL: '止め忘れなら、時間を直すか消せます。', longGo: 'この日を見て直す', longOk: 'このままでよい',
+      pg: { t: '今週のプロジェクト目標', edit: '目標を決める', chg: '目標を変える', left: function (d) { return 'あと ' + d; }, done: '🎉 達成！', of: function (a, b) { return a + ' / ' + b; }, perW: '1週間の目標（時間）', none: 'プロジェクトごとに「英語 週5時間」のような目標を決めると、今週あとどれくらいかが見えます。', noPj: '先にプロジェクトを作ると、目標を決められます。', mk: 'プロジェクトを作る', save: '保存', cancel: 'やめる', note: '週は日曜はじまり。0か空らんで目標なし。休憩は数えません。', lockT: 'プロジェクトごとの週の目標はプレミアム', exT: '見本', ex: [['📚 英語', 13200, 18000], ['💼 副業', 16200, 14400]] },
       outTitle: 'ログインすると、あなたのデータが見られます',
       outLead: '無料ログインで、記録はずっと保存。直近30日間の作業の時間・使った日数・連続日数と、プロジェクトやラベルごとのグラフが見られます。',
       outBtn: 'Googleで無料ログイン', reBtn: 'もう一度ログイン', sample: '見本',
@@ -56,6 +60,10 @@
       lockTitle: 'Look back at everything since day one with Premium',
       lockLead: BILLING_ON ? 'The free plan shows the last 30 days. Older records are kept for good, so with Premium you can look back to day one.' : 'The free plan shows the last 30 days. Older records are kept (Premium is coming soon).',
       plans: 'See plans', csv: 'Save as CSV', csvLock: 'Save as CSV (Premium)',
+      by: { t: 'Group by', l: 'Label', p: 'Project' }, byHint: 'Give a label a project and it shows up here on its own (timer settings: ▾ next to the name → pencil).',
+      cmpUp: function (d) { return '+' + d + ' vs. previous 7 days'; }, cmpDn: function (d) { return '−' + d + ' vs. previous 7 days'; }, cmpEq: 'About the same as the previous 7 days',
+      longT: function (d, v) { return 'There is a long record of ' + v + ' on ' + d; }, longL: 'If you forgot to stop it, you can fix the time or delete it.', longGo: 'Open that day to fix it', longOk: 'It is correct',
+      pg: { t: 'Project goals this week', edit: 'Set goals', chg: 'Change goals', left: function (d) { return d + ' to go'; }, done: '🎉 Goal reached!', of: function (a, b) { return a + ' / ' + b; }, perW: 'Weekly goal (hours)', none: 'Set a weekly goal for each project, like "Spanish, 5 hours a week", and see how much is left this week.', noPj: 'Create a project first, then set a goal for it.', mk: 'Create a project', save: 'Save', cancel: 'Cancel', note: 'Weeks start on Sunday. 0 or blank means no goal. Breaks are not counted.', lockT: 'Weekly goals by project are a Premium feature', exT: 'Example', ex: [['📚 Spanish', 13200, 18000], ['💼 Side project', 16200, 14400]] },
       outTitle: 'Sign in to see your data',
       outLead: 'With a free account your records are kept for good, and you can see the last 30 days: work time, days used, your streak, and charts by project and label.',
       outBtn: 'Sign in free with Google', reBtn: 'Sign in again', sample: 'Sample',
@@ -82,6 +90,10 @@
       lockTitle: 'Con Premium ves todo desde el primer día',
       lockLead: BILLING_ON ? 'El plan gratis muestra los últimos 30 días. Los registros anteriores se guardan siempre, así que con Premium puedes verlos desde el primer día.' : 'El plan gratis muestra los últimos 30 días. Los registros anteriores se guardan (Premium llegará pronto).',
       plans: 'Ver planes', csv: 'Guardar como CSV', csvLock: 'Guardar como CSV (Premium)',
+      by: { t: 'Agrupar por', l: 'Etiqueta', p: 'Proyecto' }, byHint: 'Asigna un proyecto a una etiqueta y aparecerá aquí por separado (ajustes: ▾ junto al nombre → lápiz).',
+      cmpUp: function (d) { return '+' + d + ' que los 7 días anteriores'; }, cmpDn: function (d) { return '−' + d + ' que los 7 días anteriores'; }, cmpEq: 'Casi igual que los 7 días anteriores',
+      longT: function (d, v) { return 'Hay un registro largo de ' + v + ' el ' + d; }, longL: 'Si olvidaste detenerlo, puedes corregir el tiempo o borrarlo.', longGo: 'Abrir ese día y corregir', longOk: 'Está bien así',
+      pg: { t: 'Metas por proyecto esta semana', edit: 'Poner metas', chg: 'Cambiar metas', left: function (d) { return 'faltan ' + d; }, done: '🎉 ¡Meta cumplida!', of: function (a, b) { return a + ' / ' + b; }, perW: 'Meta semanal (horas)', none: 'Pon una meta semanal para cada proyecto, como «Inglés, 5 horas por semana», y mira cuánto te falta.', noPj: 'Primero crea un proyecto y luego ponle una meta.', mk: 'Crear un proyecto', save: 'Guardar', cancel: 'Cancelar', note: 'La semana empieza el lunes. 0 o vacío = sin meta. Los descansos no cuentan.', lockT: 'Las metas semanales por proyecto son de Premium', exT: 'Ejemplo', ex: [['📚 Inglés', 13200, 18000], ['💼 Proyecto propio', 16200, 14400]] },
       outTitle: 'Inicia sesión para ver tus datos',
       outLead: 'Con una cuenta gratis tus registros se guardan siempre y ves los últimos 30 días: tiempo de trabajo, días de uso, tu racha y gráficos por proyecto y etiqueta.',
       outBtn: 'Entrar gratis con Google', reBtn: 'Vuelve a iniciar sesión', sample: 'Ejemplo',
@@ -106,9 +118,9 @@
       note: function (n) { return '無料プランは直近' + n + '日間を見られます。'; },
       hours: ['0時', '6時', '12時', '18時', '24時'],
       lg: { later: '＋ あとから記録', more: 'もっと見る', none: '記録なし', open: function (d, v) { return d + ' ' + v + '（くわしく見る）'; }, memo: 'メモ', memoPh: '例：3章まで終わった', lockMore: 'それより前の日はプレミアムで見られます' },
-      yr: { m: '月', y: '年', range: '表示する範囲', title: function (y) { return y + '年'; }, prev: '前の年', next: '次の年', lockT: '1年分のカレンダーはプレミアム', lockL: '1年の積み上げを1枚で見渡せます。日を押すとその日のログへ。', mon: function (m) { return (m + 1) + '月'; } },
+      yr: { m: '月', y: '年', range: '表示する範囲', title: function (y) { return y + '年'; }, prev: '前の年', next: '次の年', lockT: '1年分のカレンダーはプレミアム', lockL: '1年の積み上げを1枚で見渡せます。日を押すとその日の記録も見られます。', mon: function (m) { return (m + 1) + '月'; } },
       fl: { lbl: 'ラベル', pj: 'プロジェクト', all: 'すべて' },
-      cm: { bar: '帯', pie: '円', mode: '表示' },
+      cm: { label: 'ラベル', pie: '円', mode: '表示' }, pick: '日を押すと、その日の記録がここに出ます。', moreN: function (n) { return '＋' + n; },
       promo: {
         cal: ['前の月も、始めた日からずっと見返せる', 'プレミアムなら、カレンダーを最初の記録までさかのぼれます。'],
         log: ['30日より前のログも', '記録は無料でもずっと保存されています。プレミアムで始めた日までさかのぼれます。'],
@@ -129,9 +141,9 @@
       note: function (n) { return 'The free plan shows the last ' + n + ' days.'; },
       hours: ['0', '6', '12', '18', '24'],
       lg: { later: '+ Log past time', more: 'Show more', none: 'No record', open: function (d, v) { return d + ', ' + v + ' (show details)'; }, memo: 'Note', memoPh: 'e.g. finished chapter 3', lockMore: 'Earlier days are available with Premium' },
-      yr: { m: 'Month', y: 'Year', range: 'Range', title: function (y) { return String(y); }, prev: 'Previous year', next: 'Next year', lockT: 'The year calendar is Premium', lockL: 'See a whole year of effort on one page. Tap a day to open its log.', mon: function (m) { return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m]; } },
+      yr: { m: 'Month', y: 'Year', range: 'Range', title: function (y) { return String(y); }, prev: 'Previous year', next: 'Next year', lockT: 'The year calendar is Premium', lockL: 'See a whole year of effort on one page. Tap a day to see its records.', mon: function (m) { return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m]; } },
       fl: { lbl: 'Labels', pj: 'Project', all: 'All' },
-      cm: { bar: 'Bars', pie: 'Pies', mode: 'View' },
+      cm: { label: 'Labels', pie: 'Pies', mode: 'View' }, pick: 'Tap a day to see its records here.', moreN: function (n) { return '+' + n; },
       promo: {
         cal: ['Look back at every month since day one', 'With Premium, the calendar goes all the way back to your first record.'],
         log: ['Your log from more than 30 days ago', 'Your records are kept for good, even for free. Premium lets you look back to day one.'],
@@ -152,9 +164,9 @@
       note: function (n) { return 'El plan gratis muestra los últimos ' + n + ' días.'; },
       hours: ['0', '6', '12', '18', '24'],
       lg: { later: '+ Añadir tiempo pasado', more: 'Ver más', none: 'Sin registro', open: function (d, v) { return d + ', ' + v + ' (ver detalles)'; }, memo: 'Nota', memoPh: 'p. ej. terminé el capítulo 3', lockMore: 'Los días anteriores están en Premium' },
-      yr: { m: 'Mes', y: 'Año', range: 'Rango', title: function (y) { return String(y); }, prev: 'Año anterior', next: 'Año siguiente', lockT: 'El calendario anual es Premium', lockL: 'Mira todo un año de esfuerzo en una página. Toca un día para abrir su registro.', mon: function (m) { return ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][m]; } },
+      yr: { m: 'Mes', y: 'Año', range: 'Rango', title: function (y) { return String(y); }, prev: 'Año anterior', next: 'Año siguiente', lockT: 'El calendario anual es Premium', lockL: 'Mira todo un año de esfuerzo en una página. Toca un día para ver sus registros.', mon: function (m) { return ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][m]; } },
       fl: { lbl: 'Etiquetas', pj: 'Proyecto', all: 'Todo' },
-      cm: { bar: 'Barras', pie: 'Círculos', mode: 'Vista' },
+      cm: { label: 'Etiquetas', pie: 'Círculos', mode: 'Vista' }, pick: 'Toca un día para ver sus registros aquí.', moreN: function (n) { return '+' + n; },
       promo: {
         cal: ['Revisa todos los meses desde el primer día', 'Con Premium, el calendario llega hasta tu primer registro.'],
         log: ['Tu registro de hace más de 30 días', 'Tus registros se guardan siempre, también gratis. Con Premium puedes volver al primer día.'],
@@ -240,7 +252,7 @@
     box.querySelector('.ttd-x').focus();
     S.dayEv = 0;
     S.view = src === 'today' ? 'day' : src === 'cal' ? 'cal' : 'period';
-    if (src === 'today') { S.day = today0(); S.dayOpen = true; }
+    if (src === 'today' || src === 'cal') { S.day = today0(); S.dayOpen = true; S.month = null; S.calYear = false; S.year = 0; }
     S.from = src || '';
     ev('data_open', { from: src || '', member: member() });
     start();
@@ -274,12 +286,13 @@
     S.sb = sb;
     if (!window.__ttPremium && S.period !== '7d' && S.period !== '30d') S.period = '7d';
     if (S.view === 'day') ev('day_view', { from: S.from, member: member() });
+    if (S.view === 'cal') ev('cal_view', { member: member(), from: 'head' });
     await show();
   }
   /* いまの表示（1日／期間）を読み込んで描く */
   async function show() {
     try {
-      if (S.view === 'day') { await loadLog(S.sb); if (S.dayOpen && S.day) await loadDay(S.sb); } else if (S.view === 'cal') await loadCal(S.sb); else await load(S.sb);
+      if (S.view === 'day') { await loadLog(S.sb); if (S.dayOpen && S.day) await loadDay(S.sb); } else if (S.view === 'cal') { await loadCal(S.sb); if (calDayOn()) await loadDay(S.sb); } else await load(S.sb);
     } catch (e) { body.textContent = ''; body.appendChild(el('p', { cls: 'ttd-msg err', role: 'status', text: T.err })); return; }
     if (S.view === 'day') renderLog(); else if (S.view === 'cal') renderCal(); else render(false);
   }
@@ -306,7 +319,8 @@
   async function load(sb) {
     var key = S.period;
     if (S.data && S.loadedFor === key && Date.now() - S.data.at < 60000) return;
-    var st = periodStart(S.period);
+    var st0 = periodStart(S.period), st = st0;
+    if (S.period === '7d') { st = new Date(st0); st.setDate(st.getDate() - 7); } // 12/31: 前の7日とくらべるため、もう7日前から読む
     var logs = await all(function (a, b) {
       var q = sb.from('usage_logs').select('id,started_at,total_secs,timer_id,completed,config').eq('product', PRODUCT);
       if (st) q = q.gte('started_at', st.toISOString());
@@ -324,6 +338,10 @@
     setLM(sd);
     S.sb = sb;
     S.data = prepare(logs, segs, rt.error ? [] : rt.data || [], rp.error ? [] : rp.data || [], (sd.breaks && typeof sd.breaks === 'object') ? sd.breaks : {}, st);
+    S.data.prev = st0 && st < st0 ? S.data.list.filter(function (e) { return e.t < st0; }) : null;
+    if (S.data.prev) S.data.list = S.data.list.filter(function (e) { return e.t >= st0; });
+    S.data.start = st0;
+    S.data.pjGoal = cleanPjGoal(sd.pjGoal);
     S.loadedFor = key;
     if (S.filter !== 'all' && S.filter !== '__none' && !S.data.pjNames[S.filter]) S.filter = 'all';
   }
@@ -382,7 +400,7 @@
     // 11/15: ラベルでもしぼれる（複数）。選んだラベルの区切りだけを数える
     var LS = null;
     if (S.labels && S.labels.length) { LS = {}; S.labels.forEach(function (l) { LS[l] = 1; }); }
-    var mode = (F === 'all' && D.projects.length && !LS) ? 'pj' : 'label';
+    var mode = (F === 'all' && D.projects.length && !LS && byMode() === 'pj') ? 'pj' : 'label'; // 12/31: 最初はラベルで分ける
     var rows = D.list.filter(function (e) {
       return e.parts.some(function (p) { return (F === 'all' || p.pj === F) && (!LS || LS[p.label]); });
     });
@@ -429,26 +447,172 @@
     return { mode: mode, rows: rows, B: B, series: shown, tot: tot, labels: labels, brkL: brkL, timers: timers, work: work, brk: brk, days: Object.keys(days).length };
   }
 
+  // 12/31: 棒グラフの分け方（ラベル／プロジェクト）。選んだものを端末に覚える
+  function byMode() { try { return localStorage.getItem('tt-data-by') === 'pj' ? 'pj' : 'label'; } catch (e) { return 'label'; } }
+  function bySeg() {
+    var seg = el('div', { cls: 'ttd-tabs ttd-by', role: 'group', 'aria-label': T.by.t }), cur = byMode();
+    [['label', T.by.l], ['pj', T.by.p]].forEach(function (m) {
+      var on = cur === m[0];
+      var b = el('button', { type: 'button', cls: 'ttd-tab' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', text: m[1] });
+      b.addEventListener('click', function () {
+        if (on) return;
+        try { localStorage.setItem('tt-data-by', m[0]); } catch (e) {}
+        ev('data_by', { by: m[0] });
+        keepScroll(function () { render(false); });
+        var f = body.querySelector('.ttd-by .on'); if (f) f.focus({ preventScroll: true });
+      });
+      seg.appendChild(b);
+    });
+    return seg;
+  }
+  // 描き直してもスクロールの位置を保つ
+  function keepScroll(fn) { var y = body.scrollTop; fn(); body.scrollTop = y; }
+  // 前の7日の作業時間（いまのしぼり込みと同じ条件で）
+  function prevWork(D) {
+    var LS = null, w = 0; if (S.labels.length) { LS = {}; S.labels.forEach(function (l) { LS[l] = 1; }); }
+    D.prev.forEach(function (e) { e.parts.forEach(function (p) { if ((LS && !LS[p.label]) || (S.filter !== 'all' && p.pj !== S.filter) || isBreak(D, p.label)) return; w += p.secs; }); });
+    return w;
+  }
+  function cmpText(D, work) {
+    if (!D.prev || !D.prev.length) return '';
+    var d = work - prevWork(D);
+    return Math.abs(d) < 300 ? T.cmpEq : d > 0 ? T.cmpUp(T.dur(d)) : T.cmpDn(T.dur(-d));
+  }
+
+  /* ---------- 長すぎる記録（止め忘れかも）のお知らせ（12/31） ---------- */
+  var LONG = 6 * 3600;
+  function longOk() { try { var a = JSON.parse(localStorage.getItem('tt-long-ok') || '[]'); return Array.isArray(a) ? a.map(String) : []; } catch (e) { return []; } }
+  function longNote(D) {
+    var ok = longOk(), hit = null, hv = 0, act = window.__ttActiveLogs ? window.__ttActiveLogs() : [];
+    D.list.forEach(function (e) {
+      if (ok.indexOf(String(e.id)) >= 0 || act.indexOf(e.id) >= 0) return;
+      var v = 0; e.parts.forEach(function (p) { v += p.secs; });
+      if (v >= LONG && v > hv) { hit = e; hv = v; }
+    });
+    if (!hit) return null;
+    var go = el('button', { type: 'button', cls: 'ttd-btn', text: T.longGo }), okb = el('button', { type: 'button', cls: 'ttd-csv', text: T.longOk });
+    var box = el('aside', { cls: 'ttd-long' }, [el('p', { cls: 'ttd-long-t', text: '⏰ ' + T.longT(TD.date(hit.t), T.dur(hv)) }), el('p', { cls: 'ttd-long-l', text: T.longL }), el('div', { cls: 'ttd-long-b' }, [go, okb])]);
+    go.addEventListener('click', function () {
+      ev('long_fix', {}); go.disabled = true;
+      S.day = dayStart(hit.t); S.month = monthStart(hit.t); S.calYear = false; S.view = 'cal'; S.toDay = true; S.filter = 'all'; S.labels = [];
+      show();
+    });
+    okb.addEventListener('click', function () {
+      var a = longOk(); a.push(String(hit.id)); try { localStorage.setItem('tt-long-ok', JSON.stringify(a.slice(-100))); } catch (e) {}
+      ev('long_ok', {}); keepScroll(function () { render(false); });
+    });
+    return box;
+  }
+
+  /* ---------- プロジェクトごとの週の目標（12/31、プレミアム） ----------
+   * 保存: settings.data.pjGoal = { プロジェクトID: 1週間の分 }。休憩は数えない */
+  function cleanPjGoal(g) {
+    var o = {};
+    if (g && typeof g === 'object' && !Array.isArray(g)) Object.keys(g).slice(0, 100).forEach(function (k) { var v = Math.round(Number(g[k])); if (/^[0-9a-zA-Z-]{1,40}$/.test(k) && v > 0 && v <= 10080) o[k] = v; });
+    return o;
+  }
+  function weekStart() { var d = today0(), w = d.getDay(); d.setDate(d.getDate() - (TD.cal.mon ? (w + 6) % 7 : w)); return d; }
+  function weekByPj(D) {
+    var w0 = weekStart(), o = {};
+    D.list.forEach(function (e) { if (e.t < w0) return; e.parts.forEach(function (p) { if (p.pj === '__none' || isBreak(D, p.label)) return; o[p.pj] = (o[p.pj] || 0) + p.secs; }); });
+    return o;
+  }
+  function pjGoalRow(name, cls, v, g) {
+    var pc = Math.min(100, Math.floor(v / g * 100)), G = T.pg;
+    var fill = el('span', { cls: cls }); fill.style.width = pc + '%';
+    return el('li', { cls: 'ttd-pg-r' + (v >= g ? ' ok' : '') }, [
+      el('span', { cls: 'ttd-pg-n' }, [el('span', { cls: 'ttd-sw ' + cls, 'aria-hidden': 'true' }), el('span', { text: name })]),
+      el('span', { cls: 'ttd-pg-v' }, [el('b', { text: v >= g ? G.done : G.left(T.dur(Math.max(60, g - v))) }), el('span', { text: G.of(T.dur(v), T.dur(g)) })]),
+      el('span', { cls: 'ttd-pg-bar', 'aria-hidden': 'true' }, [fill])
+    ]);
+  }
+  function pjGoalSec(D, sample) {
+    var G = T.pg, prem = !!window.__ttPremium || sample, sec = el('section', { cls: 'ttd-sec ttd-pg' }), goals = D.pjGoal || {};
+    var act = D.projects.filter(function (p) { return goals[p.id]; });
+    var head = el('div', { cls: 'ttd-pg-h' }, [el('h3', { text: '🎯 ' + G.t })]);
+    sec.appendChild(head);
+    if (!prem) {
+      sec.appendChild(el('p', { cls: 'ttd-pg-l', text: G.none }));
+      sec.appendChild(el('div', { cls: 'ttd-pg-ex' }, [el('span', { cls: 'ttd-badge', text: G.exT }), el('ul', { cls: 'ttd-pg-u' }, G.ex.map(function (x, i) { return pjGoalRow(x[0], 's' + (i + 1), x[1], x[2]); }))]));
+      var a = el('a', { cls: 'ttd-btn', href: ACCT + '#acct-plans', text: T.plans });
+      a.addEventListener('click', function () { ev('pj_goal_cta', {}); ev('data_see_plans', { view: 'period', from: 'pj_goal' }); });
+      sec.appendChild(el('p', { cls: 'ttd-pg-lock' }, [el('span', { text: '🔒 ' + G.lockT }), a]));
+      return sec;
+    }
+    if (!D.projects.length) {
+      sec.appendChild(el('p', { cls: 'ttd-pg-l', text: G.none + ' ' + G.noPj }));
+      sec.appendChild(el('a', { cls: 'ttd-csv ttd-pg-mk', href: ACCT, text: G.mk }));
+      return sec;
+    }
+    if (act.length) {
+      var wk = weekByPj(D);
+      sec.appendChild(el('ul', { cls: 'ttd-pg-u' }, act.map(function (p) { return pjGoalRow(p.name, 's' + (D.projects.indexOf(p) % 8 + 1), wk[p.id] || 0, goals[p.id] * 60); })));
+    } else sec.appendChild(el('p', { cls: 'ttd-pg-l', text: G.none }));
+    if (sample) return sec;
+    var eb = el('button', { type: 'button', cls: 'ttd-csv ttd-pg-e', 'aria-expanded': 'false', text: act.length ? G.chg : G.edit });
+    head.appendChild(eb);
+    var form = null;
+    eb.addEventListener('click', function () {
+      if (form) { form.remove(); form = null; eb.setAttribute('aria-expanded', 'false'); return; }
+      ev('pj_goal_open', {}); eb.setAttribute('aria-expanded', 'true');
+      var ins = [];
+      form = el('div', { cls: 'ttd-edit ttd-pg-f', role: 'group', 'aria-label': G.perW }, [el('b', { text: G.perW })]);
+      D.projects.forEach(function (p) {
+        var inp = el('input', { type: 'number', min: '0', max: '168', step: '0.5', inputmode: 'decimal', value: goals[p.id] ? String(Math.round(goals[p.id] / 60 * 100) / 100) : '', placeholder: '0', 'aria-label': p.name + ' ' + G.perW });
+        ins.push([p.id, inp]);
+        form.appendChild(el('label', { cls: 'ttd-pg-i' }, [el('span', { text: p.name }), inp]));
+      });
+      form.appendChild(el('p', { cls: 'ttd-hint', text: G.note }));
+      var sv = el('button', { type: 'button', cls: 'ttd-edit-save', text: G.save }), cl = el('button', { type: 'button', cls: 'ttd-edit-cancel', text: G.cancel });
+      form.appendChild(el('div', { cls: 'ttd-edit-btns' }, [sv, cl]));
+      cl.addEventListener('click', function () { eb.click(); eb.focus(); });
+      sv.addEventListener('click', async function () {
+        var ng = {}; ins.forEach(function (x) { var v = Number(x[1].value); if (v > 0) ng[x[0]] = Math.min(10080, Math.round(v * 60)); });
+        ng = cleanPjGoal(ng); sv.disabled = true;
+        var ok = await savePjGoal(ng);
+        if (!ok) { sv.disabled = false; if (!form.querySelector('.err')) form.appendChild(el('p', { cls: 'ttd-msg err', role: 'alert', text: T.err })); return; }
+        D.pjGoal = ng; ev('pj_goal_set', { n: Object.keys(ng).length });
+        keepScroll(function () { render(false); }); var f = body.querySelector('.ttd-pg-e'); if (f) f.focus({ preventScroll: true });
+      });
+      sec.appendChild(form); if (ins[0]) ins[0][1].focus({ preventScroll: true });
+    });
+    return sec;
+  }
+  async function savePjGoal(g) {
+    try {
+      var r = await S.sb.from('settings').select('data').eq('product', PRODUCT).maybeSingle();
+      if (r.error) return false;
+      var base = (r.data && r.data.data && typeof r.data.data === 'object') ? r.data.data : {};
+      var data = Object.assign({}, base, { pjGoal: g });
+      if (JSON.stringify(data).length > 15000) return false;
+      var w = await S.sb.from('settings').upsert({ product: PRODUCT, data: data }, { onConflict: 'user_id,product' });
+      return !w.error;
+    } catch (e) { return false; }
+  }
+
   /* ---------- 表示 ---------- */
   function render(sample) {
     var D = S.data;
     body.textContent = '';
     if (!sample) { body.appendChild(viewTabs()); body.appendChild(controls(D)); }
     var C = compute(D);
-    var wrap = el('div', { cls: 'ttd-main' });
+    var wrap = el('div', { cls: 'ttd-main ttd-stat' });
     body.appendChild(wrap);
+    var lnote = sample ? null : longNote(D); if (lnote) wrap.appendChild(lnote);
     // まとめ
     var nDays = S.period === '7d' ? 7 : S.period === '30d' ? 30 : 0;
     var streak = 0;
     try { var st = JSON.parse(sessionStorage.getItem('tt-stats3') || 'null'); if (st) streak = st.n || 0; } catch (e) {}
     if (sample) streak = 5;
-    function tile(label, value, sub) { return el('div', { cls: 'ttd-tile' }, [el('p', { cls: 'ttd-tile-v', text: value }), el('p', { cls: 'ttd-tile-l', text: label }), sub ? el('p', { cls: 'ttd-tile-s', text: sub }) : null]); }
+    var cmp = cmpText(D, C.work);
+    function tile(label, value, sub) { return el('div', { cls: 'ttd-tile' }, [el('p', { cls: 'ttd-tile-v', text: value }), el('p', { cls: 'ttd-tile-l', text: label }), sub ? el('p', { cls: 'ttd-tile-s' + (sub === cmp && cmp ? ' cmp' : ''), text: sub }) : null]); }
     wrap.appendChild(el('div', { cls: 'ttd-tiles' }, [
-      tile(T.work, T.dur(C.work), T.workSub), tile(T.days, T.daysV(C.days, nDays)), tile(T.runs, T.runsV(C.rows.length)), tile(T.streak, T.streakV(streak))
+      tile(T.work, T.dur(C.work), cmp || T.workSub), tile(T.days, T.daysV(C.days, nDays)), tile(T.runs, T.runsV(C.rows.length)), tile(T.streak, T.streakV(streak))
     ]));
-    if (!C.rows.length) { wrap.appendChild(el('p', { cls: 'ttd-msg', text: T.empty })); return; }
+    if (!C.rows.length) { wrap.appendChild(el('p', { cls: 'ttd-msg', text: T.empty })); if (!sample) wrap.appendChild(pjGoalSec(D, false)); return; }
     // 積み上げ縦棒
-    wrap.appendChild(chart(C));
+    wrap.appendChild(chart(C, sample));
+    wrap.appendChild(pjGoalSec(D, sample));
     // 合計の表
     if (C.mode === 'pj') wrap.appendChild(pieTable(T.byPj, C.series.map(function (s) { return { name: s.name, cls: s.cls, secs: C.tot[s.k] }; }), C.work));
     var lrows = Object.keys(C.labels).sort(function (a, b) { return C.labels[b] - C.labels[a]; });
@@ -608,6 +772,7 @@
     var sec = el('section', { cls: 'ttd-sec' });
     sec.appendChild(el('div', { cls: 'ttd-dsum' }, [el('h3', { text: C.total }), el('p', { cls: 'ttd-dsum-v', text: T.dur(total) })]));
     sec.appendChild(el('p', { cls: 'ttd-cal-stat' }, [el('span', { text: C.days(nRec) }), best >= 2 ? el('span', { text: C.best(best) }) : null]));
+    var selY = calDayOn() ? dayKey(S.day) : '';
     var ys = el('div', { cls: 'ttd-year' });
     for (var mo = 0; mo < 12; mo++) {
       var mt = 0, nd = new Date(y, mo + 1, 0).getDate();
@@ -618,14 +783,11 @@
       for (var dd = 1; dd <= nd; dd++) {
         (function (date) {
           var k = dayKey(date), secs = A.days[k] || 0, lv = heatLv(secs); mt += secs;
-          var cls = 'ttd-yd h' + lv + (date.getTime() === t0.getTime() ? ' today' : '');
+          var cls = 'ttd-yd h' + lv + (date.getTime() === t0.getTime() ? ' today' : '') + (selY === k ? ' sel' : '');
           if (date > t0) { g.appendChild(el('span', { cls: cls + ' future', 'aria-hidden': 'true' })); return; }
           var b = el('button', { type: 'button', cls: cls, 'aria-label': C.open(date, secs >= 60 ? T.dur(secs) : C.none), title: (date.getMonth() + 1) + '/' + date.getDate() + (secs >= 60 ? ' ' + T.dur(secs) : '') });
-          b.addEventListener('click', function () {
-            S.day = date; S.dayOpen = true; S.view = 'day';
-            var nb = daysBack(date) + 1; if (!S.logDays || S.logDays < nb) { S.logDays = nb; S.ld = null; }
-            S.scrollDay = true; ev('cal_day', { back: daysBack(date), year: 1 }); show();
-          });
+          if (selY === k) b.setAttribute('aria-current', 'date');
+          b.addEventListener('click', function () { pickDay(date, true); });
           g.appendChild(b);
         })(new Date(y, mo, dd));
       }
@@ -638,7 +800,8 @@
     [1, 2, 3, 4].forEach(function (k) { lg.appendChild(el('i', { cls: 'ttd-yd h' + k })); });
     lg.appendChild(el('span', { text: C.long }));
     sec.appendChild(lg);
-    wrap.appendChild(sec);
+    wrap.appendChild(el('div', { cls: 'ttd-cal2' }, [sec, calDayPane()]));
+    toDayPane();
   }
 
   /* ---------- 日ごとの集計（カレンダーとログで共通、11/17） ---------- */
@@ -775,7 +938,7 @@
     return wrap.childNodes.length ? wrap : null;
   }
 
-  /* ---------- カレンダー（11/16〜）: 日ごとにラベルの帯か円。押すとその日のログ ---------- */
+  /* ---------- カレンダー（11/16〜、12/31 作り直し）: 日ごとにラベルか円。押すと同じ画面にその日の記録 ---------- */
   function monthStart(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
   function freeLimit() { return window.__ttPremium ? null : new Date(today0().getTime() - (FREE_DAYS - 1) * 86400000); }
   async function loadCal(sb) {
@@ -798,7 +961,60 @@
   }
   function shortDur(s) { var m = Math.round(s / 60); if (m < 60) return m + 'm'; var h = Math.floor(m / 60), r = m % 60; return h + 'h' + (r ? (r < 10 ? '0' : '') + r : ''); }
   // 11/17: 最初は円グラフ。帯を選んだ人だけ帯
-  function calMode() { try { return localStorage.getItem('tt-cal-mode') === 'bar' ? 'bar' : 'pie'; } catch (e) { return 'pie'; } }
+  // 12/31: 最初は「ラベル」（その日にしたことを色つきの名前で）。ドーナツ版は今までどおりドーナツ。帯はやめた
+  function calMode() { var d = DTM ? 'pie' : 'label'; try { var m = localStorage.getItem('tt-cal-mode2'); return m === 'pie' || m === 'label' ? m : d; } catch (e) { return d; } }
+  function dayStart(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); return d; }
+  // 選んだ日が、いま表示している月（年）の中にあって見られる日か
+  function calDayOn() {
+    if (!S.day || S.day > today0()) return false;
+    var lim = freeLimit(); if (lim && S.day < lim) return false;
+    if (S.calYear && window.__ttPremium) return S.day.getFullYear() === S.year;
+    return !!S.month && S.day.getFullYear() === S.month.getFullYear() && S.day.getMonth() === S.month.getMonth();
+  }
+  // 日を押した: 画面を移らず、同じ画面の下（PC は右）にその日の記録を出す
+  var pickN = 0;
+  async function pickDay(date, year) {
+    var my = ++pickN; S.day = date; S.showTiny = false;
+    var p = { back: daysBack(date) }; if (year) p.year = 1;
+    ev('cal_day', p); ev('day_view', { from: 'cal', member: member() });
+    var pane = body.querySelector('.ttd-calday'); if (pane) pane.setAttribute('aria-busy', 'true');
+    try { await loadDay(S.sb); } catch (e) { if (my === pickN && pane) { pane.textContent = ''; pane.appendChild(el('p', { cls: 'ttd-msg err', role: 'status', text: T.err })); pane.removeAttribute('aria-busy'); } return; }
+    if (my !== pickN || S.view !== 'cal') return;
+    S.toDay = true; keepScroll(renderCal);
+    var b = body.querySelector('.ttd-cal-c.sel, .ttd-yd.sel'); if (b) b.focus({ preventScroll: true });
+  }
+  function calDayPane() {
+    var pane = el('section', { cls: 'ttd-calday', 'aria-live': 'polite' });
+    if (S.flash) { pane.appendChild(el('p', { cls: 'ttd-msg ttd-ok', role: 'status', text: S.flash })); S.flash = null; }
+    if (!calDayOn() || !S.dd || S.dd.key !== dayKey(S.day)) { pane.appendChild(el('p', { cls: 'ttd-calday-p', text: TD.pick })); return pane; }
+    var back = daysBack(S.day), sub = back === 0 ? TD.today : back === 1 ? TD.yday : '';
+    pane.appendChild(el('h3', { cls: 'ttd-calday-h' }, [el('span', { text: TD.date(S.day) }), sub ? el('span', { cls: 'ttd-calday-s', text: sub }) : null]));
+    renderDayDetail(pane);
+    return pane;
+  }
+  // スマホなど1列のとき、押した日の記録が見えるところまで動かす（カレンダーも少し残す）
+  function toDayPane() {
+    if (!S.toDay) return; S.toDay = false;
+    setTimeout(toDayNow, 40); // 描き直し・スクロール位置の復元が終わってから
+  }
+  function toDayNow() {
+    var pane = body.querySelector('.ttd-calday'); if (!pane) return;
+    var b = body.getBoundingClientRect(), r = pane.getBoundingClientRect();
+    if (r.top > b.bottom - 220) body.scrollTo({ top: body.scrollTop + r.top - b.top - b.height * 0.45, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    else if (r.top < b.top) body.scrollTo({ top: body.scrollTop + r.top - b.top - 12 });
+  }
+  // マスの中の「ラベル」。広い画面は名前＋時間を4つまで、スマホは名前だけ2つまで（出し分けは CSS）
+  function calChips(o) {
+    var ks = Object.keys(o).filter(function (k) { return o[k] >= 60; }).sort(function (a, b) { return o[b] - o[a]; });
+    var w = el('span', { cls: 'ttd-chips' });
+    ks.slice(0, 4).forEach(function (lb, i) {
+      var c = lcOf(lb || T.noLabel);
+      w.appendChild(el('span', { cls: 'ttd-chip ' + c + (isLt(c) ? ' dk' : '') + (i > 1 ? ' x' : '') }, [el('span', { cls: 'ttd-chip-n', text: lb || T.noLabel }), el('span', { cls: 'ttd-chip-t', text: shortDur(o[lb]) })]));
+    });
+    if (ks.length > 2) w.appendChild(el('span', { cls: 'ttd-chip-m nar', text: TD.moreN(ks.length - 2) }));
+    if (ks.length > 4) w.appendChild(el('span', { cls: 'ttd-chip-m wid', text: TD.moreN(ks.length - 4) }));
+    return w;
+  }
   function renderCal() {
     if (S.calYear) { renderYear(); return; }
     var C = TD.cal, cd = S.cd, m0 = new Date(S.month), y = m0.getFullYear(), mo = m0.getMonth();
@@ -831,10 +1047,10 @@
     // 表示の切り替え（帯／円）とフィルタ
     var tools = el('div', { cls: 'ttd-ctools' });
     var seg = el('div', { cls: 'ttd-tabs ttd-cmode', role: 'group', 'aria-label': TD.cm.mode });
-    [['bar', TD.cm.bar], ['pie', TD.cm.pie]].forEach(function (m) {
+    [['label', TD.cm.label], ['pie', TD.cm.pie]].forEach(function (m) {
       var on = mode === m[0];
       var b = el('button', { type: 'button', cls: 'ttd-tab' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', text: m[1] });
-      b.addEventListener('click', function () { if (on) return; try { localStorage.setItem('tt-cal-mode', m[0]); } catch (e) {} ev('cal_mode', { mode: m[0] }); renderCal(); var f = body.querySelector('.ttd-cmode .on'); if (f) f.focus(); });
+      b.addEventListener('click', function () { if (on) return; try { localStorage.setItem('tt-cal-mode2', m[0]); } catch (e) {} ev('cal_mode', { mode: m[0] }); renderCal(); var f = body.querySelector('.ttd-cmode .on'); if (f) f.focus(); });
       seg.appendChild(b);
     });
     tools.appendChild(seg);
@@ -851,19 +1067,20 @@
     var sec = el('section', { cls: 'ttd-sec' });
     sec.appendChild(el('div', { cls: 'ttd-dsum' }, [el('h3', { text: C.total }), el('p', { cls: 'ttd-dsum-v', text: T.dur(total) })]));
     sec.appendChild(el('p', { cls: 'ttd-cal-stat' }, [el('span', { text: C.days(nRec) }), best >= 2 ? el('span', { text: C.best(best) }) : null]));
-    var grid = el('div', { cls: 'ttd-cal' + (mode === 'pie' ? ' pie' : ''), role: 'grid', 'aria-label': C.month(m0) });
+    var grid = el('div', { cls: 'ttd-cal' + (mode === 'pie' ? ' pie' : ' lab'), role: 'grid', 'aria-label': C.month(m0) });
     var head = el('div', { cls: 'ttd-cal-row ttd-cal-wd', role: 'row' });
     C.wd.forEach(function (w) { head.appendChild(el('span', { role: 'columnheader', text: w })); });
     grid.appendChild(head);
     var first = new Date(y, mo, 1).getDay(); if (C.mon) first = (first + 6) % 7;
+    var selK = calDayOn() ? dayKey(S.day) : '';
     var row = el('div', { cls: 'ttd-cal-row', role: 'row' }), col = 0;
     for (var i = 0; i < first; i++) { row.appendChild(el('span', { cls: 'ttd-cal-c empty', role: 'gridcell' })); col++; }
     for (var dd = 1; dd <= nDays; dd++) {
       (function (day) {
         var date = new Date(y, mo, day), k = dayKey(date), secs = A.days[k] || 0, has = secs >= 60, o = A.byL[k] || {};
         var future = date > t0, locked = cd.lim && date < cd.lim, notes = cd.notes[k] || [];
-        var cls = 'ttd-cal-c' + (has ? ' rec' : '') + (date.getTime() === t0.getTime() ? ' today' : '') + (future ? ' future' : '') + (locked ? ' lock' : '');
-        var vis = has ? (mode === 'pie' ? el('span', { cls: 'ttd-cal-piew' }, [miniPie(o, secs, maxDay)]) : miniBar(o, secs, maxDay)) : null;
+        var cls = 'ttd-cal-c' + (has ? ' rec' : '') + (date.getTime() === t0.getTime() ? ' today' : '') + (future ? ' future' : '') + (locked ? ' lock' : '') + (selK === k ? ' sel' : '');
+        var vis = has ? (mode === 'pie' ? el('span', { cls: 'ttd-cal-piew' }, [miniPie(o, secs, maxDay)]) : calChips(o)) : null;
         // メモは広い画面だけマスに出す（CSS で切り替え）
         var memo = notes.length ? el('span', { cls: 'ttd-cal-memo', text: notes.join(' / ') }) : null;
         var kids = [el('span', { cls: 'ttd-cal-n', text: String(day) }), has ? el('span', { cls: 'ttd-cal-v', text: shortDur(secs) }) : null, memo, vis];
@@ -874,13 +1091,8 @@
           if (has) det += C.pp[0] + Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }).slice(0, 4).map(function (lb) { return (lb || T.noLabel) + ' ' + T.dur(o[lb]); }).join(C.pp[2]) + C.pp[1];
           if (notes.length) det += ' ' + TD.lg.memo + '：' + notes.join(' / ');
           c = el('button', { type: 'button', cls: cls, role: 'gridcell', 'aria-label': C.open(date, det) }, kids);
-          c.addEventListener('click', function () {
-            S.day = date; S.dayOpen = true; S.view = 'day'; S.more = 10; S.sel = -1;
-            var nb = daysBack(date) + 1; if (!S.logDays || S.logDays < nb) { S.logDays = nb; S.ld = null; }
-            S.scrollDay = true;
-            ev('cal_day', { back: daysBack(date) }); ev('day_view', { from: 'cal', member: member() });
-            show();
-          });
+          if (selK === k) c.setAttribute('aria-current', 'date');
+          c.addEventListener('click', function () { pickDay(date); });
         }
         row.appendChild(c);
       })(dd);
@@ -896,7 +1108,8 @@
       if (labs.length > 8) { var rest = 0; labs.slice(8).forEach(function (lb) { rest += A.labTot[lb]; }); lg.appendChild(el('li', { cls: 'rest' }, [el('span', { text: T.other }), el('b', { text: T.dur(rest) })])); }
       sec.appendChild(lg);
     }
-    wrap.appendChild(sec);
+    wrap.appendChild(el('div', { cls: 'ttd-cal2' }, [sec, calDayPane()]));
+    toDayPane();
     var pr = promo('cal'); if (pr) wrap.appendChild(pr);
     if (cd.lim) wrap.appendChild(el('p', { cls: 'ttd-hint', text: TD.note(FREE_DAYS) }));
   }
@@ -912,7 +1125,7 @@
         if (S.view === v[0]) return;
         S.view = v[0]; S.more = 10; S.sel = -1;
         if (v[0] === 'day') { if (!S.day) { S.day = today0(); S.dayOpen = true; } ev('day_view', { from: 'tab', member: member() }); }
-        if (v[0] === 'cal') ev('cal_view', { member: member() });
+        if (v[0] === 'cal') { if (!S.day) S.day = today0(); ev('cal_view', { member: member(), from: 'tab' }); }
         body.querySelectorAll('.ttd-tab, .ttd-daynav button').forEach(function (x) { x.disabled = true; });
         show().then(function () { var f = body.querySelector('.ttd-view.on'); if (f) f.focus(); });
       });
@@ -1132,9 +1345,10 @@
       var tinyN = D.list.filter(tiny).length;
       D.list.filter(function (e) { return S.showTiny || !tiny(e); }).forEach(function (e) {
         var main = e.parts.filter(function (p) { return !isBreak(D, p.label); })[0] || e.parts[0];
-        var title = e.pjName || e.timerName || nm(main.label);
-        var subs = [];
-        if (e.pjName && e.timerName && e.timerName !== title) subs.push(e.timerName);
+        // 12/31: カレンダーと同じく、したこと（ラベル）を見出しに。作業のラベルが2つ以上のときはプロジェクト・マイタイマー名
+        var wl = []; e.parts.forEach(function (p) { if (!isBreak(D, p.label) && wl.indexOf(p.label) < 0) wl.push(p.label); });
+        var title = wl.length === 1 && wl[0] ? wl[0] : e.pjName || e.timerName || nm(main.label);
+        var subs = [e.pjName, e.timerName].filter(function (x, i, a) { return x && x !== title && a.indexOf(x) === i; });
         // 区切りが1つで名前が見出しと同じなら、内訳は出さない
         var seq = [];
         if (e.parts.length > 1 || (nm(e.parts[0].label) !== title && subs.indexOf(e.parts[0].label) < 0)) {
@@ -1158,7 +1372,7 @@
       });
       if (tinyN) {
         var tb = el('button', { type: 'button', cls: 'ttd-flow-tiny', 'aria-expanded': S.showTiny ? 'true' : 'false', text: S.showTiny ? TD.tinyHide : TD.tinyShow(tinyN) });
-        tb.addEventListener('click', function () { S.showTiny = !S.showTiny; ev('day_tiny', { show: S.showTiny ? 1 : 0, n: tinyN }); renderLog(); var f = body.querySelector('.ttd-flow-tiny'); if (f) f.focus(); });
+        tb.addEventListener('click', function () { S.showTiny = !S.showTiny; ev('day_tiny', { show: S.showTiny ? 1 : 0, n: tinyN }); keepScroll(S.view === 'cal' ? renderCal : renderLog); var f = body.querySelector('.ttd-flow-tiny'); if (f) f.focus(); });
         ul.appendChild(el('li', { cls: 'tiny' }, [tb]));
       }
       if (isToday) {
@@ -1312,7 +1526,8 @@
   function afterEdit(text) {
     S.dd = null; S.data = null; S.cd = null; S.ld = null; S.flash = text;
     if (window.__ttStatsRefresh) window.__ttStatsRefresh();
-    show().then(function () { var f = body.querySelector('.ttd-ok'); if (f) { f.setAttribute('tabindex', '-1'); f.focus(); } });
+    if (S.view === 'cal') S.toDay = true;
+    show().then(function () { var f = body.querySelector('.ttd-ok'); if (f) { f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: S.view === 'cal' }); } });
   }
   // 区切りの間のすき間（一時停止）はそのまま、始まりと長さだけ変える
   async function saveEdit(e, st, secs) {
@@ -1357,9 +1572,12 @@
     } catch (err) { return false; }
   }
 
-  function chart(C) {
-    var sec = el('section', { cls: 'ttd-sec' });
-    sec.appendChild(el('h3', { text: T.chart(S.period) }));
+  function chart(C, sample) {
+    var sec = el('section', { cls: 'ttd-sec ttd-wide' });
+    var ch = el('div', { cls: 'ttd-ch' }, [el('h3', { text: T.chart(S.period) })]);
+    if (!sample && S.data.projects.length && S.filter === 'all' && !S.labels.length) ch.appendChild(bySeg());
+    sec.appendChild(ch);
+    if (!sample && C.mode === 'pj' && C.tot.__none > C.work * 0.5) sec.appendChild(el('p', { cls: 'ttd-hint ttd-byhint', text: T.byHint }));
     // 凡例（2つ以上のとき）
     if (C.series.length > 1) sec.appendChild(el('ul', { cls: 'ttd-legend' }, C.series.map(function (s) {
       return el('li', null, [el('span', { cls: 'ttd-sw ' + s.cls, 'aria-hidden': 'true' }), s.name]);
@@ -1580,7 +1798,7 @@
       if (i % 2 === 0) { var t2 = new Date(t); t2.setHours(7, 0); list.push({ id: 'w' + i, t: t2, timerId: 't2', timerName: tm.t2.name, done: true, parts: [{ label: L[4], secs: 900, pj: 'p2' }] }); }
     });
     var pjNames = { p1: P[0].name, p2: P[1].name };
-    return { at: Date.now(), list: list, projects: P, pjNames: pjNames, tmap: tm, breaks: {}, start: d0 };
+    return { at: Date.now(), list: list, projects: P, pjNames: pjNames, tmap: tm, breaks: {}, start: d0, prev: null, pjGoal: { p1: 420, p2: 60 } };
   }
   function renderOut(again) {
     S.period = '7d'; S.filter = 'all'; S.more = 5; S.sel = -1;
