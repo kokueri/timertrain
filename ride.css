@@ -1,0 +1,20 @@
+/* みんなの地図（2026-12-31）。今日のログの下 */
+.tt-ride { width: 100%; max-width: 460px; box-sizing: border-box; margin: 14px auto 0; padding: 14px 16px 12px;
+  border-radius: var(--radius, 16px); border: 1px solid var(--line); background: var(--card); box-shadow: var(--shadow); color: var(--text); text-align: left; }
+.tt-ride[hidden] { display: none; }
+body.focus-mode .tt-ride { display: none; }
+.tt-ride-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.tt-ride-top, .tt-ride-demo { font-size: 13px; line-height: 1.4; color: var(--text2); }
+.tt-ride-big { font-family: var(--font-round); font-size: 18px; font-weight: 700; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.tt-ride-map { display: block; width: 100%; height: auto; margin: 8px 0 6px; overflow: visible; }
+.tt-ride-map .tr-land { fill: none; stroke: currentColor; stroke-opacity: .17; stroke-width: 2.1; stroke-linecap: round; }
+.tt-ride-map .tr-past { fill: var(--card); stroke: var(--text2); stroke-width: 1.8; }
+.tt-ride-map .tr-on { fill: #FF6B6B; stroke: var(--card); stroke-width: 1.4; }
+.tt-ride-map .tr-glow { fill: #FF6B6B; opacity: .25; transform-box: fill-box; transform-origin: center; transform: scale(1.7); }
+.tt-ride-map .tr-glow.tr-me { animation: tt-ride-in 1.6s ease-out 3; }
+@keyframes tt-ride-in { from { transform: scale(1); opacity: .6; } to { transform: scale(3.2); opacity: 0; } }
+.tt-ride-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 7px; font-size: 13px; line-height: 1.5; color: var(--text2); }
+.tt-ride-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #FF6B6B; }
+.tt-ride-me { flex-basis: 100%; color: var(--text); font-weight: 700; }
+@media (min-width: 1200px) { html.tt-has-log .tt-ride { max-width: none; } }
+@media (prefers-reduced-motion: reduce) { .tt-ride-map .tr-glow.tr-me { animation: none; } }

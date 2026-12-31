@@ -984,6 +984,7 @@ if (window.gtag) gtag('event', 'timer_start', { via: startVia });
 if (DT) { try { if (sessionStorage.getItem('tt-dt-hint-go')) { sessionStorage.removeItem('tt-dt-hint-go'); if (window.gtag) gtag('event', 'dt_hint_start'); } } catch (e) {} }
 startVia = 'play';
 if (window.__ttOnStart) { try { window.__ttOnStart(); } catch (e) {} }
+if (window.__ttRide) { try { window.__ttRide.start(); } catch (e) {} } // 12/31: みんなの地図
 run = { active: true, paused: false, finished: false, idx: 0, cycle: 1,
 endAt: Date.now() + state.timers[0].secs * 1000, remainMs: 0, lastSec: -1 };
 snapRun();
@@ -2077,6 +2078,11 @@ var wds = document.createElement('script'); wds.id = 'tt-words-js'; wds.src = '/
 if (document.getElementById('share-btn') && !document.getElementById('tt-look-js')) {
 var lkc = document.createElement('link'); lkc.rel = 'stylesheet'; lkc.href = '/theme.css?v=3'; document.head.appendChild(lkc);
 var lks = document.createElement('script'); lks.id = 'tt-look-js'; lks.src = '/theme.js?v=3'; document.body.appendChild(lks);
+}
+/* 12/31: みんなの地図（ride.js）。ページの表示が終わってから読み込む。子どものページでは読み込まない */
+if (document.getElementById('run') && !/^\/donut\/kids(\.html)?\/?$/.test(location.pathname)) {
+var rideGo = function () { setTimeout(function () { if (document.getElementById('tt-ride-js')) return; var rj = document.createElement('script'); rj.id = 'tt-ride-js'; rj.src = '/ride.js?v=1'; document.body.appendChild(rj); }, 1500); };
+if (document.readyState === 'complete') rideGo(); else window.addEventListener('load', rideGo);
 }
 // マイページの「データを見る」から来たとき
 try { if (sessionStorage.getItem('tt-open-data') && document.getElementById('setup')) { sessionStorage.removeItem('tt-open-data'); setTimeout(function () { openData('account'); }, 200); } } catch (e) {}
