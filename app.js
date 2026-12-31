@@ -2035,7 +2035,7 @@ var dataLoading = null;
 function openData(src) {
 if (window.__ttData) { window.__ttData.open(src); return; }
 if (dataLoading) return;
-dataLoading = document.createElement('script'); dataLoading.src = '/data.js?v=23';
+dataLoading = document.createElement('script'); dataLoading.src = '/data.js?v=24';
 dataLoading.onload = function () { if (window.__ttData) window.__ttData.open(src); };
 dataLoading.onerror = function () { dataLoading = null; };
 document.body.appendChild(dataLoading);
@@ -2085,7 +2085,7 @@ if (signed) { var perks = document.getElementById('tt-perks'); if (perks) perks.
 // ログイン中だけ、同期用のライブラリとマイタイマーを読み込む（未ログインの人には何も増えない）
 if (signed && document.getElementById('setup')) {
 var s1 = document.createElement('script'); s1.src = '/vendor/supabase-2.116.0.js';
-s1.onload = function () { var s2 = document.createElement('script'); s2.src = '/sync.js?v=33'; s2.onload = function () { var s3 = document.createElement('script'); s3.src = '/mailask.js?v=1'; document.body.appendChild(s3); }; document.body.appendChild(s2); }; // mailask.js: お知らせメールの確認（11/25）
+s1.onload = function () { var s2 = document.createElement('script'); s2.src = '/sync.js?v=34'; s2.onload = function () { var s3 = document.createElement('script'); s3.src = '/mailask.js?v=1'; document.body.appendChild(s3); }; document.body.appendChild(s2); }; // mailask.js: お知らせメールの確認（11/25）
 document.body.appendChild(s1);
 }
 /* ログイン中のホーム（11/13 v2）: 説明文と用途別リンクの代わりに「マイタイマー＋すぐ始める」を1行で。
@@ -2392,9 +2392,9 @@ renderCount(card.querySelector('.tt-count'), st.count);
  * 保存: 端末 localStorage 'tt-goal' ＋ ログイン中は settings.data.goal（sync.js の __ttSaveGoal）。{ all: 分, labels: { ラベル: 分 } }
  * 休憩は数えない。達成したらその場で1回だけお知らせ（ページを開いた時点ですでに達成していたら出さない） */
 var GOAL_KEY = 'tt-goal';
-var GL = lang === 'en' ? { set: '🎯 Set a daily goal', goal: function (d) { return 'Goal ' + d; }, left: function (d) { return d + ' to go'; }, done: '🎉 Goal reached!', edit: 'Change goal', title: 'Daily goal', allL: 'Total for the day (breaks not counted)', none: 'None', min: 'min', custom: 'Other (min)', labT: 'Goals by label', labNote: 'e.g. Study 1 h, Exercise 30 min', add: 'Add', labPh: 'Label', save: 'Save', close: 'Close', lock: '🔒 Goals by label are a Premium feature.', see: 'See Premium', hit: function (l) { return '🎉 You reached your goal' + (l ? ' for ' + l : ' for today') + '!'; }, rm: function (l) { return 'Remove ' + l; }, ring: function (p) { return p + '% of today\'s goal'; }, sample: 'Goal 4h · 40m to go' }
-: lang === 'es' ? { set: '🎯 Poner una meta diaria', goal: function (d) { return 'Meta ' + d; }, left: function (d) { return 'faltan ' + d; }, done: '🎉 ¡Meta cumplida!', edit: 'Cambiar meta', title: 'Meta diaria', allL: 'Total del día (sin descansos)', none: 'Ninguna', min: 'min', custom: 'Otra (min)', labT: 'Metas por etiqueta', labNote: 'p. ej. Estudio 1 h, Ejercicio 30 min', add: 'Añadir', labPh: 'Etiqueta', save: 'Guardar', close: 'Cerrar', lock: '🔒 Las metas por etiqueta son de Premium.', see: 'Ver Premium', hit: function (l) { return '🎉 ¡Cumpliste tu meta' + (l ? ' de ' + l : ' de hoy') + '!'; }, rm: function (l) { return 'Quitar ' + l; }, ring: function (p) { return p + '% de la meta de hoy'; }, sample: 'Meta 4 h · faltan 40 min' }
-: { set: '🎯 1日の目標を決める', goal: function (d) { return '目標 ' + d; }, left: function (d) { return 'あと' + d; }, done: '🎉 目標達成！', edit: '目標を変える', title: '1日の目標', allL: '1日の合計（休憩はのぞく）', none: 'なし', min: '分', custom: 'そのほか（分）', labT: 'ラベルごとの目標', labNote: '例: 勉強 1時間、運動 30分', add: '追加', labPh: 'ラベル', save: '保存', close: '閉じる', lock: '🔒 ラベルごとの目標はプレミアムの機能です。', see: '有料プランを見る', hit: function (l) { return '🎉 ' + (l ? l + 'の' : '今日の') + '目標を達成しました！'; }, rm: function (l) { return l + 'を外す'; }, ring: function (p) { return '今日の目標の' + p + '%'; }, sample: '目標 4時間 · あと40分' };
+var GL = lang === 'en' ? { row: '🎯 Goals', chg: 'Edit', wk: 'Projects this week', pjT: 'Goals by project (per week)', hr: 'h / week', labs: 'Labels: ', noLab: 'No labels yet (choose a project from a label’s ✎)', pjNote: 'Time from each project’s labels is added up. Weeks start on Sunday.', noPj: 'Create a project first, then set a weekly goal, e.g. Spanish, 5 hours.', mk: 'Create a project', err: 'Couldn’t save. Please try again.', set: '🎯 Set a goal', goal: function (d) { return 'Goal ' + d; }, left: function (d) { return d + ' to go'; }, done: '🎉 Goal reached!', edit: 'Change goal', title: 'Goals', allL: 'Total for the day (breaks not counted)', none: 'None', min: 'min', custom: 'Other (min)', labT: 'Goals by label (per day)', labNote: 'e.g. Study 1 h, Exercise 30 min', exPj: 'Spanish 5 h a week.', add: 'Add', labPh: 'Label', save: 'Save', close: 'Close', lock: '🔒 Goals by label and by project are Premium features.', see: 'See Premium', hit: function (l) { return '🎉 You reached your goal' + (l ? ' for ' + l : ' for today') + '!'; }, rm: function (l) { return 'Remove ' + l; }, ring: function (p) { return p + '% of today\'s goal'; }, sample: 'Goal 4h · 40m to go' }
+: lang === 'es' ? { row: '🎯 Metas', chg: 'Editar', wk: 'Proyectos esta semana', pjT: 'Metas por proyecto (por semana)', hr: 'h / semana', labs: 'Etiquetas: ', noLab: 'Sin etiquetas (elige el proyecto en el ✎ de una etiqueta)', pjNote: 'Se suma el tiempo de las etiquetas de cada proyecto. La semana empieza el lunes.', noPj: 'Primero crea un proyecto y luego pon una meta semanal, p. ej. Inglés, 5 horas.', mk: 'Crear un proyecto', err: 'No se pudo guardar. Inténtalo de nuevo.', set: '🎯 Poner una meta', goal: function (d) { return 'Meta ' + d; }, left: function (d) { return 'faltan ' + d; }, done: '🎉 ¡Meta cumplida!', edit: 'Cambiar meta', title: 'Metas', allL: 'Total del día (sin descansos)', none: 'Ninguna', min: 'min', custom: 'Otra (min)', labT: 'Metas por etiqueta (por día)', labNote: 'p. ej. Estudio 1 h, Ejercicio 30 min', exPj: 'Inglés 5 h por semana.', add: 'Añadir', labPh: 'Etiqueta', save: 'Guardar', close: 'Cerrar', lock: '🔒 Las metas por etiqueta y por proyecto son de Premium.', see: 'Ver Premium', hit: function (l) { return '🎉 ¡Cumpliste tu meta' + (l ? ' de ' + l : ' de hoy') + '!'; }, rm: function (l) { return 'Quitar ' + l; }, ring: function (p) { return p + '% de la meta de hoy'; }, sample: 'Meta 4 h · faltan 40 min' }
+: { row: '🎯 目標', chg: '変える', wk: '今週のプロジェクト', pjT: 'プロジェクトごとの目標（1週間）', hr: '時間 / 週', labs: 'ラベル: ', noLab: 'まだラベルがありません（ラベルの✎でプロジェクトを選べます）', pjNote: 'プロジェクトに入れたラベルの時間を合計します。週は日曜はじまり。', noPj: '先にプロジェクトを作ると、「英語 週5時間」のような目標を決められます。', mk: 'プロジェクトを作る', err: '保存できませんでした。もう一度お試しください。', set: '🎯 目標を決める', goal: function (d) { return '目標 ' + d; }, left: function (d) { return 'あと' + d; }, done: '🎉 目標達成！', edit: '目標を変える', title: '目標', allL: '1日の合計（休憩はのぞく）', none: 'なし', min: '分', custom: 'そのほか（分）', labT: 'ラベルごとの目標（1日）', labNote: '例: 勉強 1時間、運動 30分', exPj: '英語 週5時間。', add: '追加', labPh: 'ラベル', save: '保存', close: '閉じる', lock: '🔒 ラベルごと・プロジェクトごとの目標はプレミアムの機能です。', see: '有料プランを見る', hit: function (l) { return '🎉 ' + (l ? l + 'の' : '今日の') + '目標を達成しました！'; }, rm: function (l) { return l + 'を外す'; }, ring: function (p) { return '今日の目標の' + p + '%'; }, sample: '目標 4時間 · あと40分' };
 function cleanGoal(g) {
 var o = { all: 0, labels: {} };
 if (g && typeof g === 'object') {
@@ -2440,7 +2440,8 @@ paintGoalRow(box, g, prem, todaySec, per);
 }
 function paintGoalRow(box, g, prem, todaySec, per) {
 var row = box.querySelector('.tt-goal-row'); row.textContent = '';
-if (!(g.all > 0) && !(prem && Object.keys(g.labels).length)) {
+var PJ = prem && window.__ttPj, pg = (PJ && PJ.goals()) || {}, pjs = PJ ? PJ.list().filter(function (p) { return pg[p.id]; }) : [];
+if (!(g.all > 0) && !(prem && Object.keys(g.labels).length) && !pjs.length) {
 var sb = mk('button', 'tt-goal-set', GL.set); sb.type = 'button'; sb.addEventListener('click', function () { openGoalEd(box); }); row.appendChild(sb);
 } else {
 if (g.all > 0) {
@@ -2452,10 +2453,10 @@ if (p < 100) tx.appendChild(mk('span', 'tt-goal-left', ' · ' + GL.left(fmtDur(M
 else tx.appendChild(mk('span', 'tt-goal-left', ' · ' + fmtDur(todaySec) + ' / ' + fmtDur(g.all * 60)));
 tx.setAttribute('aria-label', GL.ring(Math.min(999, p)));
 row.appendChild(tx);
-} else row.appendChild(mk('span', 'tt-goal-t'));
-var eb = mk('button', 'tt-goal-edit', '✎'); eb.type = 'button'; eb.setAttribute('aria-label', GL.edit); eb.title = GL.edit; eb.addEventListener('click', function () { openGoalEd(box); }); row.appendChild(eb);
+} else row.appendChild(mk('strong', 'tt-goal-t', GL.row));
+var eb = mk('button', 'tt-goal-edit tt-goal-chg', '✎ ' + GL.chg); eb.type = 'button'; eb.setAttribute('aria-label', GL.edit); eb.title = GL.edit; eb.addEventListener('click', function () { openGoalEd(box); }); row.appendChild(eb);
 }
-var old = box.querySelector('.tt-goal-labs'); if (old) old.remove();
+[].forEach.call(box.querySelectorAll('.tt-goal-labs'), function (o) { o.remove(); });
 var ls = prem ? Object.keys(g.labels) : [];
 if (ls.length) {
 var ul = mk('div', 'tt-goal-labs');
@@ -2470,11 +2471,26 @@ ul.appendChild(it);
 });
 var ed = box.querySelector('.tt-goal-ed'); if (ed) box.insertBefore(ul, ed); else box.appendChild(ul);
 }
+// 12/31: 今週のプロジェクトの目標
+if (pjs.length) {
+var wk = PJ.week(per), all = PJ.list(), pc = (window.__ttPal ? window.__ttPal.list[window.__ttPal.cur()].colors() : []);
+var pu = mk('div', 'tt-goal-labs tt-goal-pjs'); pu.appendChild(mk('div', 'tt-goal-wk', GL.wk));
+pjs.forEach(function (p) {
+var v = wk ? wk[p.id] || 0 : 0, gs = pg[p.id] * 60, pp = Math.min(100, Math.floor(v / gs * 100)), ci = 0; all.forEach(function (q, i) { if (q.id === p.id) ci = i % 8; });
+var c = pc[ci] || 'var(--text2)', it = mk('div', 'tt-goal-l' + (wk && pp >= 100 ? ' ok' : ''));
+var dot = mk('span', 'tt-goal-dot'); dot.style.background = c; it.appendChild(dot);
+it.appendChild(mk('span', 'tt-goal-ln', p.name));
+var bar = mk('span', 'tt-goal-bar'); var fill = mk('span'); fill.style.width = pp + '%'; fill.style.background = c; bar.appendChild(fill); it.appendChild(bar);
+it.appendChild(mk('span', 'tt-goal-lv', (wk && pp >= 100 ? '✓ ' : '') + (wk ? fmtDur(v) : '…') + ' / ' + fmtDur(gs)));
+pu.appendChild(it);
+});
+var ed2 = box.querySelector('.tt-goal-ed'); if (ed2) box.insertBefore(pu, ed2); else box.appendChild(pu);
+}
 }
 function openGoalEd(box) {
 if (box.querySelector('.tt-goal-ed')) return;
 goalEdOpen = true;
-var g = readGoal(), prem = goalPrem(), draft = { all: g.all, labels: Object.assign({}, g.labels) };
+var g = readGoal(), prem = goalPrem(), draft = { all: g.all, labels: Object.assign({}, g.labels) }, pjIn = [];
 goalEv('goal_open', { member: prem ? 'premium' : 'free' });
 var ed = mk('div', 'tt-goal-ed'); ed.setAttribute('role', 'group'); ed.setAttribute('aria-label', GL.title);
 ed.appendChild(mk('strong', 'tt-goal-h', GL.title));
@@ -2518,8 +2534,26 @@ ab.addEventListener('click', function () { var l = li.value.trim().slice(0, 30),
 addRow.appendChild(li); addRow.appendChild(ln); addRow.appendChild(mk('span', 'tt-goal-u', GL.min)); addRow.appendChild(ab);
 ed.appendChild(addRow);
 ed.appendChild(mk('span', 'tt-goal-sub', GL.labNote));
+// 12/31: プロジェクトごと（1週間）
+ed.appendChild(mk('strong', 'tt-goal-h2', GL.pjT));
+var PJ = window.__ttPj, plist = PJ ? PJ.list() : [];
+if (PJ && PJ.goals() && plist.length) {
+var pg = PJ.goals(), pl = mk('div', 'tt-goal-llist');
+plist.forEach(function (p) {
+var it = mk('div', 'tt-goal-li tt-goal-pji'), nm = mk('span', 'tt-goal-ln', p.name), lbs = PJ.labels(p.id);
+nm.appendChild(mk('small', 'tt-goal-pl', lbs.length ? GL.labs + lbs.slice(0, 4).join(lang === 'ja' ? '・' : ', ') + (lbs.length > 4 ? ' +' + (lbs.length - 4) : '') : GL.noLab));
+it.appendChild(nm);
+var n = document.createElement('input'); n.type = 'number'; n.min = '0'; n.max = '168'; n.step = '0.5'; n.inputMode = 'decimal'; n.className = 'tt-goal-num'; n.placeholder = '0'; n.value = pg[p.id] ? String(Math.round(pg[p.id] / 60 * 100) / 100) : ''; n.setAttribute('aria-label', p.name + ' (' + GL.hr + ')');
+it.appendChild(n); it.appendChild(mk('span', 'tt-goal-u', GL.hr));
+pjIn.push([p.id, n]); pl.appendChild(it);
+});
+ed.appendChild(pl); ed.appendChild(mk('span', 'tt-goal-sub', GL.pjNote));
+} else if (PJ && PJ.goals()) {
+var np = mk('p', 'tt-goal-lock'); np.appendChild(mk('span', null, GL.noPj + ' '));
+var na = document.createElement('a'); na.href = (document.getElementById('acct-link') || {}).href || '/account'; na.textContent = GL.mk; np.appendChild(na); ed.appendChild(np);
+}
 } else {
-var lk = mk('p', 'tt-goal-lock'); lk.appendChild(mk('span', null, GL.lock + ' ' + GL.labNote + ' '));
+var lk = mk('p', 'tt-goal-lock'); lk.appendChild(mk('span', null, GL.lock + ' ' + GL.labNote + (lang === 'ja' ? '、' : ', ') + GL.exPj + ' '));
 var a = document.createElement('a'); a.href = PRICING_URL + '#buy'; a.textContent = GL.see; a.addEventListener('click', function () { goalEv('goal_cta', {}); });
 lk.appendChild(a); ed.appendChild(lk);
 }
@@ -2529,7 +2563,10 @@ var cl = mk('button', 'tt-goal-cancel', GL.close); cl.type = 'button';
 sv.addEventListener('click', function () {
 var ng = cleanGoal(prem ? draft : { all: draft.all, labels: g.labels });
 try { localStorage.setItem(GOAL_KEY, JSON.stringify(ng)); } catch (e) {}
-if (window.__ttSaveGoal) { try { window.__ttSaveGoal(ng); } catch (e) {} }
+var np2 = null;
+if (pjIn.length) { np2 = {}; pjIn.forEach(function (x) { var v = Number(String(x[1].value).replace(',', '.')); if (v > 0) np2[x[0]] = Math.min(10080, Math.max(1, Math.round(v * 60))); }); }
+var pjWas = np2 ? JSON.stringify(window.__ttPj.goals()) : '';
+if (window.__ttSaveGoal) { try { window.__ttSaveGoal(ng, np2).then(function (ok) { if (ok === false && typeof toast === 'function') toast(GL.err); else if (np2 && JSON.stringify(window.__ttPj.goals()) !== pjWas) goalEv('pj_goal_set', { n: Object.keys(np2).length, from: 'home' }); }, function () {}); } catch (e) {} }
 goalEv('goal_set', { min: ng.all, labels: Object.keys(ng.labels).length });
 goalPrev = null; goalPrevL = {};
 closeEd();

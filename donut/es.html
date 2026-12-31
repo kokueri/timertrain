@@ -193,8 +193,8 @@ gtag('config', 'G-GSFVNEDCGN', (function(){try{var m=/[?&]tt_internal=([01])/.ex
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&text=DonutTimer&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700&family=Nunito:wght@800&display=swap">
-<link rel="stylesheet" href="/style.css?v=74">
-<link rel="stylesheet" href="/donut.css?v=8">
+<link rel="stylesheet" href="/style.css?v=75">
+<link rel="stylesheet" href="/donut.css?v=9">
 </head>
 <body>
 
@@ -210,6 +210,15 @@ gtag('config', 'G-GSFVNEDCGN', (function(){try{var m=/[?&]tt_internal=([01])/.ex
 <a href="/donut/es?t=red.3000.Estudio,blue.600.Descanso&r=4">Estudio</a>
 <a href="/donut/es?t=orange.300.Temporizador&r=1">Cocina</a>
 </nav>
+<div id="tt-quick" class="tt-quick tt-q6" role="group" aria-label="Temporizadores de inicio rápido">
+<span class="tt-quick-label">Toca uno para empezar ya</span>
+<a class="tt-quick-chip" data-q="pomo" href="/donut/es?t=red.1500.Trabajo,blue.300.Descanso&amp;r=4"><b>Pomodoro</b><span>25 / 5 min ×4</span></a>
+<a class="tt-quick-chip" data-q="study" href="/donut/es?t=red.3000.Estudio,blue.600.Descanso&amp;r=2"><b>Estudio</b><span>50 / 10 min ×2</span></a>
+<a class="tt-quick-chip" data-q="workout" href="/donut/es?t=orange.40.Ejercicio,green.20.Descanso&amp;r=8"><b>Ejercicio</b><span>40 / 20 s ×8</span></a>
+<a class="tt-quick-chip" data-q="tabata" href="/donut/es?t=orange.20.Ejercicio,green.10.Descanso&amp;r=8"><b>Tabata</b><span>20 / 10 s ×8</span></a>
+<a class="tt-quick-chip" data-q="five" href="/donut/es?t=red.300.Trabajo&amp;r=1"><b>Solo 5 min</b><span>Un primer paso</span></a>
+<button type="button" class="tt-quick-chip tt-q-make" data-make="1"><b><span aria-hidden="true">＋</span>Crear el mío</b><span>Encadena varios</span></button>
+</div>
 </header>
 
 <!-- Temporizador (siempre visible) -->
@@ -303,7 +312,7 @@ gtag('config', 'G-GSFVNEDCGN', (function(){try{var m=/[?&]tt_internal=([01])/.ex
 </main>
 
 <script src="/donut.js?v=7"></script>
-<script src="/app.js?v=96d"></script>
+<script src="/app.js?v=97d"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
 </body>
 </html>
