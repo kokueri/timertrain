@@ -31,8 +31,6 @@ body.focus-mode .tt-ride { display: none; }
 .tt-ride-hour[hidden] { display: none; }
 .tt-ride-hour::before, .tt-ride-pop .hr::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; }
 .tt-ride-map .tr-rail { fill: none; stroke: #FF6B6B; stroke-width: 1.6; stroke-dasharray: 3 2.6; opacity: .75; }
-.tt-ride-map .tr-train { fill: var(--text); visibility: hidden; }
-.tt-ride-map .tr-train.go { visibility: visible; }
 .tt-ride-wrap { position: relative; }
 .tt-ride-pop { --bg2: var(--text); position: absolute; z-index: 2; display: flex; flex-direction: column; padding: 8px 12px 9px; border-radius: 14px; background: var(--bg2); color: var(--card);
   font-size: 13px; line-height: 1.42; white-space: nowrap; cursor: default; box-shadow: 0 2px 10px rgba(0,0,0,.18); font-variant-numeric: tabular-nums; }

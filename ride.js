@@ -131,7 +131,7 @@
     var col = document.getElementById('tt-logcol');
     if (!col) return false;
     if (!document.getElementById('tt-ride-css')) {
-      var lk = document.createElement('link'); lk.id = 'tt-ride-css'; lk.rel = 'stylesheet'; lk.href = '/ride.css?v=1';
+      var lk = document.createElement('link'); lk.id = 'tt-ride-css'; lk.rel = 'stylesheet'; lk.href = '/ride.css?v=2';
       lk.onload = lk.onerror = function () { css = true; draw(data); }; // 見た目がそろってから出す
       document.head.appendChild(lk);
     }
@@ -224,30 +224,16 @@
     ui.foot.hidden = !on;
     put(ui.foot, !on ? '' : (mine ? T.me(place(mine)) : T.me0) + '\n' + (k > 0 ? T.wth(k) : T.solo));
   }
-  /* 自分の明かりから、この1時間にいる国へ線路をのばす（5つまで）。小さい電車が3回走って止まる */
+  /* 自分の明かりと、この1時間にいる国を線でつなぐ（5つまで）。線は動かさない（1/2: 電車をやめた） */
   function rails(d) {
     var to = mine && d.h.indexOf(mine) >= 0 ? d.h.filter(function (c) { return c !== mine; }).slice(0, 5) : [], key = mine + to.join();
     if (key === ui.lkey) return;
     ui.lkey = key; ui.lines.textContent = '';
-    if (ui.eye) { ui.eye.disconnect(); ui.eye = null; }
-    var go = [];
-    var a = to.length && xy(mine), calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    to.forEach(function (c, n) {
+    var a = to.length && xy(mine);
+    to.forEach(function (c) {
       var b = xy(c), up = Math.min(34, Math.hypot(b[0] - a[0], b[1] - a[1]) * .24);
-      var path = 'M' + a[0] + ' ' + a[1] + 'Q' + (a[0] + b[0]) / 2 + ' ' + Math.max(8, (a[1] + b[1]) / 2 - up) + ' ' + b[0] + ' ' + b[1];
-      ui.lines.appendChild(svgEl('path', { d: path, 'class': 'tr-rail' }));
-      if (calm) return;
-      var t = svgEl('rect', { x: -4, y: -2, width: 8, height: 4, rx: 1.6, 'class': 'tr-train' });
-      var m = svgEl('animateMotion', { path: path, dur: '4s', begin: 'indefinite', repeatCount: 3, rotate: 'auto' });
-      t.appendChild(m); ui.lines.appendChild(t);
-      try { m.addEventListener('endEvent', function () { t.remove(); }); go.push(function () { setTimeout(function () { try { m.beginElement(); t.classList.add('go'); } catch (e) {} }, 300 + n * 500); }); } catch (e) { t.remove(); }
+      ui.lines.appendChild(svgEl('path', { d: 'M' + a[0] + ' ' + a[1] + 'Q' + (a[0] + b[0]) / 2 + ' ' + Math.max(8, (a[1] + b[1]) / 2 - up) + ' ' + b[0] + ' ' + b[1], 'class': 'tr-rail' }));
     });
-    /* 電車は、地図が画面に見えてから走り出す（スマホでは地図がタイマーの下にあるので、先に走り終わらないように） */
-    var run1 = function () { go.splice(0).forEach(function (f) { f(); }); };
-    if (!go.length) return;
-    if (!window.IntersectionObserver) { run1(); return; }
-    ui.eye = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { ui.eye.disconnect(); run1(); } }, { threshold: .6 });
-    ui.eye.observe(ui.map);
   }
 
   function draw(d) {
