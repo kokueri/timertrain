@@ -2101,7 +2101,7 @@ var lks = document.createElement('script'); lks.id = 'tt-look-js'; lks.src = '/t
 }
 /* 12/31: みんなの地図（ride.js）。ページの表示が終わってから読み込む。子どものページでは読み込まない */
 if (document.getElementById('run') && !/^\/donut\/kids(\.html)?\/?$/.test(location.pathname)) {
-var rideGo = function () { setTimeout(function () { if (document.getElementById('tt-ride-js')) return; var rj = document.createElement('script'); rj.id = 'tt-ride-js'; rj.src = '/ride.js?v=1'; document.body.appendChild(rj); }, 1500); };
+var rideGo = function () { setTimeout(function () { if (document.getElementById('tt-ride-js')) return; var rj = document.createElement('script'); rj.id = 'tt-ride-js'; rj.src = '/ride.js?v=2'; document.body.appendChild(rj); }, 1500); };
 if (document.readyState === 'complete') rideGo(); else window.addEventListener('load', rideGo);
 }
 // マイページの「データを見る」から来たとき

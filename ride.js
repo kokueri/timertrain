@@ -14,7 +14,7 @@
   var API = 'https://arsfocfjfwtlykfdkiea.supabase.co/rest/v1/rpc/';
   var KEY = 'sb_publishable_zw039kyiXe27oY4ITTcNnA_-B_FsG5H'; // 公開してよいキー（sync.js と同じ）
   var DEMO = location.hostname !== 'timertrain.com' || /[?&]tt_ride=1(&|$)/.test(window.__ttSearch0 || location.search);
-  var STORE = 'tt-ride', DAY = 864e5, GAP = 10 * 60e3, WAIT = 15e3, EVERY = 60e3;
+  var STORE = DEMO ? 'tt-ride-demo' : 'tt-ride', DAY = 864e5, GAP = 10 * 60e3, WAIT = 15e3, EVERY = 60e3;
   var MIN = 5; // これより少ない日は出さない（サーバー側でも同じ）
   var LAND = '0000c09e7fffe00000000030000000,0001c04003ffc000001003fc000000,08007c5f81ff80004011ffffffe008,3fffc4e9e1fc0003fd7fbffffffffc,7ffffff9c1e0700f73fffffffffffa,7fffffc120e0003cffffffffffffe0,1c3fff81d000001effffffffff1200,1007fff1f0000114fffffffffc0600,0003fffbfc0003bfffffffffff0400,0003ffffc400007fffffffffff8000,0001ffffe00000fffbfffffffe0000,0001ffffc00000ebc33ffffffd8000,0001ffff80000385fb9ffffff10000,0000ffff00000304bf9fffff330000,0000fffe000001f017ffffff1e0000,00003ffc000003fd8fffffff880000,00003f84000007ffffbfffff800000,00001f0400000ffff78fffff800000,0000070400001ffffbf0fffe000000,0000073100001ffffbf078f4000000,000001e000001ffffde070f0000000,0000003800001fffff802078400000,00000008c0000ffffec02018c00000,00000005f8000fffff801000600000,00000001fe00023fff8000a1000000,00000003ff00000fff000063000000,00000003ff00000ffe000027c80000,00000003fff0000ffc000010478000,00000003fff80007fc00000c01c000,00000001fff80007fc000000002000,00000001fff00007fc0000000c8000,00000000fff00007fc8000003c8000,000000007fe00007f98000007f8000,000000007fe00007f1800001ffe000,000000007f800003f1000001fff000,000000007f000003f0000001fff000,000000007f000001e0000001fff000,000000007e0000010000000181e000,00000000fc0000000000000001e000,00000000f000000000000000000010,00000000e000000000000000004000,00000000c000000000000000000080,00000001c000000000000000000000,00000000c800000000000000000000,000000006000000000000000000000';
   var PTS = 'AD2,43;AE54,24;AF66,34;AG-62,17;AI-63,18;AL20,41;AM45,40;AO18,-12;AR-65,-35;AS-171,-14;AT14,48;AU134,-26;AW-70,13;AX20,60;AZ48,40;BA18,44;BB-60,13;BD90,24;BE5,51;BF-2,12;BG25,43;BH51,26;BI30,-3;BJ2,10;BL-63,18;BM-65,32;BN115,4;BO-65,-17;BQ-68,12;BR-53,-11;BS-78,25;BT90,27;BW24,-22;BY28,54;BZ-89,17;CA-99,59;CC97,-12;CD24,-3;CF20,7;CG15,-1;CH8,47;CI-6,8;CK-160,-21;CL-71,-34;CM13,6;CN103,37;CO-73,4;CR-84,10;CU-79,22;CV-24,15;CW-69,12;CX106,-10;CY33,35;CZ15,50;DE10,51;DJ43,12;DK9,56;DM-61,15;DO-71,19;DZ3,28;EC-78,-1;EE26,59;EG30,26;EH-12,24;ER39,15;ES-4,40;ET40,9;FI26,64;FJ178,-18;FK-59,-52;FM158,7;FO-7,62;FR2,47;GA12,-1;GB-2,54;GD-62,12;GE44,42;GF-53,4;GG-3,49;GH-1,8;GI-5,36;GL-42,73;GM-15,13;GN-11,10;GP-61,16;GQ10,2;GR23,39;GS-37,-54;GT-90,16;GU145,13;GW-15,12;GY-59,5;HK114,22;HM74,-53;HN-87,15;HR16,45;HT-73,19;HU19,47;ID114,0;IE-8,53;IL35,31;IM-5,54;IN80,23;IO72,-7;IQ44,33;IR54,33;IS-19,65;IT12,43;JE-2,49;JM-77,18;JO37,31;JP138,37;KE38,1;KG75,41;KH105,13;KI-157,2;KM43,-12;KN-63,17;KP127,40;KR128,36;KW48,29;KY-81,19;KZ67,48;LA104,18;LB36,34;LC-61,14;LI10,47;LK81,8;LR-9,6;LS28,-30;LT24,55;LU6,50;LV25,57;LY18,27;MA-9,30;MC7,44;MD28,47;ME19,43;MF-63,18;MG47,-19;MH171,7;MK22,42;ML-4,17;MM96,21;MN103,47;MO114,22;MP146,15;MQ-61,15;MR-10,20;MS-62,17;MT14,36;MU58,-20;MV74,4;MW34,-13;MX-102,24;MY115,4;MZ36,-17;NA17,-22;NC165,-21;NE9,17;NF168,-29;NG8,10;NI-85,13;NL6,52;NO12,64;NP84,28;NR167,-1;NU-170,-19;NZ171,-44;OM56,21;PA-80,9;PE-74,-9;PF-149,-18;PG144,-7;PH121,16;PK69,30;PL19,52;PM-56,47;PN-128,-24;PR-66,18;PS35,32;PT-8,40;PW135,8;PY-58,-23;QA51,25;RE56,-21;RO25,46;RS21,44;RU96,66;RW30,-2;SA45,24;SB160,-10;SC55,-5;SD30,16;SE16,62;SG104,1;SH-6,-16;SI15,46;SJ16,78;SK19,49;SL-12,9;SM12,44;SN-14,14;SO46,5;SR-56,4;SS30,7;ST7,0;SV-89,14;SX-63,18;SY38,35;SZ31,-27;TC-72,22;TD19,15;TF69,-49;TG1,9;TH101,15;TJ71,39;TK-172,-9;TL126,-9;TM59,39;TN10,34;TO-175,-21;TR35,39;TT-61,10;TV179,-8;TW121,24;TZ35,-6;UA31,49;UG32,1;US-99,40;UY-56,-33;UZ63,42;VA12,42;VC-61,13;VE-66,7;VG-65,18;VI-65,18;VN106,17;VU167,-15;WF-178,-14;WS-172,-14;YE48,16;YT45,-13;ZA25,-29;ZM28,-13;ZW30,-19';
@@ -131,7 +131,7 @@
     var col = document.getElementById('tt-logcol');
     if (!col) return false;
     if (!document.getElementById('tt-ride-css')) {
-      var lk = document.createElement('link'); lk.id = 'tt-ride-css'; lk.rel = 'stylesheet'; lk.href = '/ride.css?v=1';
+      var lk = document.createElement('link'); lk.id = 'tt-ride-css'; lk.rel = 'stylesheet'; lk.href = '/ride.css?v=2';
       lk.onload = lk.onerror = function () { css = true; draw(data); }; // 見た目がそろってから出す
       document.head.appendChild(lk);
     }
@@ -224,21 +224,15 @@
     ui.foot.hidden = !on;
     put(ui.foot, !on ? '' : (mine ? T.me(place(mine)) : T.me0) + '\n' + (k > 0 ? T.wth(k) : T.solo));
   }
-  /* 自分の明かりから、この1時間にいる国へ線路をのばす（5つまで）。小さい電車が3回走って止まる */
+  /* 自分の明かりと、この1時間にいる国を線でつなぐ（5つまで）。線は動かさない（1/2: 電車をやめた） */
   function rails(d) {
     var to = mine && d.h.indexOf(mine) >= 0 ? d.h.filter(function (c) { return c !== mine; }).slice(0, 5) : [], key = mine + to.join();
     if (key === ui.lkey) return;
     ui.lkey = key; ui.lines.textContent = '';
-    var a = to.length && xy(mine), calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    to.forEach(function (c, n) {
+    var a = to.length && xy(mine);
+    to.forEach(function (c) {
       var b = xy(c), up = Math.min(34, Math.hypot(b[0] - a[0], b[1] - a[1]) * .24);
-      var path = 'M' + a[0] + ' ' + a[1] + 'Q' + (a[0] + b[0]) / 2 + ' ' + Math.max(8, (a[1] + b[1]) / 2 - up) + ' ' + b[0] + ' ' + b[1];
-      ui.lines.appendChild(svgEl('path', { d: path, 'class': 'tr-rail' }));
-      if (calm) return;
-      var t = svgEl('rect', { x: -4, y: -2, width: 8, height: 4, rx: 1.6, 'class': 'tr-train' });
-      var m = svgEl('animateMotion', { path: path, dur: '4s', begin: 'indefinite', repeatCount: 3, rotate: 'auto' });
-      t.appendChild(m); ui.lines.appendChild(t);
-      try { m.addEventListener('endEvent', function () { t.remove(); }); setTimeout(function () { try { m.beginElement(); t.classList.add('go'); } catch (e) {} }, 300 + n * 500); } catch (e) { t.remove(); }
+      ui.lines.appendChild(svgEl('path', { d: 'M' + a[0] + ' ' + a[1] + 'Q' + (a[0] + b[0]) / 2 + ' ' + Math.max(8, (a[1] + b[1]) / 2 - up) + ' ' + b[0] + ' ' + b[1], 'class': 'tr-rail' }));
     });
   }
 
@@ -285,15 +279,22 @@
   function start() {
     clearTimeout(wait);
     if (navigator.globalPrivacyControl) return;
+    var m0 = memo(), n0 = Date.now();
+    if (m0 && m0.at && n0 >= m0.at && n0 - m0.at < GAP && typeof m0.c === 'string') { // 10分以内の押し直し・読み込み直しは、数えずに明かりだけ戻す
+      var first = mine === null; mine = pts[m0.c] ? m0.c : '';
+      if (DEMO && first) demoAdd(1, 0, 1);
+      if (data) draw(DEMO ? clean(demo) : data);
+      return;
+    }
     wait = setTimeout(function () { // 押しまちがいを数えないように、15秒動いてから
       if (!running()) return;
       var m = memo(), now = Date.now();
       if (!m || (m.at && now >= m.at && now - m.at < GAP)) return;
       var fresh = !(m.day && now >= m.day && now - m.day < DAY), hr = newHour(m, now);
-      (DEMO ? new Promise(function (ok) { demoAdd(fresh ? 1 : 0, 0, hr ? 1 : 0); ok('JP'); }) : call('ride_start', { p_new: fresh, p_hour: hr })).then(function (c) {
+      (DEMO ? new Promise(function (ok) { if (mine === null) demoAdd(1, 0, 1); ok('JP'); }) : call('ride_start', { p_new: fresh, p_hour: hr })).then(function (c) {
         if (c === false) return; // サーバーの回数制限
-        keep({ at: now, day: fresh ? now : m.day, sum: fresh ? 0 : m.sum || 0, hr: hr ? now : m.hr });
         mine = typeof c === 'string' && pts[c] ? c : '';
+        keep({ at: now, day: fresh ? now : m.day, sum: fresh ? 0 : m.sum || 0, hr: hr ? now : m.hr, c: mine });
         if (window.gtag && !DEMO) gtag('event', 'ride_light');
         load();
       }).catch(function () {});
@@ -315,7 +316,7 @@
     if (!m || !m.day || now - m.day >= DAY || (m.sum || 0) + min > CAP) return; // 始めた記録がない端末は足さない
     var hr = on && newHour(m, now);
     m.sum = (m.sum || 0) + min; if (hr) m.hr = now; keep(m);
-    if (DEMO) { demoAdd(0, min, hr ? 1 : 0); load(); } else call('ride_time', { p_min: min, p_hour: hr }).catch(function () {});
+    if (DEMO) { demoAdd(0, min, 0); load(); } else call('ride_time', { p_min: min, p_hour: hr }).catch(function () {});
   }, 15e3);
 
   window.__ttRide = { start: start };
